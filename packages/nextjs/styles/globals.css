@@ -2,6 +2,39 @@
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
 
+.sprite {
+  width: 1080px;
+  /* frame width */
+  height: 1080px;
+  /* frame height */
+  background-repeat: no-repeat;
+  animation: play 1s steps(8) infinite;
+  /* 8 is the number of frames */
+}
+
+.sprite-coin {
+  background-image: url("/coin-spritesheet.png");
+}
+
+.sprite-trophy {
+  background-image: url("/trophy-spritesheet.png");
+}
+
+.sprite-smile {
+  background-image: url("/smile-spritesheet.png");
+}
+
+@keyframes play {
+  from {
+    background-position: 0px;
+  }
+
+  to {
+    background-position: -8640px;
+    /* frame width * number of frames */
+  }
+}
+
 :root {
   /* Colors */
   --color-white: 0 0% 100%;

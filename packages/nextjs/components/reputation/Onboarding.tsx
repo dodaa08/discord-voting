@@ -8,13 +8,13 @@ const MAX_STEP = 3;
 
 const Onboarding = ({
   text,
-  imgSrc,
+  sprite,
   imgPos,
   currentStep,
   handleNextStep,
 }: {
   text: string;
-  imgSrc: string;
+  sprite: string;
   imgPos: string;
   currentStep: number;
   handleNextStep: () => void;
@@ -34,7 +34,8 @@ const Onboarding = ({
           imgPos === "center" && "left-1/2 -translate-x-1/2",
         )}
       >
-        <Image src={imgSrc} alt="" width={1130} height={1080} />
+        <div className={cn("sprite", sprite)}></div>
+        {/* <Image src={imgSrc} alt="" width={1130} height={1080} /> */}
       </div>
       <div className="flex flex-col items-center justify-center gap-[3.2rem]">
         <h2 className="font-area uppercase text-center text-[4.8rem] leading-tight">{text}</h2>

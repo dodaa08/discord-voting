@@ -7,17 +7,17 @@ import { useRouter } from "next-nprogress-bar";
 const ONBOARDINGS = [
   {
     text: "Hold tokens to grow your reputation — the more and longer you hold, the higher your score climbs, boosting your chances of receiving exclusive airdrops for new tokens. It’s not just about holding; it’s about loyalty.",
-    imgSrc: "/onboarding-1.png",
+    sprite: "sprite-coin",
     imgPos: "right",
   },
   {
     text: "Climb the leaderboard by increasing your reputation score. Your score grows the longer and more tokens you hold — the higher it gets, the better your chances of receiving airdrops",
-    imgSrc: "/onboarding-2.png",
+    sprite: "sprite-trophy",
     imgPos: "left",
   },
   {
     text: "Hold your tokens, build your reputation, and earn early access to airdrops from upcoming tokens before the rest of the world catches on",
-    imgSrc: "/onboarding-3.png",
+    sprite: "sprite-smile",
     imgPos: "center",
   },
 ];
@@ -38,10 +38,6 @@ const Onboardings = () => {
     }
 
     // Preload images
-    ONBOARDINGS.forEach(({ imgSrc }) => {
-      const img = new Image();
-      img.src = imgSrc;
-    });
   }, [router]);
 
   const activeOnboarding = ONBOARDINGS[currentStep];
@@ -68,7 +64,7 @@ const Onboardings = () => {
         <Onboarding
           handleNextStep={handleNextStep}
           text={activeOnboarding.text}
-          imgSrc={activeOnboarding.imgSrc}
+          sprite={activeOnboarding.sprite}
           currentStep={currentStep + 1}
           imgPos={activeOnboarding.imgPos}
         />
