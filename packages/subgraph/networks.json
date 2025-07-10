@@ -1,0 +1,13 @@
+{
+  "localhost": {
+    "YourContract": {
+      "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3"
+    }
+  },
+  "base-sepolia": {
+    "CultFactoryImpl": {
+      "address": "0x2755BB2E4e50dFE497Ce28A742dA8B40F3E32Eda",
+      "startBlock": 21676860
+    }
+  }
+}

@@ -1,0 +1,24 @@
+import { Suspense } from "react";
+import "@rainbow-me/rainbowkit/styles.css";
+import Footer from "~~/components/Footer";
+import MobileTopbar from "~~/components/MobileTopbar";
+import Topbar from "~~/components/Topbar";
+import "~~/styles/globals.css";
+import { getMetadata } from "~~/utils/scaffold-eth/getMetadata";
+
+export const metadata = getMetadata({ title: "CULT", description: "CULT" });
+
+const ScaffoldEthApp = ({ children }: { children: React.ReactNode }) => {
+  return (
+    <Suspense fallback={null}>
+      <div className={`flex flex-col min-h-screen `}>
+        <Topbar />
+        <MobileTopbar />
+        <main className="relative flex flex-col flex-1">{children}</main>
+        <Footer />
+      </div>
+    </Suspense>
+  );
+};
+
+export default ScaffoldEthApp;

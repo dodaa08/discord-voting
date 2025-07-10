@@ -1,0 +1,56 @@
+Everywhere
+* if the user is returned a undefined, ask user to login again
+* add/remove watchlist feature (backend is already implemented)
+* numbers should use parseEther where the amount is huge and then use K, M or B (20000 becomes 20k)
+* Use backend data for everything lmk if any issues anywhere
+
+
+In create page - 
+* add localstorage for form data so if user reloads the page or closes the page and comes back, the form data is not lost.
+* redirect to /coin/[id] after form is submitted
+
+
+Home Page
+* Sorting and filter feature for discover cult tokens. We probably don't need search bar rn but need filters
+* use backend for upcoming tokens (it's implemented now)
+
+Profile page-
+* Don't use Address component so we don't get this error - https://eth-mainnet.g.alchemy.com/v2/https://monad-testnet.g.alchemy.com/v2/Rkik2kU2CR1Dd0z-FkhGSUsAiIx6EuES net::ERR_FAILED
+* use ipfs data for token image
+* fix portfolio value
+* watch list
+* add token amount how much they own for tokens owned, tokens created (0 is none owned)
+
+Create page-
+* add community scores to the UI
+
+Token Page- 
+* handle for case for airdrop - "No airdrop found for this account and token" test with http://localhost:3000/coin/0xf0D2D9D716552AddB26262C83f6BA03fdBd5bD75
+api/airdrop/proof/0x74d8dF0c2b9EDdFB23a15099BbcD0a35b80BaF90/0xf0D2D9D716552AddB26262C83f6BA03fdBd5bD75
+* use database data not the random text
+* get trade datax
+* get holder distribution data
+* remove the comments section for now
+* fix watchlist/not watch list
+
+* There are these two data points already in code ethBuyQuote, tokenSellQuote
+which tell how much token u get if you buy with X eth and how much token you get if you sell X token
+can we use that in the buy box so it's easier for user to know how much they will receive
+
+* In buy and sell we were using default values like 0 when calling buy function and (userAddress in the third argument)
+We need to change this to  - the 0 should be 0 when isGradauted is false for the token otherwise 1
+
+The userAddress should be referer address.
+You can get both of this from
+- is graduated is now available in API for all cult tokens
+- referer address is available when you fetch account
+
+
+Rankings Page
+* We had this before but rn we are not ready to build this completely
+can you put the code for how you have designed it in the figma with dummy data for now
+
+Code Cleanup and Efficiency
+* Whereever there is a use of Address component which leads to unnecessary calls, can we remove that
+* There are random calls to - http.js:46  POST http://127.0.0.1:8545/ 
+* https://boldest-wispy-ensemble.monad-testnet.quiknode.pro/c72f0824a5d27e72a2055f00342493e845083f85/

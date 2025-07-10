@@ -1,0 +1,86 @@
+/* :root:not(.theme-dark) {
+  --tv-color-platform-background: #131727;
+  --tv-color-pane-background: #131727;
+  --tv-color-pane-background-secondary: #131727;
+  --tv-color-toolbar-button-background-hover: #131727;
+  --tv-color-toolbar-button-background-secondary-hover: #131727;
+  --tv-color-toolbar-button-background-expanded: #131727;
+  --tv-color-toolbar-button-text: rgba(255, 255, 255, 0.8);
+  --tv-color-toolbar-button-text-hover: #5c7df9;
+  --tv-color-toolbar-button-text-active: rgba(255, 255, 255, 0.8);
+  --tv-color-toolbar-button-text-active-hover: rgb(59, 40, 40);
+  --tv-color-item-active-text: rgba(255, 255, 255, 0.8);
+  --tv-color-toolbar-toggle-button-background-active: #131727;
+  --tv-color-toolbar-toggle-button-background-active-hover: #131727;
+} */
+
+.theme-dark {
+  --tv-color-platform-background: #1f262b;
+  --tv-color-pane-background: #1f262b;
+  --tv-color-toolbar-button-text-active: #c2ff2c !important;
+}
+
+[class*="menuWrap"] [class*="item"] {
+  background-color: #1f252b !important;
+  color: white !important;
+}
+
+[class*="centerElement"] [class*="container"] {
+  background-color: #c2ff2c !important;
+}
+
+[class*="centerElement"] [class*="container"] [class*="text"],
+[class*="centerElement"] [class*="container"] [class*="closeButton"] {
+  color: #1f262b !important;
+}
+
+[class*="color-brand"] {
+  --ui-lib-button-default-color-content: #0e161b !important;
+  --ui-lib-button-default-color-border: #c2ff2c !important;
+  --ui-lib-button-default-color-bg: #c2ff2c !important;
+}
+
+[class*="color-brand"][class*="variant-secondary"] {
+  --ui-lib-button-default-color-content: white !important;
+  --ui-lib-button-default-color-border: #c2ff2c !important;
+  --ui-lib-button-default-color-bg: #1f262b !important;
+}
+
+[class^="dialog-"] {
+  background-color: #1f252b !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+[class*="tab"][class*="active"] {
+  background-color: #c2ff2c !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+[class*="tab"][class*="active"] [class*="title"] {
+  color: #0e161b !important;
+}
+
+[class*="tab"][class*="active"] [class*="icon"] {
+  color: #0e161b !important;
+}
+
+/* :root:not(.theme-light) {
+  --tv-color-platform-background: white;
+  --tv-color-pane-background: white;
+  --tv-color-pane-background-secondary: white;
+  --tv-color-toolbar-button-background-hover: white;
+  --tv-color-toolbar-button-background-secondary-hover: white;
+  --tv-color-toolbar-button-background-expanded: white;
+  --tv-color-toolbar-button-text: rgba(0, 0, 0, 0.8);
+  --tv-color-toolbar-button-text-hover: #5c7df9;
+  --tv-color-toolbar-button-text-active: rgba(0, 0, 0, 0.8);
+  --tv-color-toolbar-button-text-active-hover: rgb(59, 40, 40);
+  --tv-color-item-active-text: rgba(0, 0, 0, 0.8);
+  --tv-color-toolbar-toggle-button-background-active: white;
+  --tv-color-toolbar-toggle-button-background-active-hover: white;
+} */
+
+.theme-light {
+  --tv-color-platform-background: white;
+  --tv-color-pane-background: white;
+}

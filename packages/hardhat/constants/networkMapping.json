@@ -1,0 +1,27 @@
+{
+    "monadTestnet": {
+        "Cult": "0x591C129a0Cd781C2CFBe799b377196F008957B8f",
+        "BondingCurve": "0xCcbcBB57b2Bde649A241Bf145C690cE6c8D28C8e",
+        "CultRewards": "0x0BBc6d3699bfdDFE97726aa8A1C00a6D8925F2Cd",
+        "AirdropContract": "0x091F69b59c0fEa0a9B17cfd818e208B8F229d8C6",
+        "CultFactory": "0x23D58F26Fc4fA9520297b9F66Ba8097006f01E4F",
+        "StartBlock": 20960719,
+        "goldsky": "https://api.goldsky.com/api/public/project_cm7aysf582k9p01sq9o2vfkrn/subgraphs/culttokens-monad-testnet/v1/gn"
+    },
+    "hardhat": {
+        "Cult": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+        "BondingCurve": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+        "CultRewards": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+        "AirdropContract": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+        "CultFactory": "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707",
+        "StartBlock": 0
+    },
+    "localhost": {
+        "Cult": "0x560Ac99a96381Df163c94Cf4B6fFb351e972257c",
+        "BondingCurve": "0x0a4Aa612D4BDbB8841A37F2c42e0cF59C04883b9",
+        "CultRewards": "0x9b861d08D829E0D8EDEcb2804ed3761e115fE800",
+        "AirdropContract": "0xb34d9Dfc5E42F8AE5Ff06Fa88dad206c7630FC32",
+        "CultFactory": "0x87ED0d54E1613CD1c0fDAB2032b4DD4809F064F7",
+        "StartBlock": 5811830
+    }
+}
