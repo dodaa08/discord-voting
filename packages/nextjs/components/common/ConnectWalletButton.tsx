@@ -3,11 +3,10 @@
 import React from "react";
 import HoverButton from "~~/components/common/HoverButton";
 import { Spinner } from "~~/components/common/Spinner";
-import { useAuthModal, useSignerStatus, useUser } from "@account-kit/react";
+import { useAuthModal,useUser } from "@account-kit/react";
 import { Plug } from "lucide-react";
 import { cn } from "~~/lib/utils";
 
-// Extend standard button props
 export type ConnectWalletButtonProps =
   React.ButtonHTMLAttributes<HTMLButtonElement> & {
     loadingText?: string;

@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Pagination from "../common/Pagination";
 import Table, { TableColumnInterface, TableValueInterface } from "../common/Table";
+import { getLeaderboardData } from "~~/hooks/api-hooks";
 
 export enum ColumnType {
   NAME = "name",
@@ -35,20 +36,39 @@ const columns = [POSITION_COLUMN, HOLDER_COLUMN, PERCENTAGE_COLUMN];
 
 const ITEMS_PER_PAGE = 10;
 
-// Dummy data
-const holdersData: TableValueInterface[] = Array.from({ length: 37 }, (_, i) => ({
-  name: `Holder ${i + 1}`,
-  reputation: (Math.random() * 100).toFixed(2),
-}));
 
 const LeaderboardsTab = () => {
+  const [leaderboardData, setLeaderboardData] = useState<TableValueInterface[]>([]);
+  const [loadingLeaderboard, setLoadingLeaderboard] = useState(true);
+  useEffect(() => {
+    async function fetchLeaderboard() {
+      try {
+        const data = await getLeaderboardData();
+        console.log(data, "raw leaderboard data");
+  
+        
+        const mappedData: TableValueInterface[] = data.map((item: any, index: number) => ({
+          name: item?.id || `Holder ${index + 1}`, 
+          reputation: parseFloat(item.reputation).toFixed(2), 
+        }));
+  
+        setLeaderboardData(mappedData);
+      } catch (err) {
+        console.error("Failed to fetch leaderboard:", err);
+      } finally {
+        setLoadingLeaderboard(false);
+      }
+    }
+  
+    fetchLeaderboard();
+  }, []);
   const [currentPage, setCurrentPage] = useState(1);
 
-  const totalPages = Math.ceil(holdersData.length / ITEMS_PER_PAGE);
+  const totalPages = Math.ceil(leaderboardData.length / ITEMS_PER_PAGE);
 
   const paginatedData = useMemo(() => {
     const start = (currentPage - 1) * ITEMS_PER_PAGE;
-    return holdersData.slice(start, start + ITEMS_PER_PAGE).map((item, index) => ({
+    return leaderboardData.slice(start, start + ITEMS_PER_PAGE).map((item, index) => ({
       ...item,
       [ColumnType.POSITION]: start + index + 1,
     }));

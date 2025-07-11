@@ -1,0 +1,166 @@
+import { useState, useEffect } from 'react';
+import axiosInstance from '~~/axios-config/axiosinstance';
+
+
+export function useCreateAccount() {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [data, setData] = useState<any>(null);
+
+  async function createAccount(body: {
+    user_id: string;
+    twitter?: string;
+    discord?: string;
+    referral_code?: string;
+  }) {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await axiosInstance.post('/account', body);
+      setData(res.data);
+      return res.data;
+    } catch (err: any) {
+      setError(err.response?.data || err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return { createAccount, loading, error, data };
+}
+
+
+export function useGetAccount(userId: string) {
+  const [data, setData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!userId) return;
+
+    const fetchData = async () => {
+      try {
+        const res = await axiosInstance.get(`/account/${userId}`);
+        setData(res.data);
+      } catch (e: any) {
+        setError(e.response?.data || e.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [userId]);
+
+  return { data, loading, error };
+}
+
+// Get Communities by Account
+export function useGetAccountCommunities(accountId: string) {
+  const [data, setData] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!accountId) return;
+
+    const fetchData = async () => {
+      try {
+        const res = await axiosInstance.get(`/account/${accountId}/communities`);
+        setData(res.data);
+      } catch (e: any) {
+        setError(e.response?.data || e.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [accountId]);
+
+  return { data, loading, error };
+}
+
+// Get Merkle Proof
+export function useGetMerkleProof(accountId: string, tokenId: string) {
+  const [data, setData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!accountId || !tokenId) return;
+
+    const fetchData = async () => {
+      try {
+        const res = await axiosInstance.get(`/airdrop/proof/${accountId}/${tokenId}`);
+        setData(res.data);
+      } catch (e: any) {
+        setError(e.response?.data || e.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [accountId, tokenId]);
+
+  return { data, loading, error };
+}
+
+// Get All Communities
+export function useGetCommunities() {
+  const [data, setData] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const res = await axiosInstance.get('/communities');
+        setData(res.data);
+      } catch (e: any) {
+        setError(e.response?.data || e.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  return { data, loading, error };
+}
+
+// Get Diamond Hands
+export function useGetDiamondHands() {
+  const [data, setData] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const res = await axiosInstance.get('/diamond-hands');
+        setData(res.data);
+      } catch (e: any) {
+        setError(e.response?.data || e.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  return { data, loading, error };
+}
+
+
+export async function getLeaderboardData() {
+  try {
+    const response = await axiosInstance.get("/accounts/ranking");
+    return response.data;
+  } catch (error: any) {
+    throw new Error(error.response?.data || error.message);
+  }
+}

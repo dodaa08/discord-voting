@@ -3,11 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import AirdropProbability from "../common/AirdropProbability";
-import Navbar from "../common/Navbar";
-import LaunchToken from "../home/LaunchToken";
-import PrivyLoginButton from "../privy/PrivyLoginButton";
-import { routerItemsList } from "~~/constants/routes";
 import { LogoLightTextSvg } from "~~/icons/logos";
+import LoginButton from "../alchemy/LoginButton";
 
 export default function MobileTopbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -24,7 +21,7 @@ export default function MobileTopbar() {
           <LogoLightTextSvg />
         </Link>
         <div className="flex flex-col gap-3 items-center">
-          <PrivyLoginButton />
+          <LoginButton/>
           <AirdropProbability />
         </div>
       </nav>
