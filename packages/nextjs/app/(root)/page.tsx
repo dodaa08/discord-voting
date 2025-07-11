@@ -198,7 +198,6 @@ const ReputationPage = () => {
   return (
     <div>
       <div className="px-[var(--container-px)]">
-        
         {isModalOpen && (
           <div className="fixed w-full inset-0 bg-black/50 flex items-center justify-center z-50">
             <div className="bg-transparent p-[2rem] rounded-md shadow-lg w-[90%] max-w-[600px]">

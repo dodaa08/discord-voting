@@ -73,14 +73,22 @@ export interface IPFSMetadata {
 
 export function parseIPFSMetadata(jsonString: string): IPFSMetadata | null {
   try {
+    if (!jsonString || typeof jsonString !== "string") {
+      console.warn("Invalid input to parseIPFSMetadata:", jsonString);
+      return null;
+    }
+
     const parsedData = JSON.parse(jsonString);
+    console.log("✅ parseIPFSMetadata parsedData:", parsedData);
 
     let imageUrl = "";
-    if (typeof parsedData.imageUrl === "string" && parsedData.imageUrl.startsWith("ipfs://")) {
-      const ipfsId = parsedData.imageUrl.replace("ipfs://", "");
-      // Ensure ipfsId doesn't start with a leading slash, and if it does, remove it
-      const cleanIpfsId = ipfsId.startsWith("/") ? ipfsId.substring(1) : ipfsId;
-      imageUrl = `https://gateway.pinata.cloud/ipfs/${cleanIpfsId}`;
+    if (typeof parsedData.imageUrl === "string") {
+      if (parsedData.imageUrl.startsWith("ipfs://")) {
+        const ipfsId = parsedData.imageUrl.replace("ipfs://", "").replace(/^\/+/, "");
+        imageUrl = `https://gateway.pinata.cloud/ipfs/${ipfsId}`;
+      } else {
+        imageUrl = parsedData.imageUrl;
+      }
     }
 
     const metadata: IPFSMetadata = {
@@ -93,50 +101,45 @@ export function parseIPFSMetadata(jsonString: string): IPFSMetadata | null {
         discord: parsedData.socials?.discord || undefined,
         website: parsedData.socials?.website || undefined,
       },
-      imageUrl: imageUrl as string || null,
+      imageUrl: imageUrl || null,
     };
 
     return metadata;
   } catch (error) {
-    console.error("Failed to parse IPFS metadata:", error);
+    console.error("❌ Failed to parse IPFS metadata:", error);
     return null;
   }
 }
 
-export const fetchMetadataFromIPFS = async (tokenURI?: string): Promise<IPFSMetadata | undefined> => {
-  if (!tokenURI) return;
+
+
+
+export const fetchMetadataFromIPFS = async (
+  tokenURI?: string
+): Promise<IPFSMetadata | undefined> => {
+  if (!tokenURI?.startsWith("ipfs://")) return;
 
   try {
-    if (tokenURI.startsWith("ipfs://")) {
-      const ipfsUrl = tokenURI.replace("ipfs://", "https://ipfs.io/ipfs/");
-      const response = await fetch(ipfsUrl);
-      if (response.ok) {
-        const metaData = await response.json();
-        
-        if (metaData && metaData.imageUrl) {
-          if (typeof metaData.imageUrl === "string" && metaData.imageUrl.startsWith("ipfs://")) {
-            const ipfsId = metaData.imageUrl.replace("ipfs://", "");
-            // Ensure ipfsId doesn't start with a leading slash, and if it does, remove it
-            const cleanIpfsId = ipfsId.startsWith("/") ? ipfsId.substring(1) : ipfsId;
-            metaData.imageUrl = `https://gateway.pinata.cloud/ipfs/${cleanIpfsId}`;
-          }
-        }
+    const ipfsUrl = tokenURI.replace("ipfs://", "https://ipfs.io/ipfs/");
+    console.log("Fetching metadata from:", ipfsUrl);
 
-        return metaData;
-      } else {
-        // Handle non-ok response, return undefined to indicate failure to fetch metadata
-        return undefined;
-      }
-    } else {
-      // Handle cases where tokenURI doesn't start with "ipfs://", return undefined as no IPFS metadata to fetch
-      return undefined;
+    const response = await fetch(ipfsUrl);
+    if (!response.ok) return;
+
+    const metaData = await response.json();
+
+    if (metaData?.imageUrl?.startsWith("ipfs://")) {
+      const ipfsId = metaData.imageUrl.replace("ipfs://", "").replace(/^\/+/, "");
+      metaData.imageUrl = `https://gateway.pinata.cloud/ipfs/${ipfsId}`;
     }
+
+    return metaData as IPFSMetadata;
   } catch (err) {
     console.error("Error fetching token metadata from IPFS:", err);
-    // Handle error during fetch, return undefined to indicate failure to fetch metadata
     return undefined;
   }
 };
+
 
 // setMetadata({
 //   ...metaData,
