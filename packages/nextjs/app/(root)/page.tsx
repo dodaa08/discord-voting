@@ -5,7 +5,6 @@ import { TabsContent } from "@radix-ui/react-tabs";
 import { Tabs, TabsList, TabsTrigger } from "~~/components/common/Tabs";
 import CoinCard from "~~/components/home/DiscoverCoins/CoinCard";
 import LeaderboardsTab from "~~/components/reputation/LeaderboardsTab";
-import Onboardings from "~~/components/reputation/Onboardings";
 import TokensTab from "~~/components/reputation/TokensTab";
 import UpcomingMarquee from "~~/components/reputation/UpcomingMarquee";
 import { BlockieAvatar } from "~~/components/scaffold-eth";

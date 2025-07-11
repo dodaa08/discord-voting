@@ -1,19 +1,13 @@
 "use client";
-
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
-import { usePrivy } from "@privy-io/react-auth";
-import { useRouter } from "next-nprogress-bar";
-import { BASE_URL } from "~~/constants";
-import { fetchAccount } from "~~/graphql/graphQlClient2";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useUser } from "@account-kit/react";
 
 type AuthContextType = {
   isNewUser: boolean;
   user: any;
-  ready: boolean;
   isLoading: boolean;
-  isMetaMaskUnlocked: boolean;
-  isCheckingMetaMask: boolean;
+  accountData: any;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -21,144 +15,92 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [isNewUser, setIsNewUser] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [isMetaMaskUnlocked, setIsMetaMaskUnlocked] = useState(false);
-  const [isCheckingMetaMask, setIsCheckingMetaMask] = useState(true);
-
-  const { ready, user, logout } = usePrivy();
+  const [accountData, setAccountData] = useState<any>(null);
+  const user = useUser();
   const router = useRouter();
   const searchParams = useSearchParams();
   const pathname = usePathname();
 
-  // Function to check MetaMask unlock status
-  const checkMetaMaskUnlockStatus = async (): Promise<boolean> => {
-    if (typeof window === "undefined" || !window.ethereum) {
-      return false;
-    }
-
-    try {
-      const ethereum = window.ethereum as any;
-      const accounts = await ethereum.request({ method: "eth_accounts" });
-      return accounts && accounts.length > 0;
-    } catch (error) {
-      console.error("Error checking MetaMask unlock status:", error);
-      return false;
-    }
-  };
-
-  // Effect to monitor MetaMask unlock status
   useEffect(() => {
-    const monitorMetaMaskStatus = async () => {
-      if (typeof window === "undefined" || !window.ethereum) {
-        setIsMetaMaskUnlocked(false);
-        setIsCheckingMetaMask(false);
+    const handleAuthentication = async () => {
+      // If user is not authenticated, make sure we're on the auth page
+      if (!user?.address) {
+        setIsNewUser(false);
+        setAccountData(null);
+        setIsLoading(false);
+
+        // Only redirect if we're not already on the auth page
+        if (pathname !== "/auth") {
+          router.replace("/auth");
+        }
+        return;
+      } else {
+        setIsLoading(true);
+        setIsNewUser(false);
+        setAccountData(null);
+
+        if (pathname === "/auth") {
+          // If user is authenticated and on the auth page, redirect to home
+          router.replace("/");
+        }
         return;
       }
 
-      setIsCheckingMetaMask(true);
-      const unlocked = await checkMetaMaskUnlockStatus();
-      setIsMetaMaskUnlocked(unlocked);
-      setIsCheckingMetaMask(false);
+      // // User is authenticated, now check their account status
+      // try {
+      //   setIsLoading(true);
+
+      //   if (!user?.address) {
+      //     console.error("Authenticated user has no wallet address");
+      //     setIsNewUser(true);
+      //     setIsLoading(false);
+      //     return;
+      //   }
+
+      //   // Fetch account data to check if user has completed registration
+      //   const data = await fetchAccount(user?.address);
+      //   setAccountData(data);
+
+      //   if (!data || !data.referralCode) {
+      //     // User needs to complete registration
+      //     setIsNewUser(true);
+
+      //     // Make sure we're on the auth page for registration
+      //     if (pathname !== "/auth") {
+      //       router.replace("/auth");
+      //     }
+      //   } else {
+      //     // User has completed registration
+      //     setIsNewUser(false);
+
+      //     // Handle redirects for registered users
+      //     const from = searchParams.get("from");
+      //     if (from) {
+      //       // Use relative URL instead of BASE_URL
+      //       router.replace(from);
+      //     } else if (pathname === "/auth") {
+      //       // If user is on auth page and already registered, redirect to home
+      //       router.replace("/");
+      //     }
+      //   }
+      // } catch (error) {
+      //   console.error("Error fetching account data:", error);
+      //   setIsNewUser(true);
+
+      //   // On error, keep user on auth page
+      //   if (pathname !== "/auth") {
+      //     router.replace("/auth");
+      //   }
+      // } finally {
+      //   setIsLoading(false);
+      // }
     };
 
-    // Initial check
-    monitorMetaMaskStatus();
-
-    // Set up periodic checking (every 5 seconds)
-    const interval = setInterval(monitorMetaMaskStatus, 5000);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  useEffect(() => {
-    const fetchUserAccount = async () => {
-      if (!ready) return;
-
-      try {
-        setIsLoading(true);
-        if (!user) throw new Error("Cannot fetch Privy User");
-        const data = await fetchAccount(user?.wallet?.address || "");
-
-        if (!data.referralCode) {
-          router.replace(`/auth`);
-          setIsNewUser(true);
-          return;
-        }
-        const from = searchParams.get("from");
-        if (from && from !== "/") {
-          router.replace(`${BASE_URL}/${from}`);
-          return;
-        }
-
-        if (pathname === "/auth") {
-          router.replace("/");
-          return;
-        }
-      } catch (error) {
-        user ? setIsNewUser(true) : setIsNewUser(false);
-        setIsLoading(false);
-        console.error(error);
-        router.push(`/auth`);
-      }
-    };
-    fetchUserAccount();
-  }, [ready, user, searchParams, router, pathname]);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || !window.ethereum || !ready || !user) return;
-
-    const handleAccountsChanged = async (accounts: string[]) => {
-      // Update MetaMask unlock status when accounts change
-      setIsMetaMaskUnlocked(accounts.length > 0);
-
-      if (
-        accounts.length > 0 &&
-        user.wallet?.address &&
-        accounts[0].toLowerCase() !== user.wallet.address.toLowerCase()
-      ) {
-        logout();
-        router.replace("/auth");
-      } else if (accounts.length === 0) {
-        // MetaMask was locked
-        console.log("MetaMask was locked");
-        // Optionally handle lock state here
-      }
-    };
-
-    const handleConnect = async () => {
-      const unlocked = await checkMetaMaskUnlockStatus();
-      setIsMetaMaskUnlocked(unlocked);
-    };
-
-    const handleDisconnect = () => {
-      setIsMetaMaskUnlocked(false);
-    };
-
-    const ethereum = window.ethereum as any;
-    ethereum.on("accountsChanged", handleAccountsChanged);
-    ethereum.on("connect", handleConnect);
-    ethereum.on("disconnect", handleDisconnect);
-
-    return () => {
-      if (window.ethereum) {
-        const ethereum = window.ethereum as any;
-        ethereum.removeListener("accountsChanged", handleAccountsChanged);
-        ethereum.removeListener("connect", handleConnect);
-        ethereum.removeListener("disconnect", handleDisconnect);
-      }
-    };
-  }, [ready, user, logout, router]);
+    handleAuthentication();
+  }, [user, searchParams, router, pathname]);
 
   return (
-    <AuthContext.Provider
-      value={{
-        isNewUser,
-        user,
-        ready,
-        isLoading,
-        isMetaMaskUnlocked,
-        isCheckingMetaMask,
-      }}
-    >
+    <AuthContext.Provider value={{ isNewUser, user, isLoading, accountData }}>
       {children}
     </AuthContext.Provider>
   );

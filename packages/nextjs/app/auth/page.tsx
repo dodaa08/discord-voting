@@ -1,9 +1,8 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { usePrivy } from "@privy-io/react-auth";
+import { useLogout } from "@account-kit/react";
 import { Unplug } from "lucide-react";
 import { useAuth } from "~~/components/AuthProvider";
 import ConnectWalletButton from "~~/components/common/ConnectWalletButton";
@@ -11,11 +10,16 @@ import GradientBackground from "~~/components/common/GradientBackground";
 import HoverButton from "~~/components/common/HoverButton";
 import ReferralFormWrapper from "~~/components/common/ReferralWrapperForm";
 
-// const TokensWheel = dynamic(() => import("~~/components/common/TokensWheel"), { ssr: false });
 
 const AuthPage = () => {
-  const { logout } = usePrivy();
-  const { isNewUser, isLoading } = useAuth();
+
+  const { logout } = useLogout();
+  const { isNewUser } = useAuth();
+
+
+  const handleDisconnect = function () {
+    logout();
+  };
 
   return (
     <div className="relative z-0 min-h-screen">
@@ -43,7 +47,7 @@ const AuthPage = () => {
                 <div className="h-[1px] bg-white/60 flex-grow"></div>
               </div>
               <div className="space-y-[0.8rem]">
-                <HoverButton variant="outline" handleOnClick={logout}>
+                <HoverButton variant="outline" handleOnClick={handleDisconnect}>
                   <div className="flex items-center gap-[0.8rem]">
                     <span>Disconnect</span>
                     <Unplug />
@@ -53,7 +57,7 @@ const AuthPage = () => {
               </div>
             </div>
           ) : (
-            <ConnectWalletButton isLoading={isLoading} />
+            <ConnectWalletButton />
           )}
         </div>
       </main>
