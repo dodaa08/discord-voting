@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Pagination from "../common/Pagination";
 import Table, { TableColumnInterface, TableValueInterface } from "../common/Table";
 import { getLeaderboardData } from "~~/hooks/api-hooks";
-
+import { shortenAddress } from "~~/utils/addressShort";
 export enum ColumnType {
   NAME = "name",
   REPUTATION = "reputation",
@@ -44,14 +44,11 @@ const LeaderboardsTab = () => {
     async function fetchLeaderboard() {
       try {
         const data = await getLeaderboardData();
-        console.log(data, "raw leaderboard data");
-  
-        
         const mappedData: TableValueInterface[] = data.map((item: any, index: number) => ({
-          name: item?.id || `Holder ${index + 1}`, 
+          name: shortenAddress(item?.id)|| `Holder ${index + 1}`, 
           reputation: parseFloat(item.reputation).toFixed(2), 
         }));
-  
+        console.log(mappedData,"mappedß")
         setLeaderboardData(mappedData);
       } catch (err) {
         console.error("Failed to fetch leaderboard:", err);

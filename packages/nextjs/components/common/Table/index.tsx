@@ -1,6 +1,6 @@
 import { TableColumnInterface, TableValueInterface } from "./interfaces";
 import "./table.css";
-
+import { shortenAddress } from "~~/utils/addressShort";
 type TableProps = {
   columns?: TableColumnInterface[];
   values?: TableValueInterface[];
