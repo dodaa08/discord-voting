@@ -194,45 +194,46 @@ const ReputationPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const handleShowAllTokens = () => setActiveTab(TABS.TOKENS);
   const handleShowAllLeaderboards = () => setActiveTab(TABS.LEADERBOARDS);
-
   return (
     <div>
-      <div className="px-[var(--container-px)]">
-        {isModalOpen && (
-          <div className="fixed w-full inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-transparent p-[2rem] rounded-md shadow-lg w-[90%] max-w-[600px]">
-              <button
-                className="absolute top-[1rem] right-[1rem] text-white hover:text-gray-600"
-                onClick={() => setIsModalOpen(false)}
-              >
-                ✕
-              </button>
-              <div className=" tabs-wrapper">
-                <h3 className="text-[1.8rem] font-bold">Buy & Sell</h3>
-                <Tabs defaultValue="buy">
-                  <TabsList className="bg-primary-800 w-full text-center mb-[2rem]">
-                    <TabsTrigger value="buy">Buy</TabsTrigger>
-                    <TabsTrigger value="sell">Sell</TabsTrigger>
-                  </TabsList>
-                  <TabsContent value="buy">
-                    <TradeInfo
-                      tradeType={TradeOptions.BUY}
-                      isGraduated={subgraphDataFromQuery?.isGraduated}
-                      poolAddress={subgraphDataFromQuery?.poolAddress as `0x${string}`}
-                    />
-                  </TabsContent>
-                  <TabsContent value="sell">
-                    <TradeInfo
-                      tradeType={TradeOptions.SELL}
-                      isGraduated={subgraphDataFromQuery?.isGraduated}
-                      poolAddress={subgraphDataFromQuery?.poolAddress as `0x${string}`}
-                    />
-                  </TabsContent>
-                </Tabs>
-              </div>
+
+      {isModalOpen && (
+        <div className="fixed w-full inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-transparent p-[2rem] rounded-md shadow-lg w-[90%] max-w-[600px]">
+            <button
+              className="absolute top-[1rem] right-[1rem] text-white hover:text-gray-600"
+              onClick={() => setIsModalOpen(false)}
+            >
+              ✕
+            </button>
+            <div className=" tabs-wrapper">
+              <h3 className="text-[1.8rem] font-bold">Buy & Sell</h3>
+              <Tabs defaultValue="buy">
+                <TabsList className="bg-primary-800 w-full text-center mb-[2rem]">
+                  <TabsTrigger value="buy">Buy</TabsTrigger>
+                  <TabsTrigger value="sell">Sell</TabsTrigger>
+                </TabsList>
+                <TabsContent value="buy">
+                  <TradeInfo
+                    tradeType={TradeOptions.BUY}
+                    isGraduated={subgraphDataFromQuery?.isGraduated}
+                    poolAddress={subgraphDataFromQuery?.poolAddress as `0x${string}`}
+                  />
+                </TabsContent>
+                <TabsContent value="sell">
+                  <TradeInfo
+                    tradeType={TradeOptions.SELL}
+                    isGraduated={subgraphDataFromQuery?.isGraduated}
+                    poolAddress={subgraphDataFromQuery?.poolAddress as `0x${string}`}
+                  />
+                </TabsContent>
+              </Tabs>
             </div>
           </div>
-        )}
+        </div>
+      )}
+      <div className="px-[var(--container-px)]">
+
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <div className="border-b-white/20 border-b rounded-none w-full mb-[3.2rem]">
             <TabsList className="p-0">
@@ -243,13 +244,13 @@ const ReputationPage = () => {
           </div>
 
           <TabsContent value={TABS.OVERVIEW}>
-            <FeaturedTokensSection setIsModalOpen={setIsModalOpen}  onShowAll={handleShowAllTokens} />
+            <FeaturedTokensSection setIsModalOpen={setIsModalOpen} onShowAll={handleShowAllTokens} />
             <UpcomingTokensSection onShowAll={handleShowAllTokens} />
             <LeaderboardsPreviewSection onShowAll={handleShowAllLeaderboards} />
           </TabsContent>
 
           <TabsContent value={TABS.TOKENS}>
-            <TokensTab />
+            <TokensTab setIsModalOpen={setIsModalOpen} />
           </TabsContent>
 
           <TabsContent value={TABS.LEADERBOARDS}>

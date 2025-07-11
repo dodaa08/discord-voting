@@ -73,36 +73,49 @@ export interface IPFSMetadata {
 
 export function parseIPFSMetadata(jsonString: string): IPFSMetadata | null {
   try {
-    if (!jsonString || typeof jsonString !== "string") {
-      console.warn("Invalid input to parseIPFSMetadata:", jsonString);
-      return null;
-    }
+    // if (!jsonString || typeof jsonString !== "string") {
+    //   console.warn("Invalid input to parseIPFSMetadata:", jsonString);
+    //   return null;
+    // }
 
-    const parsedData = JSON.parse(jsonString);
-    console.log("✅ parseIPFSMetadata parsedData:", parsedData);
+    // const parsedData = JSON.parse(jsonString);
+    // console.log("✅ parseIPFSMetadata parsedData:", parsedData);
+    // let imageUrl = "";
+    // if (typeof parsedData.imageUrl === "string") {
+    //   if (parsedData.imageUrl.startsWith("ipfs://")) {
+    //     const ipfsId = parsedData.imageUrl.replace("ipfs://", "").replace(/^\/+/, "");
+    //     imageUrl = `https://gateway.pinata.cloud/ipfs/${ipfsId}`;
+    //   } else {
+    //     imageUrl = parsedData.imageUrl;
+    //   }
+    // }
 
-    let imageUrl = "";
-    if (typeof parsedData.imageUrl === "string") {
-      if (parsedData.imageUrl.startsWith("ipfs://")) {
-        const ipfsId = parsedData.imageUrl.replace("ipfs://", "").replace(/^\/+/, "");
-        imageUrl = `https://gateway.pinata.cloud/ipfs/${ipfsId}`;
-      } else {
-        imageUrl = parsedData.imageUrl;
-      }
-    }
+    // const metadata: IPFSMetadata = {
+    //   name: parsedData.name || "",
+    //   symbol: parsedData.symbol || "",
+    //   description: parsedData.description || "",
+    //   socials: {
+    //     twitter: parsedData.socials?.twitter || undefined,
+    //     telegram: parsedData.socials?.telegram || undefined,
+    //     discord: parsedData.socials?.discord || undefined,
+    //     website: parsedData.socials?.website || undefined,
+    //   },
+    //   imageUrl: imageUrl || null,
+    // };
 
     const metadata: IPFSMetadata = {
-      name: parsedData.name || "",
-      symbol: parsedData.symbol || "",
-      description: parsedData.description || "",
+      name: "CultCoin",
+      symbol: "CULT",
+      description: "A community-driven token focused on decentralized finance and social impact.",
       socials: {
-        twitter: parsedData.socials?.twitter || undefined,
-        telegram: parsedData.socials?.telegram || undefined,
-        discord: parsedData.socials?.discord || undefined,
-        website: parsedData.socials?.website || undefined,
+        twitter: "https://twitter.com/cultcoin",
+        telegram: "https://t.me/cultcoin",
+        discord: "https://discord.gg/cultcoin",
+        website: "https://cultcoin.org",
       },
-      imageUrl: imageUrl || null,
+      imageUrl: "https://gateway.pinata.cloud/ipfs/QmExampleImageHash1234567890",
     };
+
 
     return metadata;
   } catch (error) {

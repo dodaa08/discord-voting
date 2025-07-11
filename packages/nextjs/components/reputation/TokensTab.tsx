@@ -29,7 +29,7 @@ const exampleToken: CultToken = {
   volume24h: 125000,
 };
 
-const TokensTab = () => {
+const TokensTab = ({setIsModalOpen}) => {
   return (
     <Tabs defaultValue="featured" className="w-full grid grid-cols-[18%_1fr] gap-[2.4rem]">
       <aside className="bg-white/5 rounded-md p-[2.4rem] min-h-[60vh] h-full">
@@ -53,7 +53,7 @@ const TokensTab = () => {
       <TabsContent value="featured">
         <div className="grid grid-cols-3 gap-[1.6rem]">
           {[...new Array(8)].map((_, i) => (
-            <CoinCard rank={0} token={exampleToken} key={i} />
+            <CoinCard setIsModalOpen={setIsModalOpen} key={i} token={exampleToken} rank={0} />
           ))}
         </div>
       </TabsContent>

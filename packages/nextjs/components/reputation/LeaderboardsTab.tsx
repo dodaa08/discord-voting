@@ -27,7 +27,7 @@ const HOLDER_COLUMN: TableColumnInterface = {
 
 const PERCENTAGE_COLUMN: TableColumnInterface = {
   title: "Reputation",
-  accessor: (rowData: TableValueInterface) => `${rowData[ColumnType.REPUTATION]}%`,
+  accessor: (rowData: TableValueInterface) => `${rowData[ColumnType.REPUTATION]}`,
   widthPercentage: 30,
   renderer: (value: string | number) => <p className="font-semibold">{value}</p>,
 };
