@@ -9,8 +9,8 @@ import TokensTab from "~~/components/reputation/TokensTab";
 import UpcomingMarquee from "~~/components/reputation/UpcomingMarquee";
 import { BlockieAvatar } from "~~/components/scaffold-eth";
 import { StarIcon, TrophyOutlineIcon, ZapIcon } from "~~/icons/symbols";
-import { CultToken } from "~~/types/types";
-
+import { CultToken, TradeOptions } from "~~/types/types";
+import TradeInfo from "~~/components/coin/BuyNSell";
 const exampleToken: CultToken = {
   airdropContract: "0xAirdrop1234567890abcdef",
   blockTimestamp: "2025-07-09T15:00:00Z",
@@ -34,6 +34,33 @@ const exampleToken: CultToken = {
   volume: 380000,
   volume24h: 125000,
 };
+
+const poolAddress: `0x${string}` = "0x0b4a90C46a2a8dF75338A4adb3f240dBF0De0a2b";
+const subgraphDataFromQuery = {
+  "id": "0x4ED2eD175D452CDC8C0812F51D153a4419546bf5",
+  "tokenCreator": "0x74d8dF0c2b9EDdFB23a15099BbcD0a35b80BaF90",
+  "name": "AWS",
+  "symbol": "AWS",
+  "ipfsContent": "{\"name\":\"salmonad\",\"symbol\":\"SAL\",\"description\":\"\",\"imageUrl\":\"ipfs://QmcyU4KWgs28bBCykUzFgGqkwH59vb7dzqCDjgC7E3Zs32\",\"socials\":{\"twitter\":\"x.com/monadverse\"}}",
+  "holderCount": 4,
+  "marketCap": 1144040411960004200,
+  "marketCap24hr": 0,
+  "volume": 710000000000000000,
+  "volume24h": 0,
+  "totalAirdropRecipientCount": 4,
+  "creatorHoldings": 0,
+  "topHolders": 0.04,
+  "buyTxCount24h": 0,
+  "sellTxCount24h": 0,
+  "lastTraded": "2025-06-16T01:34:51.961023Z",
+  "bondingCurvePercentage": 0,
+  "isGraduated": false,
+  "blockTimestamp": "2025-05-18T20:04:40Z",
+  "poolAddress": "0x0b4a90C46a2a8dF75338A4adb3f240dBF0De0a2b",
+  "airdropContract": "0x07cA12873d270BeB214C6D557Ebe6631518F5991",
+  "tradeCount": 10,
+  "isWatchlisted": false
+}
 
 // Mock leaderboard data
 const mockLeaderboardData = [
@@ -91,9 +118,8 @@ const LeaderboardPosition = ({ user, isWinner }: { user: (typeof mockLeaderboard
     <div className="flex flex-col gap-[0.8rem] items-center">
       <p className="text-[2rem] font-semibold">{user.score}</p>
       <p
-        className={`w-[4rem] h-[4rem] rounded-full grid place-content-center text-black ${
-          isWinner ? "bg-accent-500" : "bg-white"
-        }`}
+        className={`w-[4rem] h-[4rem] rounded-full grid place-content-center text-black ${isWinner ? "bg-accent-500" : "bg-white"
+          }`}
       >
         {user.rank}
       </p>
@@ -101,8 +127,13 @@ const LeaderboardPosition = ({ user, isWinner }: { user: (typeof mockLeaderboard
   </div>
 );
 
+type Props = {
+  onShowAll: () => void;
+  setIsModalOpen: (val: boolean) => void;
+};
+
 // Featured tokens section
-const FeaturedTokensSection = ({ onShowAll }: { onShowAll: () => void }) => (
+const FeaturedTokensSection = ({ onShowAll, setIsModalOpen }: Props) => (
   <div className="mb-[4rem] space-y-[2.4rem]">
     <SectionHeader icon={<StarIcon />}>
       <span>Featured</span>
@@ -110,7 +141,7 @@ const FeaturedTokensSection = ({ onShowAll }: { onShowAll: () => void }) => (
     </SectionHeader>
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[1.6rem]">
       {Array.from({ length: 8 }, (_, i) => (
-        <CoinCard key={i} token={exampleToken} rank={0} />
+        <CoinCard setIsModalOpen={setIsModalOpen} key={i} token={exampleToken} rank={0} />
       ))}
     </div>
     <div className="flex justify-end">
@@ -160,13 +191,49 @@ const TabTrigger = ({ value, children }: { value: string; children: React.ReactN
 
 const ReputationPage = () => {
   const [activeTab, setActiveTab] = useState<TabValue>(TABS.OVERVIEW);
-
+  const [isModalOpen, setIsModalOpen] = useState(false)
   const handleShowAllTokens = () => setActiveTab(TABS.TOKENS);
   const handleShowAllLeaderboards = () => setActiveTab(TABS.LEADERBOARDS);
 
   return (
     <div>
       <div className="px-[var(--container-px)]">
+        
+        {isModalOpen && (
+          <div className="fixed w-full inset-0 bg-black/50 flex items-center justify-center z-50">
+            <div className="bg-transparent p-[2rem] rounded-md shadow-lg w-[90%] max-w-[600px]">
+              <button
+                className="absolute top-[1rem] right-[1rem] text-white hover:text-gray-600"
+                onClick={() => setIsModalOpen(false)}
+              >
+                ✕
+              </button>
+              <div className=" tabs-wrapper">
+                <h3 className="text-[1.8rem] font-bold">Buy & Sell</h3>
+                <Tabs defaultValue="buy">
+                  <TabsList className="bg-primary-800 w-full text-center mb-[2rem]">
+                    <TabsTrigger value="buy">Buy</TabsTrigger>
+                    <TabsTrigger value="sell">Sell</TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="buy">
+                    <TradeInfo
+                      tradeType={TradeOptions.BUY}
+                      isGraduated={subgraphDataFromQuery?.isGraduated}
+                      poolAddress={subgraphDataFromQuery?.poolAddress as `0x${string}`}
+                    />
+                  </TabsContent>
+                  <TabsContent value="sell">
+                    <TradeInfo
+                      tradeType={TradeOptions.SELL}
+                      isGraduated={subgraphDataFromQuery?.isGraduated}
+                      poolAddress={subgraphDataFromQuery?.poolAddress as `0x${string}`}
+                    />
+                  </TabsContent>
+                </Tabs>
+              </div>
+            </div>
+          </div>
+        )}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <div className="border-b-white/20 border-b rounded-none w-full mb-[3.2rem]">
             <TabsList className="p-0">
@@ -177,7 +244,7 @@ const ReputationPage = () => {
           </div>
 
           <TabsContent value={TABS.OVERVIEW}>
-            <FeaturedTokensSection onShowAll={handleShowAllTokens} />
+            <FeaturedTokensSection setIsModalOpen={setIsModalOpen}  onShowAll={handleShowAllTokens} />
             <UpcomingTokensSection onShowAll={handleShowAllTokens} />
             <LeaderboardsPreviewSection onShowAll={handleShowAllLeaderboards} />
           </TabsContent>

@@ -22,9 +22,10 @@ const MINIMUM_MARKETCAP_USD = 100000;
 interface CoinCardProps {
   token: CultToken;
   rank: number;
+  setIsModalOpen: (val: boolean) => void;
 }
 
-const CoinCard: React.FC<CoinCardProps> = React.memo(({ token }) => {
+const CoinCard: React.FC<CoinCardProps> = React.memo(({ token, setIsModalOpen }) => {
   const containerRef = useRef<HTMLElement>(null);
   const metadata = token.ipfsContent ? parseIPFSMetadata(token.ipfsContent) : null;
   const blockTimeStamp = token?.blockTimestamp
@@ -96,6 +97,9 @@ const CoinCard: React.FC<CoinCardProps> = React.memo(({ token }) => {
         <div className="gap-[0.4rem] flex justify-end">
           <HoverButton isLink size="sm" variant="outline" href={`/coin/${token.id}`}>
             View Details
+          </HoverButton>
+          <HoverButton onClick={() => setIsModalOpen(true)} isLink size="sm" variant="outline">
+            Buy
           </HoverButton>
           <TradeInfoDialog
             ipfsContent={token.ipfsContent}

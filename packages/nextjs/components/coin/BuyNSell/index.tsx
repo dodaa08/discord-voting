@@ -1,20 +1,19 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import TradeButton from "./PlaceTradeButton";
 import TradeInfoCard from "./TradeInfoCard";
-import { usePrivy } from "@privy-io/react-auth";
-import IUniswapV3PoolABI from "@uniswap/v3-core/artifacts/contracts/interfaces/IUniswapV3Pool.sol/IUniswapV3Pool.json";
-import { FeeAmount } from "@uniswap/v3-sdk";
+import { useUser } from "@account-kit/react";
 import { formatUnits, parseEther, parseUnits } from "viem";
 import { useBalance, useContractRead } from "wagmi";
 import ConnectWalletButton from "~~/components/common/ConnectWalletButton";
 import { CultContractABI } from "~~/constants/abis";
 import { QuoterContract, WMON_ADDRESS } from "~~/contracts/deployedContracts";
-import { formatWeiValues } from "~~/lib/utils";
 import { useTokenStore } from "~~/stores/tokenStore";
 import { TradeOptions } from "~~/types/types";
 
+const FEE = 10000; // 1%
+const SQRT_PRICE_LIMIT_X96 = 0n;
 const STEPPER_PERCENTAGES = ["25", "50", "75", "100"];
 
 function Trade({
@@ -25,14 +24,12 @@ function Trade({
 }: {
   tradeType: TradeOptions;
   isGraduated?: boolean;
-  poolAddress?: string;
+  poolAddress?: `0x${string}`;
   referralAddress?: string;
 }) {
   const { tokenAddress, metadata, isLoading, error, refetch } = useTokenStore();
-  const { authenticated, user } = usePrivy();
+  const user = useUser();
   const [amount, setAmount] = useState("");
-
-  //const { address: userAddress } = useAccount();
 
   const { data: ethBuyQuote } = useContractRead({
     address: tokenAddress,
@@ -49,57 +46,61 @@ function Trade({
     abi: CultContractABI,
     functionName: "getTokenSellQuote",
     args: [parseEther(amount)],
-    // query: {
-    //   enabled: !isGraduated && tradeType === "sell" && amount !== "",
-    // },
+    query: {
+      enabled: true,
+    },
   }) as { data: bigint | undefined };
 
-  // const { data: uniswapBuyQuote } = useContractRead({
-  //   address: QuoterContract.address,
-  //   abi: QuoterContract.abi,
-  //   functionName: "quoteExactInputSingle",
-  //   args: [
-  //     WMON_ADDRESS,
-  //     tokenAddress,
-  //     FeeAmount.HIGH,
-  //     parseEther(amount),
-  //     0n
-  //   ],
-  //   // query: {
-  //   //   enabled: isGraduated && tradeType === "buy" && amount !== "",
-  //   // },
-  // }) as { data: bigint | undefined };
+  const { data: buyQuote } = useContractRead({
+    address: QuoterContract.address,
+    abi: QuoterContract.abi,
+    functionName: "quoteExactInputSingle",
+    args: [
+      {
+        tokenIn: WMON_ADDRESS,
+        tokenOut: tokenAddress,
+        fee: 10000,
+        amountIn: parseEther(amount),
+        sqrtPriceLimitX96: 0n,
+      },
+    ],
+    query: {
+      enabled: isGraduated && tradeType === "buy" && amount !== "",
+    },
+  });
 
-  // const { data: uniswapSellQuote } = useContractRead({
-  //   address: QuoterContract.address,
-  //   abi: QuoterContract.abi,
-  //   functionName: "quoteExactInputSingle",
-  //   args: [
-  //     tokenAddress,
-  //     WMON_ADDRESS,
-  //     FeeAmount.HIGH,
-  //     parseEther(amount),
-  //     0n
-  //   ],
-  //   query: {
-  //     enabled: isGraduated && tradeType === "sell" && amount !== "",
-  //   },
-  // }) as { data: bigint | undefined };
+  const { data: sellQuote } = useContractRead({
+    address: QuoterContract.address,
+    abi: QuoterContract.abi,
+    functionName: "quoteExactInputSingle",
+    args: [
+      {
+        tokenIn: tokenAddress,
+        tokenOut: WMON_ADDRESS,
+        fee: 10000,
+        amountIn: parseEther(amount),
+        sqrtPriceLimitX96: 0n,
+      },
+    ],
+    query: {
+      enabled: isGraduated && tradeType === "sell" && amount !== "",
+    },
+  });
 
   // Fetch ETH balance for buy
   const { data: ethBalance } = useBalance({
-    address: user?.wallet?.address,
+    address: user?.address,
     query: {
-      enabled: tradeType === "buy" && !!user?.wallet?.address,
+      enabled: tradeType === "buy" && !!user?.address,
     },
     unit: "wei",
   });
 
   const { data: tokenBalance } = useBalance({
-    address: user?.wallet?.address,
+    address: user?.address,
     token: tokenAddress as string,
     query: {
-      enabled: tradeType === "sell" && !!user?.wallet?.address && !!tokenAddress,
+      enabled: tradeType === "sell" && !!user?.address && !!tokenAddress,
     },
     unit: "wei",
   });
@@ -107,9 +108,10 @@ function Trade({
   const decimals = 18;
   console.log("isGraduated", isGraduated);
   console.log("poolAddress", poolAddress);
+  console.log("tradeType", buyQuote, sellQuote);
 
   const handlePercentageClick = (percentage: string) => {
-    if (!user?.wallet?.address) return;
+    if (!user?.address) return;
 
     const balance = tradeType === "buy" ? ethBalance?.value : tokenBalance?.value;
     const tokenDecimals = decimals || 18;
@@ -141,12 +143,14 @@ function Trade({
   };
 
   return (
-    <div className="space-y-[1.2rem] md:space-y-[2rem]">
-      <div className="space-y-[0.8rem] md:space-y-[1.2rem]">
+    <div className="space-y-[2rem]">
+      <div className="space-y-[1.2rem]">
         <TradeInfoCard
           tokenQuote={
             isGraduated
-              ? BigInt(0) //(tradeType === "buy" ? uniswapBuyQuote : uniswapSellQuote)
+              ? tradeType === "buy"
+                ? buyQuote
+                : sellQuote
               : tradeType === "buy"
                 ? ethBuyQuote
                 : tokenSellQuote
@@ -160,7 +164,7 @@ function Trade({
           onAmountChange={handleAmountChange}
           onMaxClick={handleMaxClick}
         />
-        <div className="flex gap-[0.4rem] md:gap-[0.8rem] text-[0.8rem] md:text-[1.2rem] font-bold text-white">
+        <div className="flex gap-[0.8rem] text-[1.2rem] font-bold text-white">
           {STEPPER_PERCENTAGES.map((step, idx) => (
             <button
               key={idx}
@@ -173,15 +177,15 @@ function Trade({
         </div>
       </div>
 
-      {authenticated ? (
+      {user?.address ? (
         <TradeButton
           tradeType={tradeType}
           amount={amount}
-          userAddress={user?.wallet?.address as `0x${string}`}
+          userAddress={user?.address as `0x${string}`}
           tokenAddress={tokenAddress}
           refetchData={refetch}
           spenderAddress={"0xYourSwapRouterOrMainContractAddressHere"}
-          referralAddress={user?.wallet?.address as `0x${string}`} //TODO: change to referralAddress
+          referralAddress={user?.address as `0x${string}`} //TODO: change to referralAddress
           isGraduated={isGraduated || false}
         />
       ) : (

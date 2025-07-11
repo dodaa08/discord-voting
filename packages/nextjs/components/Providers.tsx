@@ -7,23 +7,27 @@ import { PropsWithChildren } from "react";
 import { TooltipProvider } from "~~/components/common/ToolTip";
 import { AuthProvider } from "./AuthProvider";
 import InitAnimation from "~~/components/common/InitAnimations";
+import { WagmiProvider } from 'wagmi';
+import { wagmiConfig } from "~~/services/web3/wagmiConfig";
 export const Providers = (
   props: PropsWithChildren<{ initialState?: AlchemyClientState }>
 ) => {
   return (
     <QueryClientProvider client={queryClient}>
-      <AlchemyAccountProvider
-        config={config}
-        queryClient={queryClient}
-        initialState={props.initialState}
-      >
-        <AuthProvider>
-          <TooltipProvider delayDuration={0}>
-            {props.children}
-            <InitAnimation />
-          </TooltipProvider>
-        </AuthProvider>
-      </AlchemyAccountProvider>
+      <WagmiProvider config={wagmiConfig}>
+        <AlchemyAccountProvider
+          config={config}
+          queryClient={queryClient}
+          initialState={props.initialState}
+        >
+          <AuthProvider>
+            <TooltipProvider delayDuration={0}>
+              {props.children}
+              <InitAnimation />
+            </TooltipProvider>
+          </AuthProvider>
+        </AlchemyAccountProvider>
+      </WagmiProvider>
     </QueryClientProvider>
   );
 };
