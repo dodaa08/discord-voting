@@ -69,6 +69,7 @@ const TokensWheel = () => {
               width={120}
               height={120}
               src={`/auth/${i}.jpg`}
+              priority
               alt=""
               className="object-cover absolute w-full h-full inset-0"
             />

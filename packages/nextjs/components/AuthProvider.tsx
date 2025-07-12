@@ -8,7 +8,8 @@ import { BASE_URL } from "~~/constants";
 import { fetchAccount } from "~~/graphql/graphQlClient2";
 
 type AuthContextType = {
-  isNewUser: boolean;
+  isEligible: boolean;
+  setIsEligible: React.Dispatch<React.SetStateAction<boolean>>;
   user: any;
   ready: boolean;
   isLoading: boolean;
@@ -18,16 +19,38 @@ type AuthContextType = {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+// Define your public paths here
+const PUBLIC_PATHS = ["/onboarding"];
+
+// Function to check if current path is public
+const isPublicPath = (pathname: string): boolean => {
+  return PUBLIC_PATHS.some(publicPath => {
+    // Exact match
+    if (publicPath === pathname) return true;
+
+    // Handle dynamic routes (e.g., /blog/* paths)
+    if (publicPath.endsWith("/*")) {
+      const basePath = publicPath.slice(0, -2);
+      return pathname.startsWith(basePath);
+    }
+
+    return false;
+  });
+};
+
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [isNewUser, setIsNewUser] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isMetaMaskUnlocked, setIsMetaMaskUnlocked] = useState(false);
   const [isCheckingMetaMask, setIsCheckingMetaMask] = useState(true);
+  const [isEligible, setIsEligible] = useState(() => document.cookie.includes("hasCheckedEligibility"));
 
   const { ready, user, logout } = usePrivy();
   const router = useRouter();
   const searchParams = useSearchParams();
   const pathname = usePathname();
+
+  // Check if current path is public
+  const isCurrentPathPublic = isPublicPath(pathname);
 
   // Function to check MetaMask unlock status
   const checkMetaMaskUnlockStatus = async (): Promise<boolean> => {
@@ -47,6 +70,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   // Effect to monitor MetaMask unlock status
   useEffect(() => {
+    // Skip MetaMask monitoring for public paths
+    if (isCurrentPathPublic) {
+      setIsMetaMaskUnlocked(false);
+      setIsCheckingMetaMask(false);
+      return;
+    }
+
     const monitorMetaMaskStatus = async () => {
       if (typeof window === "undefined" || !window.ethereum) {
         setIsMetaMaskUnlocked(false);
@@ -67,22 +97,25 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const interval = setInterval(monitorMetaMaskStatus, 5000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [isCurrentPathPublic]);
 
   useEffect(() => {
     const fetchUserAccount = async () => {
+      // Skip auth flow for public paths
+      if (isCurrentPathPublic) {
+        setIsLoading(false);
+        return;
+      }
+
       if (!ready) return;
 
       try {
         setIsLoading(true);
         if (!user) throw new Error("Cannot fetch Privy User");
         const data = await fetchAccount(user?.wallet?.address || "");
+        // isEligible needs to come from the backend
+        if (!isEligible) throw new Error("Please check your eligibility before proceeding");
 
-        if (!data.referralCode) {
-          router.replace(`/auth`);
-          setIsNewUser(true);
-          return;
-        }
         const from = searchParams.get("from");
         if (from && from !== "/") {
           router.replace(`${BASE_URL}/${from}`);
@@ -94,16 +127,18 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           return;
         }
       } catch (error) {
-        user ? setIsNewUser(true) : setIsNewUser(false);
         setIsLoading(false);
         console.error(error);
         router.push(`/auth`);
       }
     };
     fetchUserAccount();
-  }, [ready, user, searchParams, router, pathname]);
+  }, [ready, user, searchParams, router, pathname, isCurrentPathPublic]);
 
   useEffect(() => {
+    // Skip MetaMask event listeners for public paths
+    if (isCurrentPathPublic) return;
+
     if (typeof window === "undefined" || !window.ethereum || !ready || !user) return;
 
     const handleAccountsChanged = async (accounts: string[]) => {
@@ -146,12 +181,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         ethereum.removeListener("disconnect", handleDisconnect);
       }
     };
-  }, [ready, user, logout, router]);
+  }, [ready, user, logout, router, isCurrentPathPublic]);
 
   return (
     <AuthContext.Provider
       value={{
-        isNewUser,
+        isEligible,
+        setIsEligible,
         user,
         ready,
         isLoading,

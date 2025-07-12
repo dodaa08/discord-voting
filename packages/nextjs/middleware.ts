@@ -12,56 +12,52 @@ if (!PRIVY_APP_ID || !PRIVY_APP_SECRET) {
 const privy = new PrivyClient(PRIVY_APP_ID, PRIVY_APP_SECRET);
 
 export async function middleware(req: NextRequest) {
-  try {
-    const pathname = req.nextUrl.pathname;
-    const accessToken = req.cookies.get("privy-token")?.value;
+  const { nextUrl, cookies, url } = req;
+  const pathname = nextUrl.pathname;
 
+  // 1) Onboarding check: always redirect to /onboarding if first time
+  const hasSeenOnboarding = cookies.get("hasSeenOnboarding")?.value;
+  const isOnboardingPage = pathname.startsWith("/onboarding");
+
+  if (!hasSeenOnboarding && !isOnboardingPage) {
+    const onboardingUrl = nextUrl.clone();
+    onboardingUrl.pathname = "/onboarding";
+    return NextResponse.redirect(onboardingUrl);
+  }
+
+  // 2) Authentication check for protected routes
+  try {
+    const accessToken = cookies.get("privy-token")?.value;
     if (!accessToken) {
       throw new Error("Access token is missing from cookies.");
     }
 
     // verify the JWT
     const verifiedClaims = await privy.verifyAuthToken(accessToken);
-
     if (!verifiedClaims) {
       throw new Error("Failed to verify Privy JWT token.");
     }
 
     const user = await privy.getUserById(verifiedClaims.userId);
-
     if (!user) {
       throw new Error("Failed to get Privy User");
     }
 
     const accountData = await fetchAccount(user.wallet?.address || "");
-
-    if (!accountData) {
-      throw new Error("No account data found for the verified user.");
+    if (!accountData || !accountData.referralCode) {
+      throw new Error("No account data or referral code missing for the verified user.");
     }
 
-    if (!accountData.referralCode) {
-      throw new Error("Referral code is missing from account data.");
-    }
-
-    // Step 2: Onboarding check AFTER auth
-    const hasSeenOnboarding = req.cookies.get("hasSeenOnboarding")?.value;
-    const isOnboardingPage = pathname.startsWith("/onboarding");
-
-    if (!hasSeenOnboarding && !isOnboardingPage) {
-      const onboardingUrl = req.nextUrl.clone();
-      onboardingUrl.pathname = "/onboarding";
-      return NextResponse.redirect(onboardingUrl);
-    }
-
+    // All checks passed
     return NextResponse.next();
   } catch (error) {
     console.error("Verification failed:", error);
-    const redirectUrl = new URL("/auth", req.url);
-    redirectUrl.searchParams.set("from", req.nextUrl.pathname);
+    const redirectUrl = new URL("/auth", url);
+    redirectUrl.searchParams.set("from", pathname);
     return NextResponse.redirect(redirectUrl);
   }
 }
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|.*\\..*|auth).*)"],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|.*\\..*|auth|onboarding).*)"],
 };

@@ -1,21 +1,25 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePrivy } from "@privy-io/react-auth";
-import { Unplug } from "lucide-react";
 import { useAuth } from "~~/components/AuthProvider";
+import CheckEligibility from "~~/components/common/CheckEligibility";
 import ConnectWalletButton from "~~/components/common/ConnectWalletButton";
 import GradientBackground from "~~/components/common/GradientBackground";
-import HoverButton from "~~/components/common/HoverButton";
-import ReferralFormWrapper from "~~/components/common/ReferralWrapperForm";
+import TokensWheel from "~~/components/common/TokensWheel";
 
 // const TokensWheel = dynamic(() => import("~~/components/common/TokensWheel"), { ssr: false });
 
 const AuthPage = () => {
-  const { logout } = usePrivy();
-  const { isNewUser, isLoading } = useAuth();
+  const { ready, user } = usePrivy();
+  const { isLoading } = useAuth();
+  const [hasCheckedEligibility, setHasCheckedEligibility] = useState(false);
+
+  useEffect(() => {
+    setHasCheckedEligibility(document.cookie.includes("hasCheckedEligibility"));
+  }, []);
 
   return (
     <div className="relative z-0 min-h-screen">
@@ -34,30 +38,38 @@ const AuthPage = () => {
             Our platform is currently in beta and limited to invite-only access while we continue testing and
             improvements.
           </p>
-          {isNewUser ? (
-            <div className="space-y-[1.6rem] text-center">
-              <ReferralFormWrapper />
-              <div className="text-[1.4rem] text-white/60 flex items-center gap-[0.8rem]">
-                <div className="h-[1px] bg-white/60 flex-grow"></div>
-                <p>Or Disconnect</p>
-                <div className="h-[1px] bg-white/60 flex-grow"></div>
-              </div>
-              <div className="space-y-[0.8rem]">
-                <HoverButton variant="outline" handleOnClick={logout}>
-                  <div className="flex items-center gap-[0.8rem]">
-                    <span>Disconnect</span>
-                    <Unplug />
-                  </div>
-                </HoverButton>
-                <p className="text-[1.2rem]">Disconnect your wallet to sign in with a different account.</p>
-              </div>
-            </div>
+
+          {ready && user && !hasCheckedEligibility ? (
+            <CheckEligibility />
           ) : (
             <ConnectWalletButton isLoading={isLoading} />
           )}
+          {/* {isNewUser ? ( */}
+          {/*   <div className="space-y-[1.6rem] text-center"> */}
+          {/*     <ReferralFormWrapper /> */}
+          {/*     <div className="text-[1.4rem] text-white/60 flex items-center gap-[0.8rem]"> */}
+          {/*       <div className="h-[1px] bg-white/60 flex-grow"></div> */}
+          {/*       <p>Or Disconnect</p> */}
+          {/*       <div className="h-[1px] bg-white/60 flex-grow"></div> */}
+          {/*     </div> */}
+          {/*     <div className="space-y-[0.8rem]"> */}
+          {/*       <HoverButton variant="outline" handleOnClick={logout}> */}
+          {/*         <div className="flex items-center gap-[0.8rem]"> */}
+          {/*           <span>Disconnect</span> */}
+          {/*           <Unplug /> */}
+          {/*         </div> */}
+          {/*       </HoverButton> */}
+          {/*       <p className="text-[1.2rem]">Disconnect your wallet to sign in with a different account.</p> */}
+          {/*     </div> */}
+          {/*   </div> */}
+          {/* ) : ( */}
+          {/*   <ConnectWalletButton isLoading={isLoading} /> */}
+          {/* )} */}
         </div>
       </main>
-      <div className="md:block hidden">{/* <TokensWheel /> */}</div>
+      <div className="md:block hidden">
+        <TokensWheel />
+      </div>
       <GradientBackground />
     </div>
   );

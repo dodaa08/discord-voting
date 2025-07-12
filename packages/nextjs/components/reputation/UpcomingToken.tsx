@@ -10,8 +10,14 @@ const UpcomingToken = ({ className }: { className?: string }) => {
     >
       <div className="absolute inset-0 bg-primary-radial opacity-80 z-[-1] rounded-sm"></div>
       <div className="flex flex-col gap-[0.8rem]">
-        <div className="flex gap-[0.8rem]">
-          <Image src="/diamondHands.png" alt="" width={70} height={70} className="rounded-sm border border-white/10 " />
+        <div className="grid grid-cols-[15%_auto] gap-[0.8rem]">
+          <Image
+            src="/diamondHands.png"
+            alt=""
+            width={70}
+            height={70}
+            className="rounded-sm border h-full border-white/10 w-full"
+          />
           <div className="flex items-start gap-[0.8rem] flex-col w-full">
             <div className="flex items-start justify-between w-full">
               <h3 className="font-bold text-accent-500">Pixel Panther</h3>

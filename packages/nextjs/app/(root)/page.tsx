@@ -5,7 +5,6 @@ import { TabsContent } from "@radix-ui/react-tabs";
 import { Tabs, TabsList, TabsTrigger } from "~~/components/common/Tabs";
 import CoinCard from "~~/components/home/DiscoverCoins/CoinCard";
 import LeaderboardsTab from "~~/components/reputation/LeaderboardsTab";
-import Onboardings from "~~/components/reputation/Onboardings";
 import TokensTab from "~~/components/reputation/TokensTab";
 import UpcomingMarquee from "~~/components/reputation/UpcomingMarquee";
 import { BlockieAvatar } from "~~/components/scaffold-eth";
@@ -109,9 +108,9 @@ const FeaturedTokensSection = ({ onShowAll }: { onShowAll: () => void }) => (
       <span>Featured</span>
       <span className="text-accent-500">tokens</span>
     </SectionHeader>
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[1.6rem]">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[1.6rem]">
       {Array.from({ length: 8 }, (_, i) => (
-        <CoinCard key={i} token={exampleToken} rank={0} />
+        <CoinCard className={`z-${8 - i}`} key={i} token={exampleToken} rank={0} />
       ))}
     </div>
     <div className="flex justify-end">
