@@ -4,6 +4,7 @@ import React, { useEffect } from "react";
 import TradeInfo from "~~/components/coin/BuyNSell";
 import { Dialog, DialogContent, DialogTrigger } from "~~/components/common/Dialog";
 import HoverButton from "~~/components/common/HoverButton";
+import { Tooltip, TooltipContent, TooltipTrigger } from "~~/components/common/ToolTip";
 import { useTokenStore } from "~~/stores/tokenStore";
 import { TokenMetadata, TradeOptions } from "~~/types/types";
 import { parseIPFSMetadata } from "~~/utils/externalAPIs/ipfs";
@@ -15,6 +16,7 @@ const TradeInfoDialog = ({
   className,
   isGraduated,
   poolAddress,
+  disabled,
 }: {
   tradeType: TradeOptions;
   tokenAddress: `0x${string}`;
@@ -22,7 +24,7 @@ const TradeInfoDialog = ({
   className: string | undefined;
   isGraduated: boolean;
   poolAddress: string;
-  onClose?: () => void; // ← accept an optional onClose callback
+  disabled: boolean;
 }) => {
   const { setTokenAddress, setMetadata } = useTokenStore();
 
@@ -43,11 +45,18 @@ const TradeInfoDialog = ({
 
   return (
     <Dialog>
-      <DialogTrigger>
-        <HoverButton className={className} size="sm" asChild>
-          <div>{tradeType === TradeOptions.BUY ? "Buy" : "Sell"}</div>
-        </HoverButton>
-      </DialogTrigger>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <DialogTrigger>
+            <HoverButton disabled={disabled} className={className} size="sm">
+              <div>{tradeType === TradeOptions.BUY ? "Buy" : "Sell"}</div>
+            </HoverButton>
+          </DialogTrigger>
+        </TooltipTrigger>
+        <TooltipContent>
+          💡 Trading is locked until this token graduates. Check back once the graduation timer ends to enable trading.
+        </TooltipContent>
+      </Tooltip>
       <DialogContent className="bg-primary-300 border-white/20 pt-[2.4rem] border">
         <TradeInfo tradeType={tradeType} isGraduated={isGraduated} poolAddress={poolAddress} />
       </DialogContent>

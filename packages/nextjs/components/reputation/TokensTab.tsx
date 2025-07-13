@@ -51,14 +51,14 @@ const TokensTab = ({setIsModalOpen}) => {
         </TabsList>
       </aside>
       <TabsContent value="featured">
-        <div className="grid grid-cols-3 gap-[1.6rem]">
+        <div className="grid grid-cols-2 gap-[1.6rem]">
           {[...new Array(8)].map((_, i) => (
             <CoinCard setIsModalOpen={setIsModalOpen} key={i} token={exampleToken} rank={0} />
           ))}
         </div>
       </TabsContent>
       <TabsContent value="upcoming">
-        <div className="grid grid-cols-3 gap-[1.6rem]">
+        <div className="grid grid-cols-2 gap-[1.6rem]">
           {[...new Array(8)].map((_, i) => (
             <UpcomingToken className="w-auto" key={i} />
           ))}

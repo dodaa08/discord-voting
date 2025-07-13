@@ -12,7 +12,7 @@ const buttonVariants = cva(
       variant: {
         default: "bg-accent-500 text-primary-800 hover:bg-accent-600",
         destructive: "bg-white bg-danger-500  hover:bg-destructive/90",
-        outline: "border border-white/10 hover:bg-white/10 text-white",
+        outline: "border border-white/10 hover:bg-white/10 text-white disabled:text-black/80 disabled:border-0",
         secondary:
           "bg-primary-800 hover:bg-primary-800/60 text-white py-[0.8rem]  rounded-full transition-colors w-full",
         ghost: "hover:bg-accent hover:text-accent-foreground",
