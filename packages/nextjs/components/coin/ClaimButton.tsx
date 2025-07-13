@@ -4,23 +4,20 @@ import { useMemo, useState } from "react";
 import ConnectWalletButton from "../common/ConnectWalletButton";
 import HoverButton from "../common/HoverButton";
 import { Spinner } from "../common/Spinner";
-import { usePrivy } from "@privy-io/react-auth";
+import { useUser } from "@account-kit/react";
 import { useQuery } from "@tanstack/react-query";
-import { formatEther } from "viem";
 import { useContractReads, useWriteContract } from "wagmi";
 import { AirdropContractABI } from "~~/constants/abis";
 import { fetchAirdrop, fetchTokenPageData } from "~~/graphql/graphQlClient2";
 import { useTransactor } from "~~/hooks/scaffold-eth/useTransactor";
-import { AirdropIcon } from "~~/icons/symbols";
-
 interface AirdropButtonProps {
   tokenAddress: `0x${string}`;
   onSuccess?: () => void; // <-- added optional onSuccess callback
 }
 
 export default function AirdropButton({ tokenAddress, onSuccess }: AirdropButtonProps) {
-  const { authenticated, user } = usePrivy();
-  const walletAddress = user?.wallet?.address ?? "";
+  const user= useUser();
+  const walletAddress = user?.address ?? "";
   const [isLoading, setIsLoading] = useState(false);
 
   const writeTx = useTransactor();
@@ -36,7 +33,7 @@ export default function AirdropButton({ tokenAddress, onSuccess }: AirdropButton
   const { data: airdropData } = useQuery({
     queryKey: ["airdropProof", walletAddress, tokenAddress],
     queryFn: () => fetchAirdrop(walletAddress, tokenAddress),
-    enabled: authenticated && walletAddress.length > 0,
+    enabled: user?.address && walletAddress.length > 0,
   });
 
   const merkleProof = useMemo(() => airdropData?.merkleProof ?? [], [airdropData]);
@@ -56,7 +53,7 @@ export default function AirdropButton({ tokenAddress, onSuccess }: AirdropButton
       },
     ],
     query: {
-      enabled: !!airdropContract && authenticated === true && walletAddress.length > 0 && merkleProof.length > 0,
+      enabled: !!airdropContract && user?.address&& walletAddress.length > 0 && merkleProof.length > 0,
     },
   });
 
@@ -83,7 +80,7 @@ export default function AirdropButton({ tokenAddress, onSuccess }: AirdropButton
     }
   };
 
-  if (!authenticated) {
+  if (!user?.address) {
     return (
       <ConnectWalletButton className="w-full bg-accent-500 text-primary-800 hover:bg-accent-600">
         Connect wallet to claim your airdrops

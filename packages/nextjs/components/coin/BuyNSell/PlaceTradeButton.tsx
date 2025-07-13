@@ -4,31 +4,35 @@ import { parseEther } from "viem";
 import { useContractRead, useWriteContract } from "wagmi";
 import ErrorMsg from "~~/components/common/ErrorMsg";
 import HoverButton from "~~/components/common/HoverButton";
-
-
 import { Spinner } from "~~/components/common/Spinner";
 import { CultContractABI } from "~~/constants/abis";
 import { useTransactor } from "~~/hooks/scaffold-eth";
 import { useWalletConnection } from "~~/hooks/useWalletConnection";
 import { TradeOptions } from "~~/types/types";
-
+import SwapRouterabi from "~~/constants/swapRouterV3.json";
+const FEE = 10000; // 1%
+const SQRT_PRICE_LIMIT_X96 = 0n;
 export default function TradeButton({
   tradeType,
   amount,
-  tokenAddress,
+  poolAddress,
   userAddress,
   refetchData,
   spenderAddress,
+  tokenInAddress,
+  tokenOutAddress,
   referralAddress,
   isGraduated,
 }: {
   tradeType: TradeOptions;
   amount: string;
-  tokenAddress: `0x${string}`;
+  poolAddress: `0x${string}`;
   userAddress: `0x${string}`;
   refetchData: (() => void) | null;
   spenderAddress: `0x${string}`;
   referralAddress: `0x${string}` | null;
+  tokenInAddress: `0x${string}` | null;
+  tokenOutAddress: `0x${string}` | null;
   isGraduated: boolean;
 }) {
   const { writeContractAsync, isPending } = useWriteContract();
@@ -39,35 +43,42 @@ export default function TradeButton({
   const [isPendingBuy, setIsPendingBuy] = useState(false);
   const [isPendingSell, setIsPendingSell] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
   const writeBuyAsyncWithParams = async () => {
     await requireWalletConnection(async () => {
       setIsPendingBuy(true);
       try {
+        const amountIn = parseEther(amount);
+        const deadline = Math.floor(Date.now() / 1000) + 60 * 20;
+  
+        const params = {
+          tokenIn: tokenInAddress,
+          tokenOut: tokenOutAddress,
+          fee: FEE, 
+          recipient: userAddress,
+          deadline,
+          amountIn,
+          amountOutMinimum: 0, 
+          sqrtPriceLimitX96: SQRT_PRICE_LIMIT_X96,
+        };
+  
         await writeTx(() =>
           writeContractAsync({
-            address: tokenAddress,
-            abi: CultContractABI,
-            functionName: "buy",
-            value: parseEther(amount),
-            args: [
-              userAddress,
-              userAddress,
-              referralAddress ? referralAddress : userAddress,
-              "",
-              isGraduated ? 1 : 0,
-              0,
-              parseEther("0"),
-            ],
-          }),
+            address: poolAddress,
+            abi: SwapRouterabi, 
+            functionName: "exactInputSingle",
+            args: [params],
+            value: amountIn, 
+          })
         );
+  
         refetchData?.();
       } catch (e: any) {
-        setError(e.message || "Purchase failed");
+        setError(e.message || "Swap failed");
       }
       setIsPendingBuy(false);
     });
   };
+  
 
   const writeSellAsyncWithParams = async () => {
     await requireWalletConnection(async () => {

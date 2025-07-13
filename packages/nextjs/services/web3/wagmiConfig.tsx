@@ -4,7 +4,7 @@ import { monadChain, alchemyTransport } from '~~/services/web3/alchemyTransport'
 export const wagmiConfig = createWagmiConfig({
   chains: [monadChain],
   transports: {
-    [monadChain.id]: http(alchemyTransport.url),
+    [monadChain.id]: alchemyTransport,
   },
   ssr: true,
 });

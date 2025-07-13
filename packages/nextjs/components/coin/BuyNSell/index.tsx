@@ -12,24 +12,25 @@ import { QuoterContract, WMON_ADDRESS } from "~~/contracts/deployedContracts";
 import { useTokenStore } from "~~/stores/tokenStore";
 import { TradeOptions } from "~~/types/types";
 
-const FEE = 10000; // 1%
-const SQRT_PRICE_LIMIT_X96 = 0n;
 const STEPPER_PERCENTAGES = ["25", "50", "75", "100"];
 
 function Trade({
   tradeType,
   isGraduated,
   poolAddress,
-  referralAddress,
+  referralAddress
 }: {
   tradeType: TradeOptions;
   isGraduated?: boolean;
   poolAddress?: `0x${string}`;
   referralAddress?: string;
 }) {
-  const { tokenAddress, metadata, isLoading, error, refetch } = useTokenStore();
+  const {  metadata, isLoading, error, refetch } = useTokenStore();
+  const tokenAddress="0xeE3F0850e16eC987EFeEbdc0Ca847a25042e43d0";
   const user = useUser();
   const [amount, setAmount] = useState("");
+
+  //const { address: userAddress } = useAccount();
 
   const { data: ethBuyQuote } = useContractRead({
     address: tokenAddress,
@@ -182,7 +183,7 @@ function Trade({
           tradeType={tradeType}
           amount={amount}
           userAddress={user?.address as `0x${string}`}
-          tokenAddress={tokenAddress}
+          poolAddress={tokenAddress}
           refetchData={refetch}
           spenderAddress={"0xYourSwapRouterOrMainContractAddressHere"}
           referralAddress={user?.address as `0x${string}`} //TODO: change to referralAddress

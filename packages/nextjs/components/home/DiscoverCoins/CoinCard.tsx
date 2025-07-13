@@ -26,10 +26,10 @@ const dummyMetadata = {
 };
 
 const dummyToken = {
-  id: "0x4ED2eD175D452CDC8C0812F51D153a4419546bf5",
+  id: "0xD773DA133A199AED277796791659E6230937Bc3c",
   name: "AWS",
   symbol: "AWS",
-  tokenCreator: "0x74d8dF0c2b9EDdFB23a15099BbcD0a35b80BaF90",
+  tokenCreator: "0xb6bbEEd123DC28472FAB2E99D412e697E5A41d4B",
   ipfsContent: {
     name: "salmonad",
     symbol: "SAL",
@@ -42,8 +42,8 @@ const dummyToken = {
   blockTimestamp: "2025-05-18T20:04:40Z",
   isWatchlisted: false,
   marketCap: "1144040411960004200",
-  isGraduated: false,
-  poolAddress: "0x0b4a90C46a2a8dF75338A4adb3f240dBF0De0a2b",
+  isGraduated: true,
+  poolAddress: "0x1c887d1c10613583797b5a4030f1960fd2b1002e",
 };
 
 
@@ -123,7 +123,7 @@ const CoinCard = ({ className, setIsModalOpen }: { className?: string, setIsModa
           <TradeInfoDialog
             ipfsContent={dummyToken.ipfsContent}
             className="w-full"
-            disabled={!isEligible || !dummyToken.isGraduated}
+          
             tradeType={TradeOptions.BUY}
             tokenAddress={dummyToken.id}
             isGraduated={dummyToken.isGraduated}

@@ -11,26 +11,25 @@ import UpcomingMarquee from "~~/components/reputation/UpcomingMarquee";
 import { BlockieAvatar } from "~~/components/scaffold-eth";
 import { StarIcon, TrophyOutlineIcon, ZapIcon } from "~~/icons/symbols";
 import { CultToken, TradeOptions } from "~~/types/types";
-import AirdropSection from "~~/components/coin/AirdropSection";
 
 const exampleToken: CultToken = {
-  airdropContract: "0x07cA12873d270BeB214C6D557Ebe6631518F5991",
+  airdropContract: "0xfBc2E5c07F91EBDD576236E68977EB77C7B71E14",
   blockTimestamp: "2025-05-18T20:04:40Z",
   bondingCurvePercentage: 0,
   buyTxCount24h: 0,
   creatorHoldings: 0,
   holderCount: 4,
-  id: "0x4ED2eD175D452CDC8C0812F51D153a4419546bf5",
+  id: "0xeE3F0850e16eC987EFeEbdc0Ca847a25042e43d0",
   ipfsContent: `{"name":"salmonad","symbol":"SAL","description":"","imageUrl":"ipfs://QmcyU4KWgs28bBCykUzFgGqkwH59vb7dzqCDjgC7E3Zs32","socials":{"twitter":"x.com/monadverse"}}`,
-  isGraduated: false,
+  isGraduated: true,
   isWatchlisted: false,
   lastTraded: "2025-06-16T01:34:51.961023Z",
   marketCap: 1144040411960004200,
   name: "AWS",
-  poolAddress: "0x0b4a90C46a2a8dF75338A4adb3f240dBF0De0a2b",
+  poolAddress: "0xe4b79D81566cD7fFB598564f395f924aC1A47c28",
   sellTxCount24h: 0,
   symbol: "AWS",
-  tokenCreator: "0x74d8dF0c2b9EDdFB23a15099BbcD0a35b80BaF90",
+  tokenCreator: "0xb6bbEEd123DC28472FAB2E99D412e697E5A41d4B",
   topHolders: 0.04,
   totalAirdropRecipientCount: 4,
   volume: 710000000000000000,
@@ -40,8 +39,8 @@ const exampleToken: CultToken = {
 
 const poolAddress: `0x${string}` = "0x0b4a90C46a2a8dF75338A4adb3f240dBF0De0a2b";
 const subgraphDataFromQuery = {
-  id: "0x4ED2eD175D452CDC8C0812F51D153a4419546bf5",
-  tokenCreator: "0x74d8dF0c2b9EDdFB23a15099BbcD0a35b80BaF90",
+  id: "0xeE3F0850e16eC987EFeEbdc0Ca847a25042e43d0",
+  tokenCreator: "0xb6bbEEd123DC28472FAB2E99D412e697E5A41d4B",
   name: "AWS",
   symbol: "AWS",
   ipfsContent:
@@ -58,10 +57,10 @@ const subgraphDataFromQuery = {
   sellTxCount24h: 0,
   lastTraded: "2025-06-16T01:34:51.961023Z",
   bondingCurvePercentage: 0,
-  isGraduated: false,
+  isGraduated: true,
   blockTimestamp: "2025-05-18T20:04:40Z",
-  poolAddress: "0x0b4a90C46a2a8dF75338A4adb3f240dBF0De0a2b",
-  airdropContract: "0x07cA12873d270BeB214C6D557Ebe6631518F5991",
+  poolAddress: "0xe4b79D81566cD7fFB598564f395f924aC1A47c28",
+  airdropContract: "0xfBc2E5c07F91EBDD576236E68977EB77C7B71E14",
   tradeCount: 10,
   isWatchlisted: false,
 };
@@ -218,7 +217,11 @@ const ReputationPage = () => {
                   <TabsTrigger value="sell">Sell</TabsTrigger>
                 </TabsList>
                 <TabsContent value="buy">
-                 <AirdropSection/>
+                  <TradeInfo
+                    tradeType={TradeOptions.BUY}
+                    isGraduated={subgraphDataFromQuery?.isGraduated}
+                    poolAddress={subgraphDataFromQuery?.poolAddress as `0x${string}`}
+                  />
                 </TabsContent>
                 <TabsContent value="sell">
                   <TradeInfo

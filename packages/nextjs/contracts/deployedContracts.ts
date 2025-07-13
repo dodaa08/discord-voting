@@ -7,9 +7,11 @@ import BondingCurveAbi from "../../hardhat/constants/abis/BondingCurve.json";
 import CultAbi from "../../hardhat/constants/abis/Cult.json";
 import CultFactoryAbi from "../../hardhat/constants/abis/CultFactory.json";
 import CultRewardsAbi from "../../hardhat/constants/abis/CultRewards.json";
+import Quoter from "@uniswap/v3-periphery/artifacts/contracts/lens/Quoter.sol/Quoter.json";
+import Quoter2Abi from "@uniswap/v3-periphery/artifacts/contracts/lens/QuoterV2.sol/QuoterV2.json";
 import { Abi } from "viem";
 import { GenericContractsDeclaration } from "~~/utils/scaffold-eth/contract";
-import Quoter from '@uniswap/v3-periphery/artifacts/contracts/lens/Quoter.sol/Quoter.json'
+
 const deployedContracts = {
   10143: {
     CultRewards: {
@@ -67,8 +69,8 @@ const deployedContracts = {
   },
 } as const;
 export const QuoterContract = {
-    address: "0x1ba215c17565de7b0cb7ecab971bcf540c24a862",
-    abi: Quoter.abi,
-}
+  address: "0x1b4e313fef15630af3e6f2de550dbf4cc9d3081d",
+  abi: Quoter2Abi.abi,
+};
 export const WMON_ADDRESS = "0x760AfE86e5de5fa0Ee542fc7B7B713e1c5425701";
 export default deployedContracts satisfies GenericContractsDeclaration;

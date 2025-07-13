@@ -12,16 +12,11 @@ import { useContractReads } from "wagmi";
 import { AirdropContractABI } from "~~/constants/abis";
 import { fetchAirdrop } from "~~/graphql/graphQlClient2";
 import { useTokenStore } from "~~/stores/tokenStore";
-
 function AirdropSection() {
   const { subgraphData, isLoading, tokenAddress, metadata } = useTokenStore();
   const user = useUser();
   const queryClient = useQueryClient();
 
-  // ---------------------------------------------
-  // 1) Use react-query to fetch the airdrop proof
-  //    via an imported fetchAirdrop(tokenAddr, accountAddr).
-  // ---------------------------------------------
 
   const userAddress = user?.address || "";
   const {
@@ -135,7 +130,7 @@ function AirdropSection() {
             <ErrorMsg errorText={(proofErrorObj as Error).message} errorType="Claim" />
           </div>
         )}
-
+          {/* // backend call -- can claim */}
         <AirdropButton onSuccess={handleSuccess} tokenAddress={tokenAddress} />
       </div>
     </div>
