@@ -5,7 +5,7 @@ import Link from "next/link";
 import ErrorMsg from "../common/ErrorMsg";
 import { Spinner } from "../common/Spinner";
 import AirdropButton from "./ClaimButton";
-import { usePrivy } from "@privy-io/react-auth";
+import { useUser } from "@account-kit/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatEther } from "viem";
 import { useContractReads } from "wagmi";
@@ -13,11 +13,9 @@ import { AirdropContractABI } from "~~/constants/abis";
 import { fetchAirdrop } from "~~/graphql/graphQlClient2";
 import { useTokenStore } from "~~/stores/tokenStore";
 
-// assumed import
-
 function AirdropSection() {
   const { subgraphData, isLoading, tokenAddress, metadata } = useTokenStore();
-  const { authenticated, user } = usePrivy();
+  const user = useUser();
   const queryClient = useQueryClient();
 
   // ---------------------------------------------
@@ -25,7 +23,7 @@ function AirdropSection() {
   //    via an imported fetchAirdrop(tokenAddr, accountAddr).
   // ---------------------------------------------
 
-  const userAddress = user?.wallet?.address || "";
+  const userAddress = user?.address || "";
   const {
     data: airdropData,
     isLoading: isFetchingProof,
@@ -34,7 +32,7 @@ function AirdropSection() {
   } = useQuery({
     queryKey: ["airdrop", userAddress, tokenAddress],
     queryFn: () => fetchAirdrop(userAddress, tokenAddress),
-    enabled: authenticated === true && userAddress.length > 0 && tokenAddress.length > 0,
+    enabled: user?.address && userAddress.length > 0 && tokenAddress.length > 0,
   });
 
   // ---------------------------------------------
@@ -63,7 +61,7 @@ function AirdropSection() {
     ],
     query: {
       enabled:
-        !!subgraphData?.airdropContract && authenticated === true && userAddress.length > 0 && merkleProof.length > 0,
+        !!subgraphData?.airdropContract && user?.address && userAddress.length > 0 && merkleProof.length > 0,
     },
   });
 

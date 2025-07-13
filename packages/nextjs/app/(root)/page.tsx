@@ -11,6 +11,7 @@ import UpcomingMarquee from "~~/components/reputation/UpcomingMarquee";
 import { BlockieAvatar } from "~~/components/scaffold-eth";
 import { StarIcon, TrophyOutlineIcon, ZapIcon } from "~~/icons/symbols";
 import { CultToken, TradeOptions } from "~~/types/types";
+import AirdropSection from "~~/components/coin/AirdropSection";
 
 const exampleToken: CultToken = {
   airdropContract: "0x07cA12873d270BeB214C6D557Ebe6631518F5991",
@@ -217,11 +218,7 @@ const ReputationPage = () => {
                   <TabsTrigger value="sell">Sell</TabsTrigger>
                 </TabsList>
                 <TabsContent value="buy">
-                  <TradeInfo
-                    tradeType={TradeOptions.BUY}
-                    isGraduated={subgraphDataFromQuery?.isGraduated}
-                    poolAddress={subgraphDataFromQuery?.poolAddress as `0x${string}`}
-                  />
+                 <AirdropSection/>
                 </TabsContent>
                 <TabsContent value="sell">
                   <TradeInfo

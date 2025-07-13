@@ -47,7 +47,7 @@ const dummyToken = {
 };
 
 
-const CoinCard = ({ className }: { className?: string }) => {
+const CoinCard = ({ className, setIsModalOpen }: { className?: string, setIsModalOpen: (val: boolean) => void }) => {
   const containerRef = useRef<HTMLElement>(null);
 
   const blockTimeStamp = dummyToken.blockTimestamp
@@ -103,7 +103,7 @@ const CoinCard = ({ className }: { className?: string }) => {
         </div>
 
         <div className="gap-[0.8rem] flex justify-end">
-          {true ? (
+          {false ? (
             <Tooltip>
               <TooltipTrigger>
                 <Button variant="outline" size="sm" disabled={isEligible}>
@@ -116,7 +116,7 @@ const CoinCard = ({ className }: { className?: string }) => {
               </TooltipContent>
             </Tooltip>
           ) : (
-            <HoverButton size="sm" variant="outline">
+            <HoverButton onClick={()=>setIsModalOpen(true)} size="sm" variant="outline">
               Trade
             </HoverButton>
           )}
