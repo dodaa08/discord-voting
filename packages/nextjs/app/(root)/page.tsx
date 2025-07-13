@@ -13,28 +13,29 @@ import { StarIcon, TrophyOutlineIcon, ZapIcon } from "~~/icons/symbols";
 import { CultToken, TradeOptions } from "~~/types/types";
 
 const exampleToken: CultToken = {
-  airdropContract: "0xAirdrop1234567890abcdef",
-  blockTimestamp: "2025-07-09T15:00:00Z",
-  bondingCurvePercentage: 5,
-  buyTxCount24h: 132,
-  creatorHoldings: 125000,
-  holderCount: 2480,
-  id: "0xabcdef1234567890abcdef1234567890abcdef12",
-  ipfsContent: "ipfs://QmExampleHash1234567890abcdef",
+  airdropContract: "0x07cA12873d270BeB214C6D557Ebe6631518F5991",
+  blockTimestamp: "2025-05-18T20:04:40Z",
+  bondingCurvePercentage: 0,
+  buyTxCount24h: 0,
+  creatorHoldings: 0,
+  holderCount: 4,
+  id: "0x4ED2eD175D452CDC8C0812F51D153a4419546bf5",
+  ipfsContent: `{"name":"salmonad","symbol":"SAL","description":"","imageUrl":"ipfs://QmcyU4KWgs28bBCykUzFgGqkwH59vb7dzqCDjgC7E3Zs32","socials":{"twitter":"x.com/monadverse"}}`,
   isGraduated: false,
-  isWatchlisted: true,
-  lastTraded: "2025-07-09T16:45:00Z",
-  marketCap: 950000,
-  name: "CultCoin",
-  poolAddress: "0xPool1234567890abcdef",
-  sellTxCount24h: 87,
-  symbol: "CULT",
-  tokenCreator: "0xCreator1234567890abcdef",
-  topHolders: 10,
-  totalAirdropRecipientCount: 400,
-  volume: 380000,
-  volume24h: 125000,
+  isWatchlisted: false,
+  lastTraded: "2025-06-16T01:34:51.961023Z",
+  marketCap: 1144040411960004200,
+  name: "AWS",
+  poolAddress: "0x0b4a90C46a2a8dF75338A4adb3f240dBF0De0a2b",
+  sellTxCount24h: 0,
+  symbol: "AWS",
+  tokenCreator: "0x74d8dF0c2b9EDdFB23a15099BbcD0a35b80BaF90",
+  topHolders: 0.04,
+  totalAirdropRecipientCount: 4,
+  volume: 710000000000000000,
+  volume24h: 0,
 };
+
 
 const poolAddress: `0x${string}` = "0x0b4a90C46a2a8dF75338A4adb3f240dBF0De0a2b";
 const subgraphDataFromQuery = {
@@ -136,7 +137,7 @@ type Props = {
 };
 
 // Featured tokens section
-const FeaturedTokensSection = ({ onShowAll }: Props) => (
+const FeaturedTokensSection = ({ onShowAll,setIsModalOpen }: Props) => (
   <div className="mb-[4rem] space-y-[2.4rem]">
     <SectionHeader icon={<StarIcon />}>
       <span>Featured</span>
@@ -144,7 +145,7 @@ const FeaturedTokensSection = ({ onShowAll }: Props) => (
     </SectionHeader>
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[1.6rem]">
       {Array.from({ length: 8 }, (_, i) => (
-        <CoinCard className={`z-${8 - i}`} key={i} token={exampleToken} rank={0} />
+        <CoinCard setIsModalOpen={setIsModalOpen} className={`z-${8 - i}`} key={i} token={exampleToken} rank={0} />
       ))}
     </div>
     <div className="flex justify-end">

@@ -34,7 +34,7 @@ const isPublicPath = (pathname: string): boolean => {
 };
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [isEligible, setIsEligible] = useState(() => document.cookie.includes("hasCheckedEligibility"));
+  const [isEligible, setIsEligible] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [accountData, setAccountData] = useState<any>(null); // KEEP THIS
   const user = useUser(); // KEEP THIS

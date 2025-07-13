@@ -25,19 +25,27 @@ const dummyMetadata = {
   },
 };
 
-// Dummy token data
 const dummyToken = {
-  id: "0x1234567890abcdef",
-  name: "Dummy Token",
-  symbol: "DUM",
-  tokenCreator: "0xcreatorAddress",
-  ipfsContent: null,
-  blockTimestamp: new Date().toISOString(),
+  id: "0x4ED2eD175D452CDC8C0812F51D153a4419546bf5",
+  name: "AWS",
+  symbol: "AWS",
+  tokenCreator: "0x74d8dF0c2b9EDdFB23a15099BbcD0a35b80BaF90",
+  ipfsContent: {
+    name: "salmonad",
+    symbol: "SAL",
+    description: "",
+    imageUrl: "ipfs://QmcyU4KWgs28bBCykUzFgGqkwH59vb7dzqCDjgC7E3Zs32",
+    socials: {
+      twitter: "x.com/monadverse",
+    },
+  },
+  blockTimestamp: "2025-05-18T20:04:40Z",
   isWatchlisted: false,
-  marketCap: "52345678900000000000",
+  marketCap: "1144040411960004200",
   isGraduated: false,
-  poolAddress: "0xpoolAddress",
+  poolAddress: "0x0b4a90C46a2a8dF75338A4adb3f240dBF0De0a2b",
 };
+
 
 const CoinCard = ({ className }: { className?: string }) => {
   const containerRef = useRef<HTMLElement>(null);
@@ -108,7 +116,7 @@ const CoinCard = ({ className }: { className?: string }) => {
               </TooltipContent>
             </Tooltip>
           ) : (
-            <HoverButton isLink href={`/coin/${dummyToken.id}`} size="sm" variant="outline">
+            <HoverButton size="sm" variant="outline">
               Trade
             </HoverButton>
           )}
