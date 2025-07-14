@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { usePrivy } from "@privy-io/react-auth";
+import { useUser } from "@account-kit/react";
 import toast from "react-hot-toast";
 
 interface UseWalletConnectionReturn {
@@ -12,7 +12,7 @@ interface UseWalletConnectionReturn {
 export const useWalletConnection = (): UseWalletConnectionReturn => {
   const [isWalletConnected, setIsWalletConnected] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
-  const { user } = usePrivy();
+  const  user  = useUser();
 
   const checkWalletConnection = useCallback(async (): Promise<boolean> => {
     if (typeof window === "undefined" || !window.ethereum) {
@@ -27,8 +27,8 @@ export const useWalletConnection = (): UseWalletConnectionReturn => {
       }) as string[];
       
       const connected = accounts.length > 0 && 
-        !!user?.wallet?.address && 
-        accounts[0].toLowerCase() === user.wallet.address.toLowerCase();
+        !!user?.address && 
+        accounts[0].toLowerCase() === user.address.toLowerCase();
       
       setIsWalletConnected(connected);
       return connected;

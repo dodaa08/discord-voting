@@ -12,6 +12,7 @@ import { fetchAirdrop, fetchTokenPageData } from "~~/graphql/graphQlClient2";
 import { useTransactor } from "~~/hooks/scaffold-eth/useTransactor";
 import { getMerkleProof } from "~~/hooks/api-hooks";
 interface AirdropButtonProps {
+  airdropAddress: `0x${string}`;
   tokenAddress: `0x${string}`;
   onSuccess?: () => void; // <-- added optional onSuccess callback
 }

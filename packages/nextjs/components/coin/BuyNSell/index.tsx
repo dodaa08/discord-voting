@@ -27,6 +27,7 @@ function Trade({
 }) {
   const {  metadata, isLoading, error, refetch } = useTokenStore();
   const tokenAddress="0xeE3F0850e16eC987EFeEbdc0Ca847a25042e43d0";
+
   const user = useUser();
   const [amount, setAmount] = useState("");
 
@@ -183,10 +184,12 @@ function Trade({
           tradeType={tradeType}
           amount={amount}
           userAddress={user?.address as `0x${string}`}
-          poolAddress={tokenAddress}
+          poolAddress={poolAddress as `0x${string}`}
+          tokenInAddress={WMON_ADDRESS}
+          tokenOutAddress={tokenAddress}
           refetchData={refetch}
           spenderAddress={"0xYourSwapRouterOrMainContractAddressHere"}
-          referralAddress={user?.address as `0x${string}`} //TODO: change to referralAddress
+          referralAddress={user?.address as `0x${string}`} 
           isGraduated={isGraduated || false}
         />
       ) : (
