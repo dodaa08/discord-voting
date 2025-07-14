@@ -164,3 +164,16 @@ export async function getLeaderboardData() {
     throw new Error(error.response?.data || error.message);
   }
 }
+
+export async function getMerkleProof(userAddress: string, tokenAddress: string) {
+  if (!userAddress || !tokenAddress) {
+    throw new Error("Both userAddress and tokenAddress are required.");
+  }
+
+  try {
+    const res = await axiosInstance.get(`/airdrop/proof/${userAddress}/${tokenAddress}`);
+    return res.data;
+  } catch (error: any) {
+    throw new Error(error.response?.data || error.message);
+  }
+}

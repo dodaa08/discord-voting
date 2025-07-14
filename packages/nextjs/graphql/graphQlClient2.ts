@@ -18,7 +18,7 @@ import {
 import { parseIPFSMetadata } from "~~/utils/externalAPIs/ipfs";
 
 // const BASE_URL = "http://localhost:8080/api";
-const BASE_URL = "https://cult-api-x5av.onrender.com/api";
+const BASE_URL = "https://cult-backend-v2.onrender.com/api";
 // const BASE_URL = "http://0.0.0.0:10000/api";
 const envioEndpoint = process.env.NEXT_PUBLIC_ENVIO_ENDPOINT;
 // This is to get latest coins for homepage

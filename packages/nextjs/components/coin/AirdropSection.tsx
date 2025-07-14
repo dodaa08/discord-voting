@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import ErrorMsg from "../common/ErrorMsg";
 import { Spinner } from "../common/Spinner";
@@ -12,12 +12,28 @@ import { useContractReads } from "wagmi";
 import { AirdropContractABI } from "~~/constants/abis";
 import { fetchAirdrop } from "~~/graphql/graphQlClient2";
 import { useTokenStore } from "~~/stores/tokenStore";
+import { getMerkleProof } from "~~/hooks/api-hooks";
 function AirdropSection() {
   const { subgraphData, isLoading, tokenAddress, metadata } = useTokenStore();
   const user = useUser();
   const queryClient = useQueryClient();
 
+  useEffect(() => {
+    const fetchMerkle = async () => {
+      if (!userAddress || !tokenAddress) return;
+      try {
+        const res = await getMerkleProof(userAddress, "0xeE3F0850e16eC987EFeEbdc0Ca847a25042e43d0");
+        console.log(res, "res")
+      } catch (err: any) {
 
+
+      } finally {
+
+      }
+    };
+
+    fetchMerkle();
+  }, [user?.address, tokenAddress]);
   const userAddress = user?.address || "";
   const {
     data: airdropData,
@@ -130,7 +146,7 @@ function AirdropSection() {
             <ErrorMsg errorText={(proofErrorObj as Error).message} errorType="Claim" />
           </div>
         )}
-          {/* // backend call -- can claim */}
+        {/* // backend call -- can claim */}
         <AirdropButton onSuccess={handleSuccess} tokenAddress={tokenAddress} />
       </div>
     </div>
