@@ -10,38 +10,14 @@ import TokensTab from "~~/components/reputation/TokensTab";
 import UpcomingMarquee from "~~/components/reputation/UpcomingMarquee";
 import { BlockieAvatar } from "~~/components/scaffold-eth";
 import { StarIcon, TrophyOutlineIcon, ZapIcon } from "~~/icons/symbols";
-import { CultToken, TradeOptions } from "~~/types/types";
-
-const exampleToken: CultToken = {
-  airdropContract: "0xfBc2E5c07F91EBDD576236E68977EB77C7B71E14",
-  blockTimestamp: "2025-05-18T20:04:40Z",
-  bondingCurvePercentage: 0,
-  buyTxCount24h: 0,
-  creatorHoldings: 0,
-  holderCount: 4,
-  id: "0xeE3F0850e16eC987EFeEbdc0Ca847a25042e43d0",
-  ipfsContent: `{"name":"salmonad","symbol":"SAL","description":"","imageUrl":"ipfs://QmcyU4KWgs28bBCykUzFgGqkwH59vb7dzqCDjgC7E3Zs32","socials":{"twitter":"x.com/monadverse"}}`,
-  isGraduated: true,
-  isWatchlisted: false,
-  lastTraded: "2025-06-16T01:34:51.961023Z",
-  marketCap: 1144040411960004200,
-  name: "AWS",
-  poolAddress: "0xe4b79D81566cD7fFB598564f395f924aC1A47c28",
-  sellTxCount24h: 0,
-  symbol: "AWS",
-  tokenCreator: "0xb6bbEEd123DC28472FAB2E99D412e697E5A41d4B",
-  topHolders: 0.04,
-  totalAirdropRecipientCount: 4,
-  volume: 710000000000000000,
-  volume24h: 0,
-};
-
+import {  TradeOptions } from "~~/types/types";
+import {tokens} from "~~/constants"
 
 const poolAddress: `0x${string}` = "0x0b4a90C46a2a8dF75338A4adb3f240dBF0De0a2b";
 const subgraphDataFromQuery = {
   id: "0xeE3F0850e16eC987EFeEbdc0Ca847a25042e43d0",
   tokenCreator: "0xb6bbEEd123DC28472FAB2E99D412e697E5A41d4B",
-  name: "AWS",
+  name: "Token 1",
   symbol: "AWS",
   ipfsContent:
     '{"name":"salmonad","symbol":"SAL","description":"","imageUrl":"ipfs://QmcyU4KWgs28bBCykUzFgGqkwH59vb7dzqCDjgC7E3Zs32","socials":{"twitter":"x.com/monadverse"}}',
@@ -121,9 +97,8 @@ const LeaderboardPosition = ({ user, isWinner }: { user: (typeof mockLeaderboard
     <div className="flex flex-col gap-[0.8rem] items-center">
       <p className="text-[2rem] font-semibold">{user.score}</p>
       <p
-        className={`w-[4rem] h-[4rem] rounded-full grid place-content-center text-black ${
-          isWinner ? "bg-accent-500" : "bg-white"
-        }`}
+        className={`w-[4rem] h-[4rem] rounded-full grid place-content-center text-black ${isWinner ? "bg-accent-500" : "bg-white"
+          }`}
       >
         {user.rank}
       </p>
@@ -137,15 +112,21 @@ type Props = {
 };
 
 // Featured tokens section
-const FeaturedTokensSection = ({ onShowAll,setIsModalOpen }: Props) => (
+const FeaturedTokensSection = ({ onShowAll, setIsModalOpen }: Props) => (
   <div className="mb-[4rem] space-y-[2.4rem]">
     <SectionHeader icon={<StarIcon />}>
       <span>Featured</span>
       <span className="text-accent-500">tokens</span>
     </SectionHeader>
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[1.6rem]">
-      {Array.from({ length: 8 }, (_, i) => (
-        <CoinCard setIsModalOpen={setIsModalOpen} className={`z-${8 - i}`} key={i} token={exampleToken} rank={0} />
+      {tokens.map((token, i) => (
+        <CoinCard
+          key={token.id}
+          token={token}
+          rank={i + 1}
+          setIsModalOpen={setIsModalOpen}
+          className={`z-${tokens.length - i}`}
+        />
       ))}
     </div>
     <div className="flex justify-end">

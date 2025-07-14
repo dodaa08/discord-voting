@@ -7,6 +7,8 @@ import { Spinner } from "../common/Spinner";
 import { useUser } from "@account-kit/react";
 import { useQuery } from "@tanstack/react-query";
 import { useContractReads, useWriteContract } from "wagmi";
+import { readContract } from '@wagmi/core';
+import { wagmiConfig } from "~~/services/web3/wagmiConfig";
 import { AirdropContractABI } from "~~/constants/abis";
 import { fetchAirdrop, fetchTokenPageData } from "~~/graphql/graphQlClient2";
 import { useTransactor } from "~~/hooks/scaffold-eth/useTransactor";
@@ -37,7 +39,6 @@ export default function AirdropButton({ airdropAddress,tokenAddress, onSuccess }
         setMerkleProof([]); // fallback
       }
     };
-
     fetchMerkle();
   }, [user?.address, tokenAddress]);
 
@@ -87,30 +88,43 @@ export default function AirdropButton({ airdropAddress,tokenAddress, onSuccess }
     },
   });
 
-
-
   const canClaim = onchainData?.[1].result ?? false;
-  console.log(onchainData,"canClaim");
   const handleClaim = async () => {
-    if (!airdropAddress) return;
+    if (!airdropAddress || !user?.address) return;
+  
     try {
       setIsLoading(true);
+      const res = await getMerkleProof(user.address, tokenAddress);
+      setMerkleProof(res?.merkle_proof || []);
+      const freshCanClaim = await readContract(wagmiConfig,{
+        address: airdropAddress,
+        abi: AirdropContractABI,
+        functionName: "canClaim",
+        args: [user.address, merkleProof],
+      });
+  
+      if (!freshCanClaim) {
+        alert("You are not eligible to claim.");
+        return;
+      }
+  
       await writeTx(() =>
         writeContractAsync({
           address: airdropAddress,
           abi: AirdropContractABI,
           functionName: "claim",
           args: [merkleProof],
-        }),
+        })
       );
-      if (onSuccess) {
-        onSuccess();
-      }
-    } catch {
+  
+      onSuccess?.();
+    } catch (err) {
+      console.error("Claim transaction failed:", err);
     } finally {
       setIsLoading(false);
     }
   };
+  
 
   if (!user?.address) {
     return (

@@ -31,8 +31,6 @@ function Trade({
   const user = useUser();
   const [amount, setAmount] = useState("");
 
-  //const { address: userAddress } = useAccount();
-
   const { data: ethBuyQuote } = useContractRead({
     address: tokenAddress,
     abi: CultContractABI,
@@ -188,7 +186,7 @@ function Trade({
           tokenInAddress={WMON_ADDRESS}
           tokenOutAddress={tokenAddress}
           refetchData={refetch}
-          spenderAddress={"0xYourSwapRouterOrMainContractAddressHere"}
+          spenderAddress="0x4c4eabd5fb1d1a7234a48692551eaecff8194ca7"
           referralAddress={user?.address as `0x${string}`} 
           isGraduated={isGraduated || false}
         />

@@ -41,6 +41,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const [isMetaMaskUnlocked, setIsMetaMaskUnlocked] = useState(false);
   const [isCheckingMetaMask, setIsCheckingMetaMask] = useState(true);
+  // const [isEligible, setIsEligible] = useState(() => document.cookie.includes("hasCheckedEligibility"));
 
   const router = useRouter();
   const searchParams = useSearchParams();

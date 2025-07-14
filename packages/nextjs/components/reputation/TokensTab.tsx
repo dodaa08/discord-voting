@@ -3,33 +3,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "../common/Tabs";
 import CoinCard from "../home/DiscoverCoins/CoinCard";
 import UpcomingToken from "./UpcomingToken";
 import { StarIcon, ZapIcon } from "~~/icons/symbols";
-import { CultToken } from "~~/types/types";
-
-const exampleToken: CultToken = {
-  airdropContract: "0xAirdrop1234567890abcdef",
-  blockTimestamp: "2025-07-09T15:00:00Z",
-  bondingCurvePercentage: 5,
-  buyTxCount24h: 132,
-  creatorHoldings: 125000,
-  holderCount: 2480,
-  id: "0xabcdef1234567890abcdef1234567890abcdef12",
-  ipfsContent: "ipfs://QmExampleHash1234567890abcdef",
-  isGraduated: false,
-  isWatchlisted: true,
-  lastTraded: "2025-07-09T16:45:00Z",
-  marketCap: 950000,
-  name: "CultCoin",
-  poolAddress: "0xPool1234567890abcdef",
-  sellTxCount24h: 87,
-  symbol: "CULT",
-  tokenCreator: "0xCreator1234567890abcdef",
-  topHolders: 10,
-  totalAirdropRecipientCount: 400,
-  volume: 380000,
-  volume24h: 125000,
-};
-
-const TokensTab = ({setIsModalOpen}) => {
+import { tokens } from "~~/constants";
+const TokensTab = ({ setIsModalOpen }) => {
   return (
     <Tabs defaultValue="featured" className="w-full grid grid-cols-[18%_1fr] gap-[2.4rem]">
       <aside className="bg-white/5 rounded-md p-[2.4rem] min-h-[60vh] h-full">
@@ -52,8 +27,13 @@ const TokensTab = ({setIsModalOpen}) => {
       </aside>
       <TabsContent value="featured">
         <div className="grid grid-cols-2 gap-[1.6rem]">
-          {[...new Array(8)].map((_, i) => (
-            <CoinCard setIsModalOpen={setIsModalOpen} key={i} token={exampleToken} rank={0} />
+          {tokens?.map((token, i) => (
+            <CoinCard
+              key={token.id}
+              token={token}
+              rank={0}
+              setIsModalOpen={setIsModalOpen}
+            />
           ))}
         </div>
       </TabsContent>
