@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ConnectWalletButton from "../common/ConnectWalletButton";
 import HoverButton from "../common/HoverButton";
 import { Spinner } from "../common/Spinner";
@@ -10,15 +10,34 @@ import { useContractReads, useWriteContract } from "wagmi";
 import { AirdropContractABI } from "~~/constants/abis";
 import { fetchAirdrop, fetchTokenPageData } from "~~/graphql/graphQlClient2";
 import { useTransactor } from "~~/hooks/scaffold-eth/useTransactor";
+import { getMerkleProof } from "~~/hooks/api-hooks";
 interface AirdropButtonProps {
   tokenAddress: `0x${string}`;
   onSuccess?: () => void; // <-- added optional onSuccess callback
 }
 
-export default function AirdropButton({ tokenAddress, onSuccess }: AirdropButtonProps) {
-  const user= useUser();
+export default function AirdropButton({ airdropAddress,tokenAddress, onSuccess }: AirdropButtonProps) {
+  const user = useUser();
   const walletAddress = user?.address ?? "";
   const [isLoading, setIsLoading] = useState(false);
+
+
+  const [merkleProof, setMerkleProof] = useState<string[]>([]);
+
+  useEffect(() => {
+    const fetchMerkle = async () => {
+      if (!user?.address || !tokenAddress) return;
+      try {
+        const res = await getMerkleProof(user.address, tokenAddress);
+        setMerkleProof(res?.merkle_proof || []);
+      } catch (err: any) {
+        console.error("Merkle Proof Error", err);
+        setMerkleProof([]); // fallback
+      }
+    };
+
+    fetchMerkle();
+  }, [user?.address, tokenAddress]);
 
   const writeTx = useTransactor();
   const { writeContractAsync } = useWriteContract();
@@ -36,24 +55,33 @@ export default function AirdropButton({ tokenAddress, onSuccess }: AirdropButton
     enabled: user?.address && walletAddress.length > 0,
   });
 
-  const merkleProof = useMemo(() => airdropData?.merkleProof ?? [], [airdropData]);
 
-  const { data: onchainData, isLoading: onchainLoading } = useContractReads({
+
+  // const merkleProof = useMemo(() => airdropData?.merkleProof ?? [], [airdropData]);
+
+
+
+
+  const {
+    data: onchainData,
+    isLoading: onchainLoading,
+    error: onchainError,
+  } = useContractReads({
     contracts: [
       {
-        address: airdropContract,
+        address: airdropAddress,
         abi: AirdropContractABI,
         functionName: "totalAirdropAmount",
       },
       {
-        address: airdropContract,
+        address: airdropAddress,
         abi: AirdropContractABI,
         functionName: "canClaim",
-        args: [walletAddress, merkleProof],
+        args: [user?.address, merkleProof],
       },
     ],
     query: {
-      enabled: !!airdropContract && user?.address&& walletAddress.length > 0 && merkleProof.length > 0,
+      enabled: !!airdropAddress && !!user?.address && merkleProof.length > 0,
     },
   });
 

@@ -12,28 +12,14 @@ import { useContractReads } from "wagmi";
 import { AirdropContractABI } from "~~/constants/abis";
 import { fetchAirdrop } from "~~/graphql/graphQlClient2";
 import { useTokenStore } from "~~/stores/tokenStore";
-import { getMerkleProof } from "~~/hooks/api-hooks";
 function AirdropSection() {
-  const { subgraphData, isLoading, tokenAddress, metadata } = useTokenStore();
+  const { subgraphData, isLoading, metadata } = useTokenStore();
+  const tokenAddress = "0xeE3F0850e16eC987EFeEbdc0Ca847a25042e43d0";
+  const airdropAddress= "0xfBc2E5c07F91EBDD576236E68977EB77C7B71E14";
   const user = useUser();
   const queryClient = useQueryClient();
 
-  useEffect(() => {
-    const fetchMerkle = async () => {
-      if (!userAddress || !tokenAddress) return;
-      try {
-        const res = await getMerkleProof(userAddress, "0xeE3F0850e16eC987EFeEbdc0Ca847a25042e43d0");
-        console.log(res, "res")
-      } catch (err: any) {
 
-
-      } finally {
-
-      }
-    };
-
-    fetchMerkle();
-  }, [user?.address, tokenAddress]);
   const userAddress = user?.address || "";
   const {
     data: airdropData,
@@ -147,7 +133,7 @@ function AirdropSection() {
           </div>
         )}
         {/* // backend call -- can claim */}
-        <AirdropButton onSuccess={handleSuccess} tokenAddress={tokenAddress} />
+        <AirdropButton onSuccess={handleSuccess} airdropAddress={airdropAddress} tokenAddress={tokenAddress} />
       </div>
     </div>
   );
