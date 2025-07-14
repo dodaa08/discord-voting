@@ -33,81 +33,75 @@ const TxnNotification = ({ message, blockExplorerLink }: { message: string; bloc
  * @returns function that takes in transaction function as callback, shows UI feedback for transaction and returns a promise of the transaction hash
  */
 export const useTransactor = (_walletClient?: WalletClient): TransactionFunc => {
-  let walletClient = _walletClient;
-  const { data } = useWalletClient();
-  if (walletClient === undefined && data) {
-    walletClient = data;
-  }
+  const { data: walletData } = useWalletClient();
+
+  const walletClient = _walletClient ?? walletData;
 
   const result: TransactionFunc = async (tx, options) => {
     if (!walletClient) {
-      notification.error("Cannot access account");
-      console.error("⚡️ ~ file: useTransactor.tsx ~ error");
-      return;
+      notification.error("Wallet not connected");
+      throw new Error("Wallet client is not available");
     }
 
-    let notificationId = null;
+    const publicClient = getPublicClient(wagmiConfig);
+    let notificationId: string | null = null;
     let transactionHash: Hash | undefined = undefined;
     let transactionReceipt: TransactionReceipt | undefined;
-    let blockExplorerTxURL = "";
+
     try {
       const network = await walletClient.getChainId();
-      // Get full transaction from public client
-      const publicClient = getPublicClient(wagmiConfig);
+      const blockExplorerTxURL = getBlockExplorerTxLink(network, transactionHash ?? "");
 
-      notificationId = notification.loading(<TxnNotification message="Awaiting for user confirmation" />);
-      if (typeof tx === "function") {
-        // Tx is already prepared by the caller
-        const result = await tx();
-        transactionHash = result;
-      } else if (tx != null) {
-        transactionHash = await walletClient.sendTransaction(tx as SendTransactionParameters);
-      } else {
-        throw new Error("Incorrect transaction passed to transactor");
-      }
+      notificationId = notification.loading(<TxnNotification message="Awaiting user confirmation" />);
+
+      transactionHash =
+        typeof tx === "function"
+          ? await tx()
+          : await walletClient.sendTransaction(tx as SendTransactionParameters);
+
       notification.remove(notificationId);
 
-      blockExplorerTxURL = network ? getBlockExplorerTxLink(network, transactionHash) : "";
-
       notificationId = notification.loading(
-        <TxnNotification message="Waiting for transaction to complete." blockExplorerLink={blockExplorerTxURL} />,
+        <TxnNotification message="Waiting for transaction to complete." blockExplorerLink={blockExplorerTxURL} />
       );
 
       transactionReceipt = await publicClient.waitForTransactionReceipt({
         hash: transactionHash,
-        confirmations: options?.blockConfirmations,
+        confirmations: options?.blockConfirmations ?? 1,
       });
+
       notification.remove(notificationId);
 
-      if (transactionReceipt.status === "reverted") throw new Error("Transaction reverted");
+      if (transactionReceipt.status === "reverted") {
+        throw new Error("Transaction reverted");
+      }
 
       notification.success(
         <TxnNotification message="Transaction completed successfully!" blockExplorerLink={blockExplorerTxURL} />,
-        {
-          icon: "🎉",
-        },
+        { icon: "🎉" }
       );
 
-      if (options?.onBlockConfirmation) options.onBlockConfirmation(transactionReceipt);
-    } catch (error: any) {
-      if (notificationId) {
-        notification.remove(notificationId);
+      if (options?.onBlockConfirmation) {
+        options.onBlockConfirmation(transactionReceipt);
       }
-      console.error("⚡️ ~ file: useTransactor.ts ~ error", error);
-      const message = getParsedError(error);
 
-      // if receipt was reverted, show notification with block explorer link and return error
+      return transactionHash;
+    } catch (error: any) {
+      if (notificationId) notification.remove(notificationId);
+
+      const message = getParsedError(error);
       if (transactionReceipt?.status === "reverted") {
-        notification.error(<TxnNotification message={message} blockExplorerLink={blockExplorerTxURL} />);
+        notification.error(
+          <TxnNotification message={message} blockExplorerLink={getBlockExplorerTxLink(walletClient.chain.id, transactionHash!)} />
+        );
         throw error;
       }
 
       notification.error(message);
       throw error;
     }
-
-    return transactionHash;
   };
 
   return result;
 };
+
