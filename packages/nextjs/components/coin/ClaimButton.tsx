@@ -30,6 +30,7 @@ export default function AirdropButton({ airdropAddress,tokenAddress, onSuccess }
       if (!user?.address || !tokenAddress) return;
       try {
         const res = await getMerkleProof(user.address, tokenAddress);
+        console.log(res,"res");
         setMerkleProof(res?.merkle_proof || []);
       } catch (err: any) {
         console.error("Merkle Proof Error", err);
@@ -50,11 +51,11 @@ export default function AirdropButton({ airdropAddress,tokenAddress, onSuccess }
 
   const { airdropContract } = tokenPageData || {};
 
-  const { data: airdropData } = useQuery({
-    queryKey: ["airdropProof", walletAddress, tokenAddress],
-    queryFn: () => fetchAirdrop(walletAddress, tokenAddress),
-    enabled: user?.address && walletAddress.length > 0,
-  });
+  // const { data: airdropData } = useQuery({
+  //   queryKey: ["airdropProof", walletAddress, tokenAddress],
+  //   queryFn: () => fetchAirdrop(walletAddress, tokenAddress),
+  //   enabled: user?.address && walletAddress.length > 0,
+  // });
 
 
 
@@ -86,15 +87,17 @@ export default function AirdropButton({ airdropAddress,tokenAddress, onSuccess }
     },
   });
 
-  const canClaim = onchainData?.[1].result ?? false;
 
+
+  const canClaim = onchainData?.[1].result ?? false;
+  console.log(onchainData,"canClaim");
   const handleClaim = async () => {
-    if (!airdropContract) return;
+    if (!airdropAddress) return;
     try {
       setIsLoading(true);
       await writeTx(() =>
         writeContractAsync({
-          address: airdropContract,
+          address: airdropAddress,
           abi: AirdropContractABI,
           functionName: "claim",
           args: [merkleProof],
@@ -121,7 +124,7 @@ export default function AirdropButton({ airdropAddress,tokenAddress, onSuccess }
     <HoverButton
       className="w-full group"
       handleOnClick={handleClaim}
-      disabled={onchainLoading || isLoading || !canClaim}
+      disabled={!canClaim}
     >
       <div className="flex gap-[0.8rem] items-center">
         {isLoading ? (
@@ -132,6 +135,7 @@ export default function AirdropButton({ airdropAddress,tokenAddress, onSuccess }
         ) : (
           "Claim Airdrop"
         )}
+        <button onClick={handleClaim}>Can claim</button>
       </div>
     </HoverButton>
   );
