@@ -3,9 +3,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useUser } from "@account-kit/react";
-import { fetchAccount } from "~~/graphql/graphQlClient2";
-
-// KEEP THIS
+import axiosInstance from "~~/axios-config/axiosInstance";
 
 type AuthContextType = {
   user: any;
@@ -93,8 +91,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setIsLoading(true);
 
         if (!user) throw new Error("User not found");
-        const data = await fetchAccount(user?.address || ""); // Replace with the function that return the actual account
-        setAccountData(data); // KEEP
+        const res = await axiosInstance.get(`/account/${user.address}`);
+        setAccountData(res.data);
 
         const from = searchParams.get("from");
         if (from && from !== "/") {
