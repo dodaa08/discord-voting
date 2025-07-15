@@ -3,7 +3,6 @@ import Link from "next/link";
 // import WatchlistButton from "../coin/WatchlistButton";
 import CopyAddressToClipboard from "../common/CopyAddressToClipboard";
 import Socials from "../common/Socials";
-import { usePrivy } from "@privy-io/react-auth";
 import { cn } from "~~/lib/utils";
 import { TokenMetadata } from "~~/types/types";
 
@@ -28,7 +27,7 @@ const CoinHeader: React.FC<CoinHeaderProps> = ({
   socials,
   className,
 }) => {
-  // const { user } = usePrivy();
+
   return (
     <div className={cn("flex flex-col gap-[0.2rem] md:gap-[0.6rem] flex-grow", className)}>
       <div className="flex items-center justify-between">
