@@ -6,20 +6,23 @@ import { cn } from "~~/lib/utils";
 const UpcomingToken = ({ className }: { className?: string }) => {
   return (
     <article
-      className={cn("bg-primary-400 relative rounded-sm p-[1.2rem] w-[34rem] border border-white/10", className)}
+      className={cn(
+        "bg-primary-400 relative rounded-sm p-[0.8rem] pb-[1rem] w-[28rem] border border-white/10",
+        className,
+      )}
     >
       <div className="absolute inset-0 bg-primary-radial opacity-80 z-[-1] rounded-sm"></div>
       <div className="flex flex-col gap-[0.8rem]">
-        <div className="grid grid-cols-[15%_auto] gap-[0.8rem]">
+        <div className="grid grid-rows-[auto_auto] gap-[0.8rem]">
           <Image
             src="/diamondHands.png"
             alt=""
-            width={70}
-            height={70}
+            width={280}
+            height={280}
             className="rounded-sm border h-full border-white/10 w-full"
           />
           <div className="flex items-start gap-[0.8rem] flex-col w-full">
-            <div className="flex items-start justify-between w-full">
+            <div className="flex items-center justify-between w-full">
               <h3 className="font-bold text-accent-500">Pixel Panther</h3>
               <div className="font-mono uppercase text-[1rem] rounded-full bg-white/5 px-[0.8rem] p-[0.4rem] border border-white/10 flex gap-[0.6rem] leading-none items-center">
                 <ZapIcon className="w-[0.8rem] text-yellow-400" />

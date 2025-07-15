@@ -1,22 +1,16 @@
-import { useState, useEffect } from 'react';
-import axiosInstance from '~~/axios-config/axiosinstance';
-
+import { useEffect, useState } from "react";
+import axiosInstance from "~~/axios-config/axiosInstance";
 
 export function useCreateAccount() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<any>(null);
 
-  async function createAccount(body: {
-    user_id: string;
-    twitter?: string;
-    discord?: string;
-    referral_code?: string;
-  }) {
+  async function createAccount(body: { user_id: string; twitter?: string; discord?: string; referral_code?: string }) {
     setLoading(true);
     setError(null);
     try {
-      const res = await axiosInstance.post('/account', body);
+      const res = await axiosInstance.post("/account", body);
       setData(res.data);
       return res.data;
     } catch (err: any) {
@@ -28,7 +22,6 @@ export function useCreateAccount() {
 
   return { createAccount, loading, error, data };
 }
-
 
 export function useGetAccount(userId: string) {
   const [data, setData] = useState<any>(null);
@@ -116,7 +109,7 @@ export function useGetCommunities() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await axiosInstance.get('/communities');
+        const res = await axiosInstance.get("/communities");
         setData(res.data);
       } catch (e: any) {
         setError(e.response?.data || e.message);
@@ -140,7 +133,7 @@ export function useGetDiamondHands() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await axiosInstance.get('/diamond-hands');
+        const res = await axiosInstance.get("/diamond-hands");
         setData(res.data);
       } catch (e: any) {
         setError(e.response?.data || e.message);
@@ -154,7 +147,6 @@ export function useGetDiamondHands() {
 
   return { data, loading, error };
 }
-
 
 export async function getLeaderboardData() {
   try {
@@ -177,3 +169,4 @@ export async function getMerkleProof(userAddress: string, tokenAddress: string) 
     throw new Error(error.response?.data || error.message);
   }
 }
+

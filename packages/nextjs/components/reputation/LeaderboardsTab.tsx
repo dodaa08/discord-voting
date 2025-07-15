@@ -2,10 +2,11 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Pagination from "../common/Pagination";
+import { Spinner } from "../common/Spinner";
 import Table, { TableColumnInterface, TableValueInterface } from "../common/Table";
+import { useUser } from "@account-kit/react";
 import { getLeaderboardData } from "~~/hooks/api-hooks";
 import { shortenAddress } from "~~/utils/addressShort";
-import { useUser } from "@account-kit/react";
 
 export enum ColumnType {
   NAME = "name",
@@ -17,7 +18,14 @@ const POSITION_COLUMN: TableColumnInterface = {
   title: "#",
   accessor: (rowData: TableValueInterface) => rowData[ColumnType.POSITION],
   widthPercentage: 2,
-  renderer: (value: string | number) => <div className="text-muted">{value}</div>,
+  renderer: (value: string | number, rowData: TableValueInterface) => {
+    let bgClass = "bg-white/5 text-white font-normal";
+    if (value === 1) bgClass = "bg-green-500 text-black font-semibold";
+    else if (value === 2) bgClass = "bg-red-500 text-black font-semibold";
+    else if (value === 3) bgClass = "bg-yellow-500 text-black font-semibold";
+
+    return <div className={`size-[3rem] rounded-full grid place-content-center ${bgClass}`}>{value}</div>;
+  },
 };
 
 const HOLDER_COLUMN: TableColumnInterface = {
@@ -31,7 +39,19 @@ const PERCENTAGE_COLUMN: TableColumnInterface = {
   title: "Reputation",
   accessor: (rowData: TableValueInterface) => `${rowData[ColumnType.REPUTATION]}`,
   widthPercentage: 30,
-  renderer: (value: string | number) => <p className="font-semibold">{value}</p>,
+  renderer: (value: string | number, rowData?: TableValueInterface) => {
+    const position = rowData ? rowData[ColumnType.POSITION] : 0;
+    let className = "font-normal text-white ";
+    if (position === 1) {
+      className = "font-semibold text-green-500 bg-green-900/50 border border-green-500";
+    } else if (position === 2) {
+      className = "font-semibold text-red-500 bg-red-900/50 border border-red-500";
+    } else if (position === 3) {
+      className = "font-semibold text-yellow-500 bg-yellow-900/50 border border-yellow-500";
+    }
+
+    return <p className={`px-[1.6rem] inline-block rounded-full py-[0.6rem] ${className}`}>{value}</p>;
+  },
 };
 
 const columns = [POSITION_COLUMN, HOLDER_COLUMN, PERCENTAGE_COLUMN];
@@ -77,7 +97,7 @@ const LeaderboardsTab = () => {
   }, [currentPage, leaderboardData]);
 
   const userRankData = useMemo(() => {
-    console.log(accountAddress,"account")
+    console.log(accountAddress, "account");
     if (!accountAddress) return null;
     const index = leaderboardData.findIndex(item => item.id?.toLowerCase() === accountAddress.toLowerCase());
     if (index === -1) return null;
@@ -87,15 +107,13 @@ const LeaderboardsTab = () => {
     };
   }, [accountAddress, leaderboardData]);
 
-  console.log(leaderboardData,"userRank")
+  console.log(paginatedData);
 
   return (
-    <div className="max-w-[960px] mx-auto">
+    <div className="w-[960px] mx-auto">
       <h2 className="font-bold text-[3.2rem] mb-[3.2rem] text-center">
         <span>Leaderboards</span>
       </h2>
-
-    
       {userRankData && (
         <div className="mb-[2rem] text-center text-white/90 bg-white/5 px-6 py-4 rounded-xl border border-white/10">
           <p className="text-[1.4rem] font-bold mb-1">Your Rank</p>
@@ -105,16 +123,22 @@ const LeaderboardsTab = () => {
           </p>
         </div>
       )}
-
-      <div className="tabs-wrapper">
-        <Table values={paginatedData} columns={columns} />
-        <Pagination
-          currentPage={currentPage}
-          onPageChange={page => setCurrentPage(page)}
-          sibling={1}
-          totalPages={totalPages}
-        />
-      </div>
+      {paginatedData.length === 0 && (
+        <div className="tabs-wrapper h-[60rem] grid place-content-center">
+          <Spinner />
+        </div>
+      )}
+      {paginatedData.length !== 0 && (
+        <div className="tabs-wrapper">
+          <Table values={paginatedData} columns={columns} />
+          <Pagination
+            currentPage={currentPage}
+            onPageChange={page => setCurrentPage(page)}
+            sibling={1}
+            totalPages={totalPages}
+          />
+        </div>
+      )}
     </div>
   );
 };

@@ -2,11 +2,12 @@ import React from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../common/Tabs";
 import CoinCard from "../home/DiscoverCoins/CoinCard";
 import UpcomingToken from "./UpcomingToken";
-import { StarIcon, ZapIcon } from "~~/icons/symbols";
 import { tokens } from "~~/constants";
+import { StarIcon, ZapIcon } from "~~/icons/symbols";
+
 const TokensTab = ({ setIsModalOpen }) => {
   return (
-    <Tabs defaultValue="featured" className="w-full grid grid-cols-[18%_1fr] gap-[2.4rem]">
+    <Tabs defaultValue="featured" className="w-full grid grid-cols-[18%_1fr] gap-[1.6rem]">
       <aside className="bg-white/5 rounded-md p-[2.4rem] min-h-[60vh] h-full">
         <TabsList className="p-0 bg-transparent flex flex-col gap-[0.8rem] w-full">
           <TabsTrigger
@@ -26,19 +27,14 @@ const TokensTab = ({ setIsModalOpen }) => {
         </TabsList>
       </aside>
       <TabsContent value="featured">
-        <div className="grid grid-cols-2 gap-[1.6rem]">
+        <div className="grid grid-cols-2 gap-[0.8rem]">
           {tokens?.map((token, i) => (
-            <CoinCard
-              key={token.id}
-              token={token}
-              rank={0}
-              setIsModalOpen={setIsModalOpen}
-            />
+            <CoinCard key={token.id} token={token} rank={0} setIsModalOpen={setIsModalOpen} />
           ))}
         </div>
       </TabsContent>
       <TabsContent value="upcoming">
-        <div className="grid grid-cols-2 gap-[1.6rem]">
+        <div className="grid grid-cols-4 gap-[0.8rem]">
           {[...new Array(8)].map((_, i) => (
             <UpcomingToken className="w-auto" key={i} />
           ))}

@@ -1,17 +1,16 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { TabsContent } from "@radix-ui/react-tabs";
 import TradeInfo from "~~/components/coin/BuyNSell";
 import { Tabs, TabsList, TabsTrigger } from "~~/components/common/Tabs";
 import CoinCard from "~~/components/home/DiscoverCoins/CoinCard";
-import LeaderboardsTab from "~~/components/reputation/LeaderboardsTab";
-import TokensTab from "~~/components/reputation/TokensTab";
 import UpcomingMarquee from "~~/components/reputation/UpcomingMarquee";
 import { BlockieAvatar } from "~~/components/scaffold-eth";
+import { tokens } from "~~/constants";
 import { StarIcon, TrophyOutlineIcon, ZapIcon } from "~~/icons/symbols";
-import {  TradeOptions } from "~~/types/types";
-import {tokens} from "~~/constants"
+import { TradeOptions } from "~~/types/types";
 
 const poolAddress: `0x${string}` = "0x0b4a90C46a2a8dF75338A4adb3f240dBF0De0a2b";
 const subgraphDataFromQuery = {
@@ -63,14 +62,6 @@ const mockLeaderboardData = [
   },
 ];
 
-const TABS = {
-  OVERVIEW: "overview",
-  TOKENS: "tokens",
-  LEADERBOARDS: "leaderboards",
-} as const;
-
-type TabValue = (typeof TABS)[keyof typeof TABS];
-
 // Component for section headers
 const SectionHeader = ({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) => (
   <h2 className="flex items-center gap-[0.8rem] font-bold text-[2rem] leading-tight">
@@ -80,13 +71,10 @@ const SectionHeader = ({ icon, children }: { icon: React.ReactNode; children: Re
 );
 
 // Component for "Show all" buttons
-const ShowAllButton = ({ onClick, children }: { onClick: () => void; children: React.ReactNode }) => (
-  <button
-    className="font-mono text-accent-500 hover:underline cursor-pointer transition-all duration-200"
-    onClick={onClick}
-  >
+const ShowAllButton = ({ children, href }: { children: React.ReactNode; href: string }) => (
+  <Link className="font-mono text-accent-500 hover:underline cursor-pointer transition-all duration-200" href={href}>
     {children}
-  </button>
+  </Link>
 );
 
 // Component for leaderboard position
@@ -97,8 +85,9 @@ const LeaderboardPosition = ({ user, isWinner }: { user: (typeof mockLeaderboard
     <div className="flex flex-col gap-[0.8rem] items-center">
       <p className="text-[2rem] font-semibold">{user.score}</p>
       <p
-        className={`w-[4rem] h-[4rem] rounded-full grid place-content-center text-black ${isWinner ? "bg-accent-500" : "bg-white"
-          }`}
+        className={`w-[4rem] h-[4rem] rounded-full grid place-content-center text-black ${
+          isWinner ? "bg-accent-500" : "bg-white"
+        }`}
       >
         {user.rank}
       </p>
@@ -107,12 +96,11 @@ const LeaderboardPosition = ({ user, isWinner }: { user: (typeof mockLeaderboard
 );
 
 type Props = {
-  onShowAll: () => void;
   setIsModalOpen: (val: boolean) => void;
 };
 
 // Featured tokens section
-const FeaturedTokensSection = ({ onShowAll, setIsModalOpen }: Props) => (
+const FeaturedTokensSection = ({ setIsModalOpen }: Props) => (
   <div className="mb-[4rem] space-y-[2.4rem]">
     <SectionHeader icon={<StarIcon />}>
       <span>Featured</span>
@@ -130,13 +118,13 @@ const FeaturedTokensSection = ({ onShowAll, setIsModalOpen }: Props) => (
       ))}
     </div>
     <div className="flex justify-end">
-      <ShowAllButton onClick={onShowAll}>[Show all tokens]</ShowAllButton>
+      <ShowAllButton href="/tokens">[Show all tokens]</ShowAllButton>
     </div>
   </div>
 );
 
 // Upcoming tokens section
-const UpcomingTokensSection = ({ onShowAll }: { onShowAll: () => void }) => (
+const UpcomingTokensSection = () => (
   <div className="mb-[8rem] space-y-[2.4rem]">
     <SectionHeader icon={<ZapIcon />}>
       <span>Upcoming</span>
@@ -144,13 +132,13 @@ const UpcomingTokensSection = ({ onShowAll }: { onShowAll: () => void }) => (
     </SectionHeader>
     <UpcomingMarquee />
     <div className="flex justify-end">
-      <ShowAllButton onClick={onShowAll}>[Show all tokens]</ShowAllButton>
+      <ShowAllButton href="/tokens">[Show all tokens]</ShowAllButton>
     </div>
   </div>
 );
 
 // Leaderboards preview section
-const LeaderboardsPreviewSection = ({ onShowAll }: { onShowAll: () => void }) => (
+const LeaderboardsPreviewSection = () => (
   <div className="flex flex-col items-center gap-[5.6rem]">
     <SectionHeader icon={<TrophyOutlineIcon />}>
       <span>Leaderboards</span>
@@ -160,37 +148,24 @@ const LeaderboardsPreviewSection = ({ onShowAll }: { onShowAll: () => void }) =>
         <LeaderboardPosition key={user.address + index} user={user} isWinner={user.rank === 1} />
       ))}
     </div>
-    <ShowAllButton onClick={onShowAll}>[Show all leaderboards]</ShowAllButton>
+    <ShowAllButton href="/leaderboards">[Show all leaderboards]</ShowAllButton>
   </div>
 );
 
-// Tab trigger component
-const TabTrigger = ({ value, children }: { value: string; children: React.ReactNode }) => (
-  <TabsTrigger
-    value={value}
-    className="md:px-[1.6rem] md:py-[2.4rem] data-[state=active]:bg-transparent data-[state=active]:border-b-accent-500 border-b rounded-none border-b-transparent transition-all duration-200"
-  >
-    {children}
-  </TabsTrigger>
-);
-
 const ReputationPage = () => {
-  const [activeTab, setActiveTab] = useState<TabValue>(TABS.OVERVIEW);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const handleShowAllTokens = () => setActiveTab(TABS.TOKENS);
-  const handleShowAllLeaderboards = () => setActiveTab(TABS.LEADERBOARDS);
   return (
     <div>
       {isModalOpen && (
         <div className="fixed w-full inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-transparent p-[2rem] rounded-md shadow-lg w-[90%] max-w-[600px]">
-            <button
-              className="absolute top-[1rem] right-[1rem] text-white hover:text-gray-600"
-              onClick={() => setIsModalOpen(false)}
-            >
-              ✕
-            </button>
-            <div className=" tabs-wrapper">
+            <div className="tabs-wrapper bg-primary-300 relative">
+              <button
+                className="absolute top-[2rem] right-[2rem] text-white hover:text-white/60 transition-colors"
+                onClick={() => setIsModalOpen(false)}
+              >
+                ✕
+              </button>
               <h3 className="text-[1.8rem] font-bold">Buy & Sell</h3>
               <Tabs defaultValue="buy">
                 <TabsList className="bg-primary-800 w-full text-center mb-[2rem]">
@@ -216,30 +191,11 @@ const ReputationPage = () => {
           </div>
         </div>
       )}
+
       <div className="px-[var(--container-px)]">
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <div className="border-b-white/20 border-b rounded-none w-full mb-[3.2rem]">
-            <TabsList className="p-0">
-              <TabTrigger value={TABS.OVERVIEW}>Overview</TabTrigger>
-              <TabTrigger value={TABS.TOKENS}>Tokens</TabTrigger>
-              <TabTrigger value={TABS.LEADERBOARDS}>Leaderboards</TabTrigger>
-            </TabsList>
-          </div>
-
-          <TabsContent value={TABS.OVERVIEW}>
-            <FeaturedTokensSection setIsModalOpen={setIsModalOpen} onShowAll={handleShowAllTokens} />
-            <UpcomingTokensSection onShowAll={handleShowAllTokens} />
-            <LeaderboardsPreviewSection onShowAll={handleShowAllLeaderboards} />
-          </TabsContent>
-
-          <TabsContent value={TABS.TOKENS}>
-            <TokensTab setIsModalOpen={setIsModalOpen} />
-          </TabsContent>
-
-          <TabsContent value={TABS.LEADERBOARDS}>
-            <LeaderboardsTab />
-          </TabsContent>
-        </Tabs>
+        <FeaturedTokensSection setIsModalOpen={setIsModalOpen} />
+        <UpcomingTokensSection />
+        <LeaderboardsPreviewSection />
       </div>
     </div>
   );

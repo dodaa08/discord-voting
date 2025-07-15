@@ -46,8 +46,7 @@ const dummyToken = {
   poolAddress: "0x1c887d1c10613583797b5a4030f1960fd2b1002e",
 };
 
-
-const CoinCard = ({ className, setIsModalOpen }: { className?: string, setIsModalOpen: (val: boolean) => void }) => {
+const CoinCard = ({ className, setIsModalOpen }: { className?: string; setIsModalOpen: (val: boolean) => void }) => {
   const containerRef = useRef<HTMLElement>(null);
 
   const blockTimeStamp = dummyToken.blockTimestamp
@@ -55,8 +54,6 @@ const CoinCard = ({ className, setIsModalOpen }: { className?: string, setIsModa
     : "";
 
   const progress = Math.min((Number(dummyToken.marketCap) / MINIMUM_MARKETCAP_USD) * 100, 100);
-
-  const { isEligible } = useAuth();
 
   return (
     <article
@@ -106,7 +103,7 @@ const CoinCard = ({ className, setIsModalOpen }: { className?: string, setIsModa
           {false ? (
             <Tooltip>
               <TooltipTrigger>
-                <Button variant="outline" size="sm" disabled={isEligible}>
+                <Button variant="outline" size="sm">
                   Trade
                 </Button>
               </TooltipTrigger>
@@ -116,14 +113,13 @@ const CoinCard = ({ className, setIsModalOpen }: { className?: string, setIsModa
               </TooltipContent>
             </Tooltip>
           ) : (
-            <HoverButton onClick={()=>setIsModalOpen(true)} size="sm" variant="outline">
+            <HoverButton onClick={() => setIsModalOpen(true)} size="sm" variant="outline">
               Trade
             </HoverButton>
           )}
           <TradeInfoDialog
             ipfsContent={dummyToken.ipfsContent}
             className="w-full"
-          
             tradeType={TradeOptions.BUY}
             tokenAddress={dummyToken.id}
             isGraduated={dummyToken.isGraduated}

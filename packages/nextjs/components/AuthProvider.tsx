@@ -8,8 +8,6 @@ import { fetchAccount } from "~~/graphql/graphQlClient2";
 // KEEP THIS
 
 type AuthContextType = {
-  isEligible: boolean;
-  setIsEligible: React.Dispatch<React.SetStateAction<boolean>>;
   user: any;
   isLoading: boolean;
   accountData: any; // KEEP accountData
@@ -34,14 +32,12 @@ const isPublicPath = (pathname: string): boolean => {
 };
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [isEligible, setIsEligible] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [accountData, setAccountData] = useState<any>(null); // KEEP THIS
   const user = useUser(); // KEEP THIS
 
   const [isMetaMaskUnlocked, setIsMetaMaskUnlocked] = useState(false);
   const [isCheckingMetaMask, setIsCheckingMetaMask] = useState(true);
-  // const [isEligible, setIsEligible] = useState(() => document.cookie.includes("hasCheckedEligibility"));
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -100,8 +96,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const data = await fetchAccount(user?.address || ""); // Replace with the function that return the actual account
         setAccountData(data); // KEEP
 
-        if (!isEligible) throw new Error("User is not eligible");
-
         const from = searchParams.get("from");
         if (from && from !== "/") {
           router.replace(`${from}`);
@@ -115,8 +109,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       }
     };
 
-    fetchUserAccount();
-  }, [user, searchParams, router, pathname, isCurrentPathPublic, isEligible]);
+    // fetchUserAccount();
+  }, [user, searchParams, router, pathname, isCurrentPathPublic]);
 
   useEffect(() => {
     if (isCurrentPathPublic || typeof window === "undefined" || !window.ethereum || !user) return;
@@ -158,8 +152,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   return (
     <AuthContext.Provider
       value={{
-        isEligible,
-        setIsEligible,
         user,
         isLoading,
         accountData, // KEEP

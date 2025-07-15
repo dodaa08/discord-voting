@@ -36,8 +36,6 @@ const Onboardings = () => {
     } else {
       router.push("/"); // Already seen onboarding
     }
-
-    // Preload images
   }, [router]);
 
   const activeOnboarding = ONBOARDINGS[currentStep];

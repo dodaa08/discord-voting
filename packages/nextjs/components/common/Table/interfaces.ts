@@ -2,7 +2,7 @@ type TableColumnInterface = {
   title: string;
   widthPercentage: number;
   accessor: (rowData: TableValueInterface) => any;
-  renderer: (value: any) => React.ReactNode;
+  renderer: (value: any, rowData?: TableValueInterface) => React.ReactNode;
 };
 
 type TableValueInterface = {

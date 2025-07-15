@@ -1,6 +1,6 @@
 import { TableColumnInterface, TableValueInterface } from "./interfaces";
 import "./table.css";
-import { shortenAddress } from "~~/utils/addressShort";
+
 type TableProps = {
   columns?: TableColumnInterface[];
   values?: TableValueInterface[];
@@ -9,10 +9,29 @@ type TableProps = {
 const Table = ({ columns = [], values = [] }: TableProps) => {
   const buildRow = (values: TableValueInterface, index: number) => {
     return (
-      <tr key={index} className="border-b border-white/10 last-of-type:border-0 hover:bg-white/5 transition-colors">
+      <tr
+        key={index}
+        className={(() => {
+          const position = values.position;
+          let gradient = "bg-transparent";
+          let border = "border-white/10";
+          if (position === 1) {
+            gradient = "from-transparent to-green-500/20";
+            border = "border-green-500/20";
+          } else if (position === 2) {
+            gradient = "from-transparent to-red-500/20";
+            border = "border-red-500/20";
+          } else if (position === 3) {
+            gradient = "from-transparent to-yellow-500/20";
+            border = "border-yellow-500/20";
+          }
+
+          return `border-b ${border} last-of-type:border-0 bg-gradient-to-r hover:bg-white/5 transition-colors ${gradient}`;
+        })()}
+      >
         {columns.map((column, idx) => (
           <td key={idx} className={`p-2 md:p-4  ${idx === columns.length - 1 ? "!text-right" : "!text-left"}`}>
-            {column.renderer(column.accessor(values))}
+            {column.renderer(column.accessor(values), values)}
           </td>
         ))}
       </tr>
@@ -23,7 +42,7 @@ const Table = ({ columns = [], values = [] }: TableProps) => {
     <div>
       <table className="w-full table-auto text-[0.6rem] sm:text-[0.8rem] md:text-[1.4rem] text-white/80">
         <thead>
-          <tr className="border-b border-white/10">
+          <tr className="border-b border-green-500/20">
             {columns.map((column, idx) => (
               <th
                 key={idx}

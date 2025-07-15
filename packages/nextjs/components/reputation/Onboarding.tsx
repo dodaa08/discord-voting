@@ -20,7 +20,7 @@ const Onboarding = ({
 }) => {
   // console.log(currentStep);
   return (
-    <div className="min-h-screen text-accent-500 grid place-content-center fixed z-[9999] top-0 bg-primary-800 px-[var(--container-px)]">
+    <div className="min-h-screen text-accent-500 grid place-content-center fixed z-0 top-0 bg-primary-800 px-[var(--container-px)]">
       <div className="absolute top-[3.2rem] left-1/2 -translate-x-1/2">
         <LogoLightTextSvg />
       </div>
