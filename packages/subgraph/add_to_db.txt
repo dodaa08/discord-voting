@@ -1,5 +1,0 @@
-Add to DB
-
-Account - 
-info - this could be any comment on the account like creator,
-volume - the amount this account has traded
