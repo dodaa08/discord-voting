@@ -1,16 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import ConnectWalletButton from "../common/ConnectWalletButton";
 import HoverButton from "../common/HoverButton";
 import { Spinner } from "../common/Spinner";
 import { useUser } from "@account-kit/react";
-import { useQuery } from "@tanstack/react-query";
 import { useContractReads, useWriteContract } from "wagmi";
 import { readContract } from '@wagmi/core';
 import { wagmiConfig } from "~~/services/web3/wagmiConfig";
 import { AirdropContractABI } from "~~/constants/abis";
-import { fetchAirdrop, fetchTokenPageData } from "~~/graphql/graphQlClient2";
 import { useTransactor } from "~~/hooks/scaffold-eth/useTransactor";
 import { getMerkleProof } from "~~/hooks/api-hooks";
 interface AirdropButtonProps {
@@ -21,7 +19,6 @@ interface AirdropButtonProps {
 
 export default function AirdropButton({ airdropAddress, tokenAddress, onSuccess }: AirdropButtonProps) {
   const user = useUser();
-  const walletAddress = user?.address ?? "";
   const [isLoading, setIsLoading] = useState(false);
 
 
@@ -44,27 +41,6 @@ export default function AirdropButton({ airdropAddress, tokenAddress, onSuccess 
 
   const writeTx = useTransactor();
   const { writeContractAsync } = useWriteContract();
-
-  const { data: tokenPageData } = useQuery({
-    queryKey: ["tokenPageData", tokenAddress],
-    queryFn: () => fetchTokenPageData(tokenAddress),
-  });
-
-  const { airdropContract } = tokenPageData || {};
-
-  // const { data: airdropData } = useQuery({
-  //   queryKey: ["airdropProof", walletAddress, tokenAddress],
-  //   queryFn: () => fetchAirdrop(walletAddress, tokenAddress),
-  //   enabled: user?.address && walletAddress.length > 0,
-  // });
-
-
-
-  // const merkleProof = useMemo(() => airdropData?.merkleProof ?? [], [airdropData]);
-
-
-
-
   const {
     data: onchainData,
     isLoading: onchainLoading,
