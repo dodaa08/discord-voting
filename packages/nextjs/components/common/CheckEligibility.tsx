@@ -1,17 +1,29 @@
+"use client";
 import React, { useState } from "react";
-import { useAuth } from "../AuthProvider";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "./Dialog";
 import HoverButton from "./HoverButton";
 import { Spinner } from "./Spinner";
 import confetti from "canvas-confetti";
+import { wagmiConfig } from "~~/services/web3/wagmiConfig";
+import { readContract } from "@wagmi/core";
 import { Check, X } from "lucide-react";
+import { getMerkleProof } from "~~/hooks/api-hooks";
+import { useUser } from "@account-kit/react";
+import { AirdropContractABI } from "~~/constants/abis";
+import { useWriteContract } from "wagmi";
+import { useTransactor } from "~~/hooks/scaffold-eth";
 
 const CheckEligibility = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [confettiShown, setConfettiShown] = useState(false);
-  const { isEligible, setIsEligible } = useAuth();
-
+  const [isEligible, setIsEligible] = useState(false);
+  const user = useUser();
+  const tokenAddress = "0xeE3F0850e16eC987EFeEbdc0Ca847a25042e43d0";
+  const airdropAddress = "0xfBc2E5c07F91EBDD576236E68977EB77C7B71E14";
+  const [merkleProof, setMerkleProof] = useState<string[]>([]);
+  const writeTx = useTransactor();
+  const { writeContractAsync } = useWriteContract();
   const triggerConfetti = () => {
     confetti({
       particleCount: 100,
@@ -20,7 +32,6 @@ const CheckEligibility = () => {
     });
     setConfettiShown(true);
   };
-
   const handleOpen = async (open: boolean) => {
     if (!open) {
       setIsOpen(false);
@@ -31,26 +42,76 @@ const CheckEligibility = () => {
     try {
       setIsLoading(true);
 
-      // Checking Eligibility Simulation
-      const data = await new Promise(resolve => setTimeout(resolve, 1000));
+      // Step 1: Fetch Merkle Proof
+      const res = await getMerkleProof(user?.address as `0x${string}`, tokenAddress);
+      const proof = res?.merkle_proof || [];
+      setMerkleProof(proof);
 
-      // Set cookies based on Eligibility and client side Eligibility is important too
-      // if (data.isEligible) {
-      //   document.cookie = "hasCheckedEligibility=true";
-      //   setIsEligible(true);
-      // }
+
+      console.log(proof, "proof");
+      const canClaim = await readContract(wagmiConfig, {
+        address: airdropAddress,
+        abi: AirdropContractABI,
+        functionName: "canClaim",
+        args: [user?.address, proof],
+      });
+      console.log(canClaim);
+      // Step 3: Set eligibility and show confetti if needed
+      if (canClaim[1]?.result) {
+        // document.cookie = "hasCheckedEligibility=true";
+        setIsEligible(true);
+        if (!confettiShown) {
+          triggerConfetti();
+          setConfettiShown(true);
+        }
+      } else {
+        setIsEligible(false);
+      }
 
       setIsOpen(open);
-      // Trigger confetti once per open for eligible users (instead of isEligible use the one from the backend)
-      if (open && !confettiShown && isEligible) {
-        triggerConfetti();
-      }
     } catch (error) {
-      console.log(error);
+      console.error("Eligibility check failed:", error);
+      setIsEligible(false);
     } finally {
       setIsLoading(false);
     }
   };
+
+
+  const handleClaim = async () => {
+    if (!airdropAddress || !user?.address) return;
+
+    try {
+      setIsLoading(true);
+      const res = await getMerkleProof(user.address, tokenAddress);
+      setMerkleProof(res?.merkle_proof || []);
+      const freshCanClaim = await readContract(wagmiConfig, {
+        address: airdropAddress,
+        abi: AirdropContractABI,
+        functionName: "canClaim",
+        args: [user.address, merkleProof],
+      });
+
+      if (!freshCanClaim[1].result) {
+        alert("You are not eligible to claim.");
+        return;
+      }
+
+      await writeTx(() =>
+        writeContractAsync({
+          address: airdropAddress,
+          abi: AirdropContractABI,
+          functionName: "claim",
+          args: [merkleProof],
+        })
+      );
+    } catch (err) {
+      console.error("Claim transaction failed:", err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
 
   const renderEligibilityContent = () => {
     if (isEligible) {
@@ -65,8 +126,22 @@ const CheckEligibility = () => {
               You qualify for the early contribution phase. You can now buy before graduation.
             </DialogDescription>
           </div>
-          <HoverButton isLink href="/" className="md:text-[1.6rem] md:py-[1.4rem] w-full mx-auto">
-            Start Trading
+
+
+          <HoverButton
+            className="w-full group"
+            handleOnClick={handleClaim}
+          >
+            <div className="flex gap-[0.8rem] items-center">
+              {isLoading ? (
+                <div className="flex items-center">
+                  <span>Claiming…</span>
+                  <Spinner />
+                </div>
+              ) : (
+                "Claim Airdrop"
+              )}
+            </div>
           </HoverButton>
         </>
       );
@@ -84,8 +159,8 @@ const CheckEligibility = () => {
             meet the holding requirement.
           </DialogDescription>
         </div>
-        <HoverButton isLink href="/" className="md:text-[1.6rem] md:py-[1.4rem] w-full mx-auto">
-          Start Trading
+        <HoverButton disabled={true} className="md:text-[1.6rem] md:py-[1.4rem] w-full mx-auto">
+          Not Eligible to Claim
         </HoverButton>
       </>
     );

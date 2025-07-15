@@ -1,30 +1,24 @@
 "use client";
 
+import { useUser } from "@account-kit/react";
 import { Spinner } from "./Spinner";
-import { usePrivy } from "@privy-io/react-auth";
-import { useQuery } from "@tanstack/react-query";
-import { fetchAccount } from "~~/graphql/graphQlClient2";
+import { useGetAccount } from "~~/hooks/api-hooks"; // adjust path as needed
 
 const AirdropProbability = () => {
-  const { user, authenticated, ready } = usePrivy();
-
-  const accountAddress = user?.wallet?.address;
-  const isConnected = authenticated && !!accountAddress;
-
-  const { data, isLoading } = useQuery({
-    queryKey: ["accountData", accountAddress],
-    queryFn: async () => {
-      return await fetchAccount(accountAddress || "");
-    },
-    enabled: !!accountAddress,
-  });
-
-  if (!isConnected || !ready || !authenticated) return null;
+  const user = useUser();
+  const accountAddress = user?.address;
+  const { data, loading: isLoading } = useGetAccount(accountAddress || "");
+  console.log(data,"data")
+  if (!accountAddress) return null;
 
   return (
     <div className="flex colorful-gradient-border items-center gap-[0.8rem] rounded-full py-[0.6rem] px-[1.2rem] md:py-[0.8rem] md:px-[1.6rem] font-bold text-[0.8rem] md:text-[1.2rem]">
       <span>Your Reputation Score</span>
-      {isLoading ? <Spinner className="w-[1.6rem] h-[1.6rem]" /> : <p>{data?.diamondHandProbability}%</p>}
+      {isLoading ? (
+        <Spinner className="w-[1.6rem] h-[1.6rem]" />
+      ) : (
+        <p>{data?.reputation}</p>
+      )}
     </div>
   );
 };

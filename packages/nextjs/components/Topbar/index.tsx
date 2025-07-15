@@ -3,7 +3,7 @@ import AirdropProbability from "../common/AirdropProbability";
 import Banner from "../common/Banner";
 import { LogoLightTextSvg } from "~~/icons/logos";
 import LoginButton from "../alchemy/LoginButton";
-
+import CheckEligibility from "../common/CheckEligibility";
 export default function Topbar() {
   return (
     <div className="flex flex-col">
@@ -12,7 +12,8 @@ export default function Topbar() {
           <Link href="/" aria-label="Logo">
             <LogoLightTextSvg />
           </Link>
-          <AirdropProbability />
+          <AirdropProbability/>
+          <CheckEligibility/>
         </div>
         <div className="flex gap-5 items-stretch">
           <LoginButton/>

@@ -5,6 +5,8 @@ import Pagination from "../common/Pagination";
 import Table, { TableColumnInterface, TableValueInterface } from "../common/Table";
 import { getLeaderboardData } from "~~/hooks/api-hooks";
 import { shortenAddress } from "~~/utils/addressShort";
+import { useUser } from "@account-kit/react";
+
 export enum ColumnType {
   NAME = "name",
   REPUTATION = "reputation",
@@ -36,19 +38,23 @@ const columns = [POSITION_COLUMN, HOLDER_COLUMN, PERCENTAGE_COLUMN];
 
 const ITEMS_PER_PAGE = 10;
 
-
 const LeaderboardsTab = () => {
+  const user = useUser();
+  const accountAddress = user?.address;
+
   const [leaderboardData, setLeaderboardData] = useState<TableValueInterface[]>([]);
   const [loadingLeaderboard, setLoadingLeaderboard] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+
   useEffect(() => {
     async function fetchLeaderboard() {
       try {
         const data = await getLeaderboardData();
         const mappedData: TableValueInterface[] = data.map((item: any, index: number) => ({
-          name: shortenAddress(item?.id)|| `Holder ${index + 1}`, 
-          reputation: parseFloat(item.reputation).toFixed(2), 
+          name: shortenAddress(item?.id) || `Holder ${index + 1}`,
+          reputation: parseFloat(item.reputation).toFixed(2),
+          id: item.id, // retain full id for comparison
         }));
-        console.log(mappedData,"mappedß")
         setLeaderboardData(mappedData);
       } catch (err) {
         console.error("Failed to fetch leaderboard:", err);
@@ -56,10 +62,9 @@ const LeaderboardsTab = () => {
         setLoadingLeaderboard(false);
       }
     }
-  
+
     fetchLeaderboard();
   }, []);
-  const [currentPage, setCurrentPage] = useState(1);
 
   const totalPages = Math.ceil(leaderboardData.length / ITEMS_PER_PAGE);
 
@@ -69,13 +74,38 @@ const LeaderboardsTab = () => {
       ...item,
       [ColumnType.POSITION]: start + index + 1,
     }));
-  }, [currentPage]);
+  }, [currentPage, leaderboardData]);
+
+  const userRankData = useMemo(() => {
+    console.log(accountAddress,"account")
+    if (!accountAddress) return null;
+    const index = leaderboardData.findIndex(item => item.id?.toLowerCase() === accountAddress.toLowerCase());
+    if (index === -1) return null;
+    return {
+      ...leaderboardData[index],
+      [ColumnType.POSITION]: index + 1,
+    };
+  }, [accountAddress, leaderboardData]);
+
+  console.log(leaderboardData,"userRank")
 
   return (
     <div className="max-w-[960px] mx-auto">
       <h2 className="font-bold text-[3.2rem] mb-[3.2rem] text-center">
         <span>Leaderboards</span>
       </h2>
+
+    
+      {userRankData && (
+        <div className="mb-[2rem] text-center text-white/90 bg-white/5 px-6 py-4 rounded-xl border border-white/10">
+          <p className="text-[1.4rem] font-bold mb-1">Your Rank</p>
+          <p className="text-[1.2rem]">
+            <span className="font-semibold">Rank:</span> #{userRankData[ColumnType.POSITION]} &nbsp;|&nbsp;
+            <span className="font-semibold">Score:</span> {userRankData[ColumnType.REPUTATION]}
+          </p>
+        </div>
+      )}
+
       <div className="tabs-wrapper">
         <Table values={paginatedData} columns={columns} />
         <Pagination

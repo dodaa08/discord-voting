@@ -149,7 +149,6 @@ export default function AirdropButton({ airdropAddress, tokenAddress, onSuccess 
         ) : (
           "Claim Airdrop"
         )}
-        <button onClick={handleClaim}>Can claim</button>
       </div>
     </HoverButton>
   );
