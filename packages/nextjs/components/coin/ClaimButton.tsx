@@ -19,7 +19,7 @@ interface AirdropButtonProps {
   onSuccess?: () => void; // <-- added optional onSuccess callback
 }
 
-export default function AirdropButton({ airdropAddress,tokenAddress, onSuccess }: AirdropButtonProps) {
+export default function AirdropButton({ airdropAddress, tokenAddress, onSuccess }: AirdropButtonProps) {
   const user = useUser();
   const walletAddress = user?.address ?? "";
   const [isLoading, setIsLoading] = useState(false);
@@ -32,7 +32,7 @@ export default function AirdropButton({ airdropAddress,tokenAddress, onSuccess }
       if (!user?.address || !tokenAddress) return;
       try {
         const res = await getMerkleProof(user.address, tokenAddress);
-        console.log(res,"res");
+        console.log(res, "res");
         setMerkleProof(res?.merkle_proof || []);
       } catch (err: any) {
         console.error("Merkle Proof Error", err);
@@ -91,23 +91,23 @@ export default function AirdropButton({ airdropAddress,tokenAddress, onSuccess }
   const canClaim = onchainData?.[1].result ?? false;
   const handleClaim = async () => {
     if (!airdropAddress || !user?.address) return;
-  
+
     try {
       setIsLoading(true);
       const res = await getMerkleProof(user.address, tokenAddress);
       setMerkleProof(res?.merkle_proof || []);
-      const freshCanClaim = await readContract(wagmiConfig,{
+      const freshCanClaim = await readContract(wagmiConfig, {
         address: airdropAddress,
         abi: AirdropContractABI,
         functionName: "canClaim",
         args: [user.address, merkleProof],
       });
-  
+
       if (!freshCanClaim) {
         alert("You are not eligible to claim.");
         return;
       }
-  
+
       await writeTx(() =>
         writeContractAsync({
           address: airdropAddress,
@@ -116,7 +116,7 @@ export default function AirdropButton({ airdropAddress,tokenAddress, onSuccess }
           args: [merkleProof],
         })
       );
-  
+
       onSuccess?.();
     } catch (err) {
       console.error("Claim transaction failed:", err);
@@ -124,7 +124,7 @@ export default function AirdropButton({ airdropAddress,tokenAddress, onSuccess }
       setIsLoading(false);
     }
   };
-  
+
 
   if (!user?.address) {
     return (

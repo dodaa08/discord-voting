@@ -183,8 +183,7 @@ function Trade({
           amount={amount}
           userAddress={user?.address as `0x${string}`}
           poolAddress={poolAddress as `0x${string}`}
-          tokenInAddress={WMON_ADDRESS}
-          tokenOutAddress={tokenAddress}
+          tokenAddress={tokenAddress}
           refetchData={refetch}
           spenderAddress="0x4c4eabd5fb1d1a7234a48692551eaecff8194ca7"
           referralAddress={user?.address as `0x${string}`} 

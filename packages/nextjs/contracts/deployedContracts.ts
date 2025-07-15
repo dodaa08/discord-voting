@@ -4,9 +4,10 @@
  */
 import AirdropContractAbi from "../../hardhat/constants/abis/AirdropContract.json";
 import BondingCurveAbi from "../../hardhat/constants/abis/BondingCurve.json";
-import CultAbi from "../../hardhat/constants/abis/Cult.json";
-import CultFactoryAbi from "../../hardhat/constants/abis/CultFactory.json";
-import CultRewardsAbi from "../../hardhat/constants/abis/CultRewards.json";
+import { CultContractABI } from "~~/constants/abis";
+import { CultFactoryABI } from "~~/constants/abis";
+import {AirdropContractABI} from "~~/constants/abis";
+import {CultRewardsABI} from "~~/constants/abis";
 import Quoter from "@uniswap/v3-periphery/artifacts/contracts/lens/Quoter.sol/Quoter.json";
 import Quoter2Abi from "@uniswap/v3-periphery/artifacts/contracts/lens/QuoterV2.sol/QuoterV2.json";
 import { Abi } from "viem";
@@ -15,8 +16,8 @@ import { GenericContractsDeclaration } from "~~/utils/scaffold-eth/contract";
 const deployedContracts = {
   10143: {
     CultRewards: {
-      address: "0x0BBc6d3699bfdDFE97726aa8A1C00a6D8925F2Cd",
-      abi: CultRewardsAbi as Abi,
+      address: "0xAfD559Ba1aD6EeA5b7C9691E62D3549400b0E891",
+      abi: CultRewardsABI as Abi,
       inheritedFunctions: {},
       deploymentFile: "",
       deploymentScript: "deploy.js",
@@ -33,8 +34,8 @@ const deployedContracts = {
       verified: false,
     },
     AirdropContract: {
-      address: "0x091F69b59c0fEa0a9B17cfd818e208B8F229d8C6",
-      abi: AirdropContractAbi as Abi,
+      address: "0xF3cFB51893bD2bd7bb53E85c303958C87148BC1E",
+      abi: AirdropContractABI as Abi,
       inheritedFunctions: {},
       deploymentFile: "",
       deploymentScript: "deploy.js",
@@ -42,8 +43,8 @@ const deployedContracts = {
       verified: false,
     },
     Cult: {
-      address: "0x82EB6053CF00a34B9e1EC1CD605809a3Fc03A933",
-      abi: CultAbi as Abi,
+      address: "0x0225fE89Dda80a3A830cB5b7EC7055F4e0fB5275",
+      abi: CultContractABI as Abi,
       inheritedFunctions: {},
       deploymentFile: "",
       deploymentScript: "deploy.js",
@@ -58,8 +59,8 @@ const deployedContracts = {
       verified: false,
     },
     CultFactory: {
-      address: "0x23D58F26Fc4fA9520297b9F66Ba8097006f01E4F",
-      abi: CultFactoryAbi as Abi,
+      address: "0x68f8fc701Cac45E00C2CabdE2A8755F321A9ACbC",
+      abi: CultFactoryABI as Abi,
       inheritedFunctions: {},
       deploymentFile: "",
       deploymentScript: "deploy.js",

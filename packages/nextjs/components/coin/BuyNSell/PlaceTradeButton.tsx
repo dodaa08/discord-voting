@@ -2,7 +2,7 @@ import { useState } from "react";
 import { TriangleAlert } from "lucide-react";
 import { parseEther } from "viem";
 import { useContractRead, useWriteContract } from "wagmi";
-
+import { CUSTOM_TOKEN_ABI } from "~~/constants/abis";
 import ErrorMsg from "~~/components/common/ErrorMsg";
 import HoverButton from "~~/components/common/HoverButton";
 import { Spinner } from "~~/components/common/Spinner";
@@ -10,8 +10,8 @@ import { CultContractABI } from "~~/constants/abis";
 import { useTransactor } from "~~/hooks/scaffold-eth";
 import { useWalletConnection } from "~~/hooks/useWalletConnection";
 import { TradeOptions } from "~~/types/types";
-import SwapRouterabi from "~~/constants/swapRouterV3.json";
-import { CUSTOM_TOKEN_ABI } from "~~/constants/abis";
+import UniswapAbi from "~~/constants/UniswapRouter.json";
+
 const FEE = 10000; // 1%
 const SQRT_PRICE_LIMIT_X96 = 0n;
 export default function TradeButton({
@@ -21,8 +21,7 @@ export default function TradeButton({
   userAddress,
   refetchData,
   spenderAddress,
-  tokenInAddress,
-  tokenOutAddress,
+  tokenAddress,
   referralAddress,
   isGraduated,
 }: {
@@ -33,146 +32,30 @@ export default function TradeButton({
   refetchData: (() => void) | null;
   spenderAddress: `0x${string}`;
   referralAddress: `0x${string}` | null;
-  tokenInAddress: `0x${string}` | null;
-  tokenOutAddress: `0x${string}` | null;
+  tokenAddress: `0x${string}` | null;
   isGraduated: boolean;
 }) {
   const { writeContractAsync, isPending } = useWriteContract();
   const writeTx = useTransactor();
-  const { requireWalletConnection } = useWalletConnection();
 
   const [isPendingApproval, setIsPendingApproval] = useState(false);
   const [isPendingBuy, setIsPendingBuy] = useState(false);
   const [isPendingSell, setIsPendingSell] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // const writeBuyAsyncWithParams = async () => {
-  //   console.log("Heloo woprked")
-  //   await requireWalletConnection(async () => {
-  //     setIsPendingApproval(true);
-  //     setIsPendingBuy(false);
-  //     try {
-  //       const amountIn = parseEther(amount);
-  //       const deadline = Math.floor(Date.now() / 1000) + 60 * 20;
-
-  //       console.log(amountIn, deadline)
-
-  //       await writeTx(() =>
-  //         writeContractAsync({
-  //           address: tokenInAddress as `0x${string}`,
-  //           abi: CUSTOM_TOKEN_ABI,
-  //           functionName: "approve",
-  //           args: [spenderAddress, amountIn],
-  //         })
-  //       );
-
-  //       setIsPendingApproval(false);
-  //       setIsPendingBuy(true);
-
-
-  //       const params = {
-  //         tokenIn: tokenInAddress,
-  //         tokenOut: tokenOutAddress,
-  //         fee: FEE,
-  //         recipient: userAddress,
-  //         deadline,
-  //         amountIn,
-  //         amountOutMinimum: 0,
-  //         sqrtPriceLimitX96: SQRT_PRICE_LIMIT_X96,
-  //       };
-
-  //       console.log(params,"params")
-
-  //       await writeTx(() =>
-  //         writeContractAsync({
-  //           address: spenderAddress,
-  //           abi: SwapRouterabi,
-  //           functionName: "exactInputSingle",
-  //           args: [params],
-  //           value: amountIn,
-  //         })
-  //       );
-
-  //       refetchData?.();
-  //     } catch (e: any) {
-  //       setError(e.message || "Swap failed");
-  //     } finally {
-  //       setIsPendingApproval(false);
-  //       setIsPendingBuy(false);
-  //     }
-  //   });
-  // };
-
-  // const writeSellAsyncWithParams = async () => {
-  //   console.log("Sell function triggered");
-
-  //   await requireWalletConnection(async () => {
-  //     setIsPendingApproval(true);
-  //     setIsPendingSell(false);
-
-  //     try {
-  //       const amountIn = parseEther(amount);
-
-  //       // 1. Approve the pool/router to spend tokens (if needed)
-  //       await writeTx(() =>
-  //         writeContractAsync({
-  //           address: tokenAddress as `0x${string}`,
-  //           abi: CUSTOM_TOKEN_ABI,
-  //           functionName: "approve",
-  //           args: [poolAddress, amountIn],
-  //         })
-  //       );
-
-  //       setIsPendingApproval(false);
-  //       setIsPendingSell(true);
-
-  //       // 2. Call sell function
-  //       await writeTx(() =>
-  //         writeContractAsync({
-  //           address: tokenAddress,
-  //           abi: CultContractABI,
-  //           functionName: "sell",
-  //           args: [
-  //             amountIn,
-  //             userAddress,
-  //             userAddress,
-  //             referralAddress ?? "",
-  //             isGraduated ? 1 : 0,
-  //             0,
-  //             parseEther("0"),
-  //             parseEther("0"),
-  //           ],
-  //         })
-  //       );
-
-  //       refetchData?.();
-  //     } catch (e: any) {
-  //       setError(e.message || "Sale failed");
-  //     } finally {
-  //       setIsPendingApproval(false);
-  //       setIsPendingSell(false);
-  //     }
-  //   });
-  // };
-
-
   const writeBuyAsyncWithParams = async () => {
     setIsPendingBuy(true);
     try {
       await writeTx(() =>
         writeContractAsync({
-          address: tokenInAddress as `0x${string}`,
-          abi: CultContractABI,
+          address: "0x07e12EF9b6Af788C84850E85E5CBaaB94b3D3231",
+          abi: UniswapAbi.abi,
           functionName: "buy",
           value: parseEther(amount),
           args: [
+            tokenAddress,
             userAddress,
-            userAddress,
-            referralAddress ? referralAddress : userAddress,
-            "",
-            isGraduated ? 1 : 0,
             0,
-            parseEther("0"),
+            SQRT_PRICE_LIMIT_X96
           ],
         }),
       );
@@ -185,46 +68,41 @@ export default function TradeButton({
 
   const writeSellAsyncWithParams = async () => {
     setIsPendingSell(true);
+    setError("");
+
     try {
+      const amountIn = parseEther(amount);
+      const spenderAddress = "0x07e12EF9b6Af788C84850E85E5CBaaB94b3D3231";
+
       await writeTx(() =>
         writeContractAsync({
-          address: tokenInAddress as `0x${string}`,
-          abi: CultContractABI,
-          functionName: "sell",
-          args: [
-            parseEther(amount),
-            userAddress,
-            userAddress,
-            "",
-            isGraduated ? 1 : 0,
-            parseEther("0"),
-            parseEther("0"),
-          ],
-        }),
+          address: tokenAddress as `0x${string}`,
+          abi: CUSTOM_TOKEN_ABI,
+          functionName: "approve",
+          args: [spenderAddress, amountIn],
+        })
       );
+
+      // Step 2: Call sell
+      await writeTx(() =>
+        writeContractAsync({
+          address: spenderAddress,
+          abi: UniswapAbi.abi,
+          functionName: "sell",
+          args: [tokenAddress,
+            userAddress,
+            amountIn,
+            0,
+            SQRT_PRICE_LIMIT_X96],
+        })
+      );
+
       refetchData?.();
     } catch (e: any) {
       setError(e.message || "Sale failed");
     }
-    setIsPendingSell(false);
-  };
 
-  const writeApproveAsyncWithParams = async () => {
-    setIsPendingApproval(true);
-    try {
-      await writeTx(() =>
-        writeContractAsync({
-          address: tokenInAddress as `0x${string}`,
-          abi: CultContractABI,
-          functionName: "approve",
-          args: [spenderAddress, parseEther(amount)],
-        }),
-      );
-      refetchData?.();
-    } catch (e: any) {
-      setError(e.message || "Approval failed");
-    }
-    setIsPendingApproval(false);
+    setIsPendingSell(false);
   };
 
 
