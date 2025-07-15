@@ -6,52 +6,56 @@ import HoverButton from "../common/HoverButton";
 import { Spinner } from "../common/Spinner";
 import { useUser } from "@account-kit/react";
 import { useContractReads, useWriteContract } from "wagmi";
-import { readContract } from '@wagmi/core';
+import { readContract } from "@wagmi/core";
 import { wagmiConfig } from "~~/services/web3/wagmiConfig";
 import { AirdropContractABI } from "~~/constants/abis";
 import { useTransactor } from "~~/hooks/scaffold-eth/useTransactor";
 import { getMerkleProof } from "~~/hooks/api-hooks";
+
 interface AirdropButtonProps {
   airdropAddress: `0x${string}`;
   tokenAddress: `0x${string}`;
-  onSuccess?: () => void; // <-- added optional onSuccess callback
+  onSuccess?: () => void;
 }
 
 export default function AirdropButton({ airdropAddress, tokenAddress, onSuccess }: AirdropButtonProps) {
   const user = useUser();
   const [isLoading, setIsLoading] = useState(false);
-
-
   const [merkleProof, setMerkleProof] = useState<string[]>([]);
-
-  useEffect(() => {
-    const fetchMerkle = async () => {
-      if (!user?.address || !tokenAddress) return;
-      try {
-        const res = await getMerkleProof(user.address, tokenAddress);
-        console.log(res, "res");
-        setMerkleProof(res?.merkle_proof || []);
-      } catch (err: any) {
-        console.error("Merkle Proof Error", err);
-        setMerkleProof([]); // fallback
-      }
-    };
-    fetchMerkle();
-  }, [user?.address, tokenAddress]);
+  const [hasClaimed, setHasClaimed] = useState<boolean>(false);
 
   const writeTx = useTransactor();
   const { writeContractAsync } = useWriteContract();
+
+  useEffect(() => {
+    const fetchData = async () => {
+      if (!user?.address || !tokenAddress || !airdropAddress) return;
+
+      try {
+        const proofRes = await getMerkleProof(user.address, tokenAddress);
+        setMerkleProof(proofRes?.merkle_proof || []);
+
+        const claimedStatus = await readContract(wagmiConfig, {
+          address: airdropAddress,
+          abi: AirdropContractABI,
+          functionName: "hasClaimed",
+          args: [user.address],
+        });
+
+        setHasClaimed(!!claimedStatus);
+      } catch (err) {
+        console.error("Error fetching merkle or claim status", err);
+      }
+    };
+
+    fetchData();
+  }, [user?.address, tokenAddress, airdropAddress]);
+
   const {
     data: onchainData,
     isLoading: onchainLoading,
-    error: onchainError,
   } = useContractReads({
     contracts: [
-      {
-        address: airdropAddress,
-        abi: AirdropContractABI,
-        functionName: "totalAirdropAmount",
-      },
       {
         address: airdropAddress,
         abi: AirdropContractABI,
@@ -64,14 +68,14 @@ export default function AirdropButton({ airdropAddress, tokenAddress, onSuccess 
     },
   });
 
-  const canClaim = onchainData?.[1].result ?? false;
+  const canClaim = onchainData?.[0]?.result ?? false;
+
   const handleClaim = async () => {
     if (!airdropAddress || !user?.address) return;
 
     try {
       setIsLoading(true);
-      const res = await getMerkleProof(user.address, tokenAddress);
-      setMerkleProof(res?.merkle_proof || []);
+
       const freshCanClaim = await readContract(wagmiConfig, {
         address: airdropAddress,
         abi: AirdropContractABI,
@@ -101,7 +105,6 @@ export default function AirdropButton({ airdropAddress, tokenAddress, onSuccess 
     }
   };
 
-
   if (!user?.address) {
     return (
       <ConnectWalletButton className="w-full bg-accent-500 text-primary-800 hover:bg-accent-600">
@@ -110,20 +113,32 @@ export default function AirdropButton({ airdropAddress, tokenAddress, onSuccess 
     );
   }
 
+  // Determine the button label based on conditions
+  let buttonLabel = "Claim Airdrop";
+  let isButtonDisabled = false;
+
+  if (!canClaim && hasClaimed) {
+    buttonLabel = "You have already claimed";
+    isButtonDisabled = true;
+  } else if (!canClaim && !hasClaimed) {
+    buttonLabel = "You are not eligible";
+    isButtonDisabled = true;
+  }
+
   return (
     <HoverButton
       className="w-full group"
       handleOnClick={handleClaim}
-      disabled={!canClaim}
+      disabled={isButtonDisabled || isLoading}
     >
-      <div className="flex gap-[0.8rem] items-center">
+      <div className="flex gap-[0.8rem] items-center justify-center">
         {isLoading ? (
-          <div className="flex items-center">
+          <>
             <span>Claiming…</span>
             <Spinner />
-          </div>
+          </>
         ) : (
-          "Claim Airdrop"
+          buttonLabel
         )}
       </div>
     </HoverButton>
