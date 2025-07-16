@@ -43,7 +43,7 @@ export const LoginButton = () => {
                 >
                     <HoverButton variant="secondary" size="sm" onClick={handleDisconnect}>
                         <div className="flex items-center gap-[0.8rem] text-md">
-                            <span>Disconnect hELLO</span>
+                            <span>Disconnect</span>
                             <Unplug />
                         </div>
                     </HoverButton>
