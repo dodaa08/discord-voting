@@ -11,7 +11,7 @@ export const tokens: CultToken[] = [
     holderCount: 4,
     id: "0xeE3F0850e16eC987EFeEbdc0Ca847a25042e43d0",
     ipfsContent: `{"name":"salmonad","symbol":"SAL","description":"","imageUrl":"ipfs://QmcyU4KWgs28bBCykUzFgGqkwH59vb7dzqCDjgC7E3Zs32","socials":{"twitter":"x.com/monadverse"}}`,
-    isGraduated: true,
+    isGraduated: false,
     isWatchlisted: false,
     lastTraded: "2025-06-16T01:34:51.961023Z",
     marketCap: 1144040411960004200,

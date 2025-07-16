@@ -100,7 +100,7 @@ const CoinCard = ({ className, setIsModalOpen,token }: { className?: string; set
         </div>
 
         <div className="gap-[0.8rem] flex justify-end">
-          {token.isGraduated ? (
+          {!token.isGraduated ? (
             <Tooltip>
               <TooltipTrigger>
                 <Button variant="outline" size="sm">
