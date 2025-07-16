@@ -35,6 +35,12 @@ const Navigation = () => {
         >
           Leaderboards
         </Link>
+        <Link
+          href="/charts"
+          className={`px-[1.6rem] py-[2.4rem] relative ${isActive("/charts") ? "text-accent-500 border-b-accent-500 border-b" : ""}`}
+        >
+          Gecko Charts
+        </Link>
       </div>
     </div>
   );
