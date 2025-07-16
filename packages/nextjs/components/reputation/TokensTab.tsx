@@ -5,7 +5,7 @@ import UpcomingToken from "./UpcomingToken";
 import { tokens } from "~~/constants";
 import { StarIcon, ZapIcon } from "~~/icons/symbols";
 
-const TokensTab = ({ setIsModalOpen }) => {
+const TokensTab = () => {
   return (
     <Tabs defaultValue="featured" className="w-full grid grid-cols-[18%_1fr] gap-[1.6rem]">
       <aside className="bg-white/5 rounded-md p-[2.4rem] min-h-[60vh] h-full">
@@ -27,10 +27,8 @@ const TokensTab = ({ setIsModalOpen }) => {
         </TabsList>
       </aside>
       <TabsContent value="featured">
-        <div className="grid grid-cols-2 gap-[0.8rem]">
-          {tokens?.map((token, i) => (
-            <CoinCard key={token.id} token={token} rank={0} setIsModalOpen={setIsModalOpen} />
-          ))}
+        <div className="grid grid-cols-3 gap-[0.8rem]">
+          {tokens?.map(token => <CoinCard key={token.id} token={token} rank={0} />)}
         </div>
       </TabsContent>
       <TabsContent value="upcoming">

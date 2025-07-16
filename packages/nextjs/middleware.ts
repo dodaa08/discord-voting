@@ -2,8 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function middleware(req: NextRequest) {
   const pathname = req.nextUrl.pathname;
-
-  // Step 2: Onboarding check AFTER auth
   const hasSeenOnboarding = req.cookies.get("hasSeenOnboarding")?.value;
   const isOnboardingPage = pathname.startsWith("/onboarding");
 

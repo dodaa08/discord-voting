@@ -8,7 +8,6 @@ import { AlchemyAccountProvider } from "@account-kit/react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { AppProgressBar as ProgressBar } from "next-nprogress-bar";
 import { WagmiProvider } from "wagmi";
-import InitAnimation from "~~/components/common/InitAnimations";
 import { TooltipProvider } from "~~/components/common/ToolTip";
 import { config, queryClient } from "~~/config";
 import { wagmiConfig } from "~~/services/web3/wagmiConfig";
@@ -23,7 +22,6 @@ export const Providers = (props: PropsWithChildren<{ initialState?: AlchemyClien
               <ProgressBar height="3px" color="#C2FF2C" />
               {props.children}
               <Noise />
-              <InitAnimation />
             </TooltipProvider>
           </AuthProvider>
         </AlchemyAccountProvider>

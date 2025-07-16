@@ -2,13 +2,14 @@
 
 import React, { useRef } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import CoinHeader from "../CoinHeader";
 import { formatDistanceToNow } from "date-fns";
-import { useAuth } from "~~/components/AuthProvider";
+import TradeInfo from "~~/components/coin/BuyNSell";
 import TradeInfoDialog from "~~/components/coin/BuyNSell/TradeInfoDialog";
+import { Dialog, DialogContent, DialogTrigger } from "~~/components/common/Dialog";
 import HoverButton from "~~/components/common/HoverButton";
 import { Progress } from "~~/components/common/ProgressBar";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~~/components/common/Tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~~/components/common/ToolTip";
 import { Button } from "~~/components/common/button";
 import { cn, formatWeiValues } from "~~/lib/utils";
@@ -18,35 +19,41 @@ const MINIMUM_MARKETCAP_USD = 100000;
 
 // Dummy metadata
 const dummyMetadata = {
-  imageUrl: "https://via.placeholder.com/150",
+  imageUrl: "/diamondHands.png",
   socials: {
     twitter: "https://twitter.com/example",
     website: "https://example.com",
   },
 };
 
-const dummyToken = {
-  id: "0xD773DA133A199AED277796791659E6230937Bc3c",
-  name: "AWS",
-  symbol: "AWS",
+const subgraphDataFromQuery = {
+  id: "0xeE3F0850e16eC987EFeEbdc0Ca847a25042e43d0",
   tokenCreator: "0xb6bbEEd123DC28472FAB2E99D412e697E5A41d4B",
-  ipfsContent: {
-    name: "salmonad",
-    symbol: "SAL",
-    description: "",
-    imageUrl: "ipfs://QmcyU4KWgs28bBCykUzFgGqkwH59vb7dzqCDjgC7E3Zs32",
-    socials: {
-      twitter: "x.com/monadverse",
-    },
-  },
-  blockTimestamp: "2025-05-18T20:04:40Z",
-  isWatchlisted: false,
-  marketCap: "1144040411960004200",
+  name: "Token 1",
+  symbol: "AWS",
+  ipfsContent:
+    '{"name":"salmonad","symbol":"SAL","description":"","imageUrl":"ipfs://QmcyU4KWgs28bBCykUzFgGqkwH59vb7dzqCDjgC7E3Zs32","socials":{"twitter":"x.com/monadverse"}}',
+  holderCount: 4,
+  marketCap: 1144040411960004200,
+  marketCap24hr: 0,
+  volume: 710000000000000000,
+  volume24h: 0,
+  totalAirdropRecipientCount: 4,
+  creatorHoldings: 0,
+  topHolders: 0.04,
+  buyTxCount24h: 0,
+  sellTxCount24h: 0,
+  lastTraded: "2025-06-16T01:34:51.961023Z",
+  bondingCurvePercentage: 0,
   isGraduated: true,
-  poolAddress: "0x1c887d1c10613583797b5a4030f1960fd2b1002e",
+  blockTimestamp: "2025-05-18T20:04:40Z",
+  poolAddress: "0xe4b79D81566cD7fFB598564f395f924aC1A47c28",
+  airdropContract: "0xfBc2E5c07F91EBDD576236E68977EB77C7B71E14",
+  tradeCount: 10,
+  isWatchlisted: false,
 };
 
-const CoinCard = ({ className, setIsModalOpen,token }: { className?: string; setIsModalOpen: (val: boolean) => void }) => {
+const CoinCard = ({ className, token }: { className?: string }) => {
   const containerRef = useRef<HTMLElement>(null);
 
   const blockTimeStamp = token.blockTimestamp
@@ -65,17 +72,15 @@ const CoinCard = ({ className, setIsModalOpen,token }: { className?: string; set
     >
       <div className="absolute h-full w-full bg-primary-radial z-[-1] rounded-sm"></div>
 
-      <div className="p-[0.8rem] md:p-[1.6rem] space-y-[0.8rem] md:space-y-[1.2rem]">
-        <div className="flex items-start gap-[0.8rem]">
-          <Link className="relative overflow-hidden rounded-sm inline-block" href={`/coin/${token.id}`}>
-            <Image
-              width={70}
-              height={70}
-              src={dummyMetadata.imageUrl}
-              alt="Token Logo"
-              className="bg-black w-[6rem] h-[6rem] sm:w-[7rem] sm:h-[7rem] object-cover group-hover:scale-110 duration-300 transition-transform"
-            />
-          </Link>
+      <div className="p-[1.2rem] space-y-[0.8rem] md:space-y-[0.8rem]">
+        <div className="flex flex-col items-start gap-[0.8rem]">
+          <Image
+            width={280}
+            height={280}
+            src={dummyMetadata.imageUrl}
+            alt="Token Logo"
+            className="bg-black w-full object-contain  duration-300 transition-transform rounded-sm"
+          />
           <CoinHeader
             title={token.name}
             symbol={token.symbol}
@@ -89,32 +94,74 @@ const CoinCard = ({ className, setIsModalOpen,token }: { className?: string; set
 
         <div className="text-[1rem] md:text-[1.2rem] flex flex-col justify-between gap-[0.8rem] items-stretch">
           <div className="overflow-y-hidden">
-            <Link href={`/coin/${token.id}`} className="flex flex-col gap-[0.6rem] text-accent-500 mcap">
+            <div className="flex flex-col gap-[0.6rem] text-accent-500 mcap">
               <div className="font-bold text-[1.2rem] md:text-[1.4rem] flex justify-between">
                 <span>Market Cap</span>
                 <span>${formatWeiValues(token.marketCap)}</span>
               </div>
               <Progress value={progress} className="w-full" />
-            </Link>
+            </div>
           </div>
         </div>
 
-        <div className="gap-[0.8rem] flex justify-end">
+        <div className="gap-[0.8rem] grid grid-cols-[repeat(3,auto)] justify-end">
+          <Dialog>
+            <DialogTrigger asChild>
+              <HoverButton size="sm" variant="secondary">
+                Chart
+              </HoverButton>
+            </DialogTrigger>
+            <DialogContent className="border-white/20 max-w-[1400px] max-h-[800px] w-[60vw] h-[60vw] p-0 overflow-hidden">
+              <iframe
+                height="100%"
+                width="100%"
+                id="geckoterminal-embed"
+                title="GeckoTerminal Embed"
+                src="https://www.geckoterminal.com/solana/pools/4PoAsh3VoSGDBps6Nxpfs3XNscqf7kLaYQb1dxK4f8SA?embed=1&info=1&swaps=0&grayscale=0&light_chart=0&chart_type=price&resolution=15m"
+                allow="clipboard-write"
+              ></iframe>
+            </DialogContent>
+          </Dialog>
           {!token.isGraduated ? (
             <Tooltip>
-              <TooltipTrigger>
+              <TooltipTrigger asChild>
                 <Button variant="outline" size="sm">
                   Trade
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>
-                💡 Token is not graduated yet !!!
-              </TooltipContent>
+              <TooltipContent>💡 Token is not graduated yet !!!</TooltipContent>
             </Tooltip>
           ) : (
-            <HoverButton onClick={() => setIsModalOpen(true)} size="sm" variant="outline">
-              Trade
-            </HoverButton>
+            <Dialog>
+              <DialogTrigger asChild>
+                <HoverButton size="sm" variant="outline">
+                  Trade
+                </HoverButton>
+              </DialogTrigger>
+              <DialogContent className="bg-primary-300 max-w-2xl border-white/20 border">
+                <h3 className="text-[1.8rem] font-bold">Buy & Sell</h3>
+                <Tabs defaultValue="buy">
+                  <TabsList className="bg-primary-800 w-full text-center mb-[2rem]">
+                    <TabsTrigger value="buy">Buy</TabsTrigger>
+                    <TabsTrigger value="sell">Sell</TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="buy">
+                    <TradeInfo
+                      tradeType={TradeOptions.BUY}
+                      isGraduated={subgraphDataFromQuery?.isGraduated}
+                      poolAddress={subgraphDataFromQuery?.poolAddress as `0x${string}`}
+                    />
+                  </TabsContent>
+                  <TabsContent value="sell">
+                    <TradeInfo
+                      tradeType={TradeOptions.SELL}
+                      isGraduated={subgraphDataFromQuery?.isGraduated}
+                      poolAddress={subgraphDataFromQuery?.poolAddress as `0x${string}`}
+                    />
+                  </TabsContent>
+                </Tabs>
+              </DialogContent>
+            </Dialog>
           )}
           <TradeInfoDialog
             ipfsContent={token.ipfsContent}

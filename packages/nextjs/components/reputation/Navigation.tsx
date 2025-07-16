@@ -4,44 +4,36 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+const navItems = [
+  { href: "/", label: "Overview" },
+  { href: "/tokens", label: "Tokens" },
+  { href: "/leaderboards", label: "Leaderboards" },
+];
+
 const Navigation = () => {
   const pathname = usePathname();
 
-  const isActive = (path: string) => {
-    if (path === "/") {
-      return pathname === "/";
-    }
-    return pathname.startsWith(path);
-  };
+  const isActive = (path: string) => (path === "/" ? pathname === "/" : pathname.startsWith(path));
 
   return (
     <div className="px-[var(--container-px)]">
-      <div className="border-b-white/20 border-b text-white/60 rounded-none w-full mb-[3.2rem] flex items-center">
-        <Link
-          className={`px-[1.6rem] py-[2.4rem] relative ${isActive("/") ? "text-accent-500 border-b-accent-500 border-b" : ""}`}
-          href="/"
-        >
-          Overview
-        </Link>
-        <Link
-          href="/tokens"
-          className={`px-[1.6rem] py-[2.4rem] relative ${isActive("/tokens") ? "text-accent-500 border-b-accent-500 border-b" : ""}`}
-        >
-          Tokens
-        </Link>
-        <Link
-          href="/leaderboards"
-          className={`px-[1.6rem] py-[2.4rem] relative ${isActive("/leaderboards") ? "text-accent-500 border-b-accent-500 border-b" : ""}`}
-        >
-          Leaderboards
-        </Link>
-        <Link
-          href="/charts"
-          className={`px-[1.6rem] py-[2.4rem] relative ${isActive("/charts") ? "text-accent-500 border-b-accent-500 border-b" : ""}`}
-        >
-          Gecko Charts
-        </Link>
-      </div>
+      <nav className="border-b border-b-white/20 text-white/60 w-full mb-[3.2rem] flex items-center">
+        {navItems.map(({ href, label }) => {
+          const active = isActive(href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              className={`px-[1.6rem] py-[2.4rem] relative ${
+                active ? "text-accent-500 border-b border-b-accent-500" : ""
+              }`}
+              aria-current={active ? "page" : undefined}
+            >
+              {label}
+            </Link>
+          );
+        })}
+      </nav>
     </div>
   );
 };

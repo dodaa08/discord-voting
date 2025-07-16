@@ -1,16 +1,15 @@
 "use client";
 
 import React from "react";
+import { useAuthModal, useUser } from "@account-kit/react";
+import { Plug } from "lucide-react";
 import HoverButton from "~~/components/common/HoverButton";
 import { Spinner } from "~~/components/common/Spinner";
-import { useAuthModal,useUser } from "@account-kit/react";
-import { Plug } from "lucide-react";
 import { cn } from "~~/lib/utils";
 
-export type ConnectWalletButtonProps =
-  React.ButtonHTMLAttributes<HTMLButtonElement> & {
-    loadingText?: string;
-  };
+export type ConnectWalletButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  loadingText?: string;
+};
 
 const ConnectWalletButton: React.FC<ConnectWalletButtonProps> = ({
   className,
@@ -34,7 +33,7 @@ const ConnectWalletButton: React.FC<ConnectWalletButtonProps> = ({
       disabled={user?.address ? true : false}
       className={cn(
         "bg-primary-400 hover:bg-primary-500 text-white font-medium py-[1.2rem] relative z-0 px-[1.6rem] rounded-full transition-colors overflow-hidden font-mono uppercase text-[1rem] scramble disabled:opacity-80 border border-white/10",
-        className
+        className,
       )}
       onClick={handleClick}
     >

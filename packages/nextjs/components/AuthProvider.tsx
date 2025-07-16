@@ -1,14 +1,11 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useUser } from "@account-kit/react";
-import axiosInstance from "~~/axios-config/axiosInstance";
 
 type AuthContextType = {
   user: any;
-  isLoading: boolean;
-  accountData: any; // KEEP accountData
   isMetaMaskUnlocked: boolean;
   isCheckingMetaMask: boolean;
 };
@@ -30,15 +27,12 @@ const isPublicPath = (pathname: string): boolean => {
 };
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [isLoading, setIsLoading] = useState(false);
-  const [accountData, setAccountData] = useState<any>(null); // KEEP THIS
   const user = useUser(); // KEEP THIS
 
   const [isMetaMaskUnlocked, setIsMetaMaskUnlocked] = useState(false);
   const [isCheckingMetaMask, setIsCheckingMetaMask] = useState(true);
 
   const router = useRouter();
-  const searchParams = useSearchParams();
   const pathname = usePathname();
 
   const isCurrentPathPublic = isPublicPath(pathname);
@@ -81,36 +75,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, [isCurrentPathPublic]);
 
   useEffect(() => {
-    const fetchUserAccount = async () => {
-      if (isCurrentPathPublic) {
-        setIsLoading(false);
-        return;
-      }
-
-      try {
-        setIsLoading(true);
-
-        if (!user) throw new Error("User not found");
-        const res = await axiosInstance.get(`/account/${user.address}`);
-        setAccountData(res.data);
-
-        const from = searchParams.get("from");
-        if (from && from !== "/") {
-          router.replace(`${from}`);
-        } else if (pathname === "/auth") {
-          router.replace("/");
-        }
-      } catch (error) {
-        setIsLoading(false);
-        console.error(error);
-        router.push("/auth");
-      }
-    };
-
-    // fetchUserAccount();
-  }, [user, searchParams, router, pathname, isCurrentPathPublic]);
-
-  useEffect(() => {
     if (isCurrentPathPublic || typeof window === "undefined" || !window.ethereum || !user) return;
 
     const handleAccountsChanged = async (accounts: string[]) => {
@@ -151,8 +115,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     <AuthContext.Provider
       value={{
         user,
-        isLoading,
-        accountData, // KEEP
         isMetaMaskUnlocked,
         isCheckingMetaMask,
       }}

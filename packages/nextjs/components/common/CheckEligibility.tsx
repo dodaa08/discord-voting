@@ -1,17 +1,18 @@
 "use client";
+
 import React, { useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "./Dialog";
 import HoverButton from "./HoverButton";
 import { Spinner } from "./Spinner";
-import confetti from "canvas-confetti";
-import { wagmiConfig } from "~~/services/web3/wagmiConfig";
-import { readContract } from "@wagmi/core";
-import { Check, X } from "lucide-react";
-import { getMerkleProof } from "~~/hooks/api-hooks";
 import { useUser } from "@account-kit/react";
-import { AirdropContractABI } from "~~/constants/abis";
+import { readContract } from "@wagmi/core";
+import confetti from "canvas-confetti";
+import { Check, X } from "lucide-react";
 import { useWriteContract } from "wagmi";
+import { AirdropContractABI } from "~~/constants/abis";
+import { getMerkleProof } from "~~/hooks/api-hooks";
 import { useTransactor } from "~~/hooks/scaffold-eth";
+import { wagmiConfig } from "~~/services/web3/wagmiConfig";
 
 const CheckEligibility = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -47,7 +48,6 @@ const CheckEligibility = () => {
       const proof = res?.merkle_proof || [];
       setMerkleProof(proof);
 
-
       console.log(proof, "proof");
       const canClaim = await readContract(wagmiConfig, {
         address: airdropAddress,
@@ -77,7 +77,6 @@ const CheckEligibility = () => {
     }
   };
 
-
   const handleClaim = async () => {
     if (!airdropAddress || !user?.address) return;
 
@@ -103,7 +102,7 @@ const CheckEligibility = () => {
           abi: AirdropContractABI,
           functionName: "claim",
           args: [merkleProof],
-        })
+        }),
       );
     } catch (err) {
       console.error("Claim transaction failed:", err);
@@ -111,7 +110,6 @@ const CheckEligibility = () => {
       setIsLoading(false);
     }
   };
-
 
   const renderEligibilityContent = () => {
     if (isEligible) {
@@ -127,11 +125,7 @@ const CheckEligibility = () => {
             </DialogDescription>
           </div>
 
-
-          <HoverButton
-            className="w-full group"
-            handleOnClick={handleClaim}
-          >
+          <HoverButton className="w-full group" handleOnClick={handleClaim}>
             <div className="flex gap-[0.8rem] items-center">
               {isLoading ? (
                 <div className="flex items-center">

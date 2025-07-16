@@ -1,9 +1,9 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import "@rainbow-me/rainbowkit/styles.css";
 import Footer from "~~/components/Footer";
 import MobileTopbar from "~~/components/MobileTopbar";
 import Topbar from "~~/components/Topbar";
+import EligibilityDialog from "~~/components/common/EligibilityDialog";
 import Navigation from "~~/components/reputation/Navigation";
 import "~~/styles/globals.css";
 import { getMetadata } from "~~/utils/scaffold-eth/getMetadata";
@@ -14,6 +14,7 @@ const ScaffoldEthApp = ({ children }: { children: React.ReactNode }) => {
   return (
     <Suspense fallback={null}>
       <div className={`flex flex-col min-h-screen `}>
+        <EligibilityDialog />
         <Topbar />
         <MobileTopbar />
         <main className="relative flex flex-col flex-1">

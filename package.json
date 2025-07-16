@@ -58,6 +58,7 @@
   },
   "devDependencies": {
     "@types/canvas-confetti": "^1",
+    "@types/js-cookie": "^3",
     "husky": "~8.0.3",
     "lint-staged": "~13.2.2"
   },
@@ -81,6 +82,7 @@
     "graphql": "^16.11.0",
     "graphql-request": "^7.2.0",
     "gs": "^0.0.2",
-    "gsap": "^3.13.0"
+    "gsap": "^3.13.0",
+    "js-cookie": "^3.0.5"
   }
 }
