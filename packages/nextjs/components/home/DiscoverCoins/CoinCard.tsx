@@ -46,14 +46,14 @@ const dummyToken = {
   poolAddress: "0x1c887d1c10613583797b5a4030f1960fd2b1002e",
 };
 
-const CoinCard = ({ className, setIsModalOpen }: { className?: string; setIsModalOpen: (val: boolean) => void }) => {
+const CoinCard = ({ className, setIsModalOpen,token }: { className?: string; setIsModalOpen: (val: boolean) => void }) => {
   const containerRef = useRef<HTMLElement>(null);
 
-  const blockTimeStamp = dummyToken.blockTimestamp
-    ? formatDistanceToNow(new Date(dummyToken.blockTimestamp), { addSuffix: true })
+  const blockTimeStamp = token.blockTimestamp
+    ? formatDistanceToNow(new Date(token.blockTimestamp), { addSuffix: true })
     : "";
 
-  const progress = Math.min((Number(dummyToken.marketCap) / MINIMUM_MARKETCAP_USD) * 100, 100);
+  const progress = Math.min((Number(token.marketCap) / MINIMUM_MARKETCAP_USD) * 100, 100);
 
   return (
     <article
@@ -67,7 +67,7 @@ const CoinCard = ({ className, setIsModalOpen }: { className?: string; setIsModa
 
       <div className="p-[0.8rem] md:p-[1.6rem] space-y-[0.8rem] md:space-y-[1.2rem]">
         <div className="flex items-start gap-[0.8rem]">
-          <Link className="relative overflow-hidden rounded-sm inline-block" href={`/coin/${dummyToken.id}`}>
+          <Link className="relative overflow-hidden rounded-sm inline-block" href={`/coin/${token.id}`}>
             <Image
               width={70}
               height={70}
@@ -77,22 +77,22 @@ const CoinCard = ({ className, setIsModalOpen }: { className?: string; setIsModa
             />
           </Link>
           <CoinHeader
-            title={dummyToken.name}
-            symbol={dummyToken.symbol}
-            tokenId={dummyToken.id}
-            creatorId={dummyToken.tokenCreator}
+            title={token.name}
+            symbol={token.symbol}
+            tokenId={token.id}
+            creatorId={token.tokenCreator}
             socials={dummyMetadata.socials}
             age={blockTimeStamp}
-            isWatchlisted={dummyToken.isWatchlisted}
+            isWatchlisted={token.isWatchlisted}
           />
         </div>
 
         <div className="text-[1rem] md:text-[1.2rem] flex flex-col justify-between gap-[0.8rem] items-stretch">
           <div className="overflow-y-hidden">
-            <Link href={`/coin/${dummyToken.id}`} className="flex flex-col gap-[0.6rem] text-accent-500 mcap">
+            <Link href={`/coin/${token.id}`} className="flex flex-col gap-[0.6rem] text-accent-500 mcap">
               <div className="font-bold text-[1.2rem] md:text-[1.4rem] flex justify-between">
                 <span>Market Cap</span>
-                <span>${formatWeiValues(dummyToken.marketCap)}</span>
+                <span>${formatWeiValues(token.marketCap)}</span>
               </div>
               <Progress value={progress} className="w-full" />
             </Link>
@@ -100,7 +100,7 @@ const CoinCard = ({ className, setIsModalOpen }: { className?: string; setIsModa
         </div>
 
         <div className="gap-[0.8rem] flex justify-end">
-          {false ? (
+          {token.isGraduated ? (
             <Tooltip>
               <TooltipTrigger>
                 <Button variant="outline" size="sm">
@@ -108,8 +108,7 @@ const CoinCard = ({ className, setIsModalOpen }: { className?: string; setIsModa
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
-                💡 You’re not eligible to buy yet. Hold enough tokens to become a Diamond Hand and qualify for early
-                contribution.
+                💡 Token is not graduated yet !!!
               </TooltipContent>
             </Tooltip>
           ) : (
@@ -118,12 +117,12 @@ const CoinCard = ({ className, setIsModalOpen }: { className?: string; setIsModa
             </HoverButton>
           )}
           <TradeInfoDialog
-            ipfsContent={dummyToken.ipfsContent}
+            ipfsContent={token.ipfsContent}
             className="w-full"
             tradeType={TradeOptions.BUY}
-            tokenAddress={dummyToken.id}
-            isGraduated={dummyToken.isGraduated}
-            poolAddress={dummyToken.poolAddress}
+            tokenAddress={token.id}
+            isGraduated={token.isGraduated}
+            poolAddress={token.poolAddress}
           />
         </div>
       </div>
