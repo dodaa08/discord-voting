@@ -16,12 +16,41 @@ import { cn, formatWeiValues } from "~~/lib/utils";
 import { TradeOptions } from "~~/types/types";
 
 const MINIMUM_MARKETCAP_USD = 100000;
+
+// Dummy metadata
 const dummyMetadata = {
   imageUrl: "/diamondHands.png",
   socials: {
     twitter: "https://twitter.com/example",
     website: "https://example.com",
   },
+};
+
+const subgraphDataFromQuery = {
+  id: "0xeE3F0850e16eC987EFeEbdc0Ca847a25042e43d0",
+  tokenCreator: "0xb6bbEEd123DC28472FAB2E99D412e697E5A41d4B",
+  name: "Token 1",
+  symbol: "AWS",
+  ipfsContent:
+    '{"name":"salmonad","symbol":"SAL","description":"","imageUrl":"ipfs://QmcyU4KWgs28bBCykUzFgGqkwH59vb7dzqCDjgC7E3Zs32","socials":{"twitter":"x.com/monadverse"}}',
+  holderCount: 4,
+  marketCap: 1144040411960004200,
+  marketCap24hr: 0,
+  volume: 710000000000000000,
+  volume24h: 0,
+  totalAirdropRecipientCount: 4,
+  creatorHoldings: 0,
+  topHolders: 0.04,
+  buyTxCount24h: 0,
+  sellTxCount24h: 0,
+  lastTraded: "2025-06-16T01:34:51.961023Z",
+  bondingCurvePercentage: 0,
+  isGraduated: true,
+  blockTimestamp: "2025-05-18T20:04:40Z",
+  poolAddress: "0xe4b79D81566cD7fFB598564f395f924aC1A47c28",
+  airdropContract: "0xfBc2E5c07F91EBDD576236E68977EB77C7B71E14",
+  tradeCount: 10,
+  isWatchlisted: false,
 };
 
 const CoinCard = ({ className, token }: { className?: string }) => {
@@ -119,15 +148,15 @@ const CoinCard = ({ className, token }: { className?: string }) => {
                   <TabsContent value="buy">
                     <TradeInfo
                       tradeType={TradeOptions.BUY}
-                      isGraduated={token?.isGraduated}
-                      poolAddress={token?.poolAddress as `0x${string}`}
+                      isGraduated={subgraphDataFromQuery?.isGraduated}
+                      poolAddress={subgraphDataFromQuery?.poolAddress as `0x${string}`}
                     />
                   </TabsContent>
                   <TabsContent value="sell">
                     <TradeInfo
                       tradeType={TradeOptions.SELL}
-                      isGraduated={token?.isGraduated}
-                      poolAddress={token?.poolAddress as `0x${string}`}
+                      isGraduated={subgraphDataFromQuery?.isGraduated}
+                      poolAddress={subgraphDataFromQuery?.poolAddress as `0x${string}`}
                     />
                   </TabsContent>
                 </Tabs>

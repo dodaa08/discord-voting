@@ -1,11 +1,14 @@
 import { useState } from "react";
+import { TriangleAlert } from "lucide-react";
 import { parseEther } from "viem";
-import { useWriteContract } from "wagmi";
+import { useContractRead, useWriteContract } from "wagmi";
 import { CUSTOM_TOKEN_ABI } from "~~/constants/abis";
 import ErrorMsg from "~~/components/common/ErrorMsg";
 import HoverButton from "~~/components/common/HoverButton";
 import { Spinner } from "~~/components/common/Spinner";
+import { CultContractABI } from "~~/constants/abis";
 import { useTransactor } from "~~/hooks/scaffold-eth";
+import { useWalletConnection } from "~~/hooks/useWalletConnection";
 import { TradeOptions } from "~~/types/types";
 import UniswapAbi from "~~/constants/UniswapRouter.json";
 
@@ -14,14 +17,19 @@ const SQRT_PRICE_LIMIT_X96 = 0n;
 export default function TradeButton({
   tradeType,
   amount,
+  poolAddress,
   userAddress,
+  refetchData,
   spenderAddress,
   tokenAddress,
+  referralAddress,
+  isGraduated,
 }: {
   tradeType: TradeOptions;
   amount: string;
   poolAddress: `0x${string}`;
   userAddress: `0x${string}`;
+  refetchData: (() => void) | null;
   spenderAddress: `0x${string}`;
   referralAddress: `0x${string}` | null;
   tokenAddress: `0x${string}` | null;
@@ -35,11 +43,17 @@ export default function TradeButton({
   const [isPendingSell, setIsPendingSell] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const writeBuyAsyncWithParams = async () => {
+    console.log([
+      tokenAddress,
+      userAddress,
+      0,
+      SQRT_PRICE_LIMIT_X96
+    ]);
     setIsPendingBuy(true);
     try {
       await writeTx(() =>
         writeContractAsync({
-          address: spenderAddress,
+          address: "0x07e12EF9b6Af788C84850E85E5CBaaB94b3D3231",
           abi: UniswapAbi.abi,
           functionName: "buy",
           value: parseEther(amount),
@@ -51,6 +65,7 @@ export default function TradeButton({
           ],
         }),
       );
+      refetchData?.();
     } catch (e: any) {
       setError(e.message || "Purchase failed");
     }
@@ -63,6 +78,7 @@ export default function TradeButton({
 
     try {
       const amountIn = parseEther(amount);
+      const spenderAddress = "0x07e12EF9b6Af788C84850E85E5CBaaB94b3D3231";
 
       await writeTx(() =>
         writeContractAsync({
@@ -87,6 +103,7 @@ export default function TradeButton({
         })
       );
 
+      refetchData?.();
     } catch (e: any) {
       setError(e.message || "Sale failed");
     }
