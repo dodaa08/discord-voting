@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, {  useState } from "react";
 import TradeButton from "./PlaceTradeButton";
 import TradeInfoCard from "./TradeInfoCard";
 import { useUser } from "@account-kit/react";
@@ -9,28 +9,22 @@ import { useBalance, useContractRead } from "wagmi";
 import ConnectWalletButton from "~~/components/common/ConnectWalletButton";
 import { CultContractABI } from "~~/constants/abis";
 import { QuoterContract, WMON_ADDRESS } from "~~/contracts/deployedContracts";
-import { useTokenStore } from "~~/stores/tokenStore";
 import { TradeOptions } from "~~/types/types";
-
 const STEPPER_PERCENTAGES = ["25", "50", "75", "100"];
-
 function Trade({
   tradeType,
   isGraduated,
   poolAddress,
-  referralAddress
 }: {
   tradeType: TradeOptions;
   isGraduated?: boolean;
   poolAddress?: `0x${string}`;
   referralAddress?: string;
 }) {
-  const {  metadata, isLoading, error, refetch } = useTokenStore();
-  const tokenAddress="0xeE3F0850e16eC987EFeEbdc0Ca847a25042e43d0";
 
+  const tokenAddress="0xeE3F0850e16eC987EFeEbdc0Ca847a25042e43d0";
   const user = useUser();
   const [amount, setAmount] = useState("");
-
   const { data: ethBuyQuote } = useContractRead({
     address: tokenAddress,
     abi: CultContractABI,
@@ -106,10 +100,8 @@ function Trade({
   });
 
   const decimals = 18;
-  console.log("isGraduated", isGraduated);
-  console.log("poolAddress", poolAddress);
-  console.log("tradeType", buyQuote, sellQuote);
 
+ 
   const handlePercentageClick = (percentage: string) => {
     if (!user?.address) return;
 
@@ -160,7 +152,6 @@ function Trade({
           tokenBalance={tokenBalance?.value}
           mode={tradeType}
           decimals={tokenBalance?.decimals}
-          metadata={metadata}
           onAmountChange={handleAmountChange}
           onMaxClick={handleMaxClick}
         />
@@ -184,8 +175,7 @@ function Trade({
           userAddress={user?.address as `0x${string}`}
           poolAddress={poolAddress as `0x${string}`}
           tokenAddress={tokenAddress}
-          refetchData={refetch}
-          spenderAddress="0x4c4eabd5fb1d1a7234a48692551eaecff8194ca7"
+          spenderAddress="0x07e12EF9b6Af788C84850E85E5CBaaB94b3D3231"
           referralAddress={user?.address as `0x${string}`} 
           isGraduated={isGraduated || false}
         />

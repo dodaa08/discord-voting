@@ -11,7 +11,6 @@ interface TradeInfoCardProps {
   tokenBalance?: bigint;
   mode?: TradeOptions;
   decimals?: number;
-  metadata: TokenMetadata | null;
   onAmountChange: (value: string) => void;
   onMaxClick?: (value: string) => void;
 }
