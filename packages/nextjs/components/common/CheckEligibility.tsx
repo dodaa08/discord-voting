@@ -20,8 +20,8 @@ const CheckEligibility = () => {
   const [confettiShown, setConfettiShown] = useState(false);
   const [isEligible, setIsEligible] = useState(false);
   const user = useUser();
-  const tokenAddress = "0xeE3F0850e16eC987EFeEbdc0Ca847a25042e43d0";
-  const airdropAddress = "0xfBc2E5c07F91EBDD576236E68977EB77C7B71E14";
+  const tokenAddress = "0x83F6Ce3325e85f3A695FeE6Ec9e63c4C6111D5ba";
+  const airdropAddress = "0x3C9CC2A582EF6962B08d090D00de3a12DDD1F20C";
   const [merkleProof, setMerkleProof] = useState<string[]>([]);
   const writeTx = useTransactor();
   const { writeContractAsync } = useWriteContract();

@@ -42,7 +42,7 @@ const TradeInfoDialog = ({
     <Dialog>
       <DialogTrigger asChild>
         <HoverButton className={className} size="sm">
-          <div>Claim</div>
+          <div>Prebuy</div>
         </HoverButton>
       </DialogTrigger>
       <DialogContent className="bg-primary-300 border-white/20 pt-[2.4rem] border">
