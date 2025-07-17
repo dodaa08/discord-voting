@@ -1,14 +1,12 @@
 import { useState } from "react";
-import { TriangleAlert } from "lucide-react";
 import { parseEther } from "viem";
 import { useContractRead, useWriteContract } from "wagmi";
 import { CUSTOM_TOKEN_ABI } from "~~/constants/abis";
 import ErrorMsg from "~~/components/common/ErrorMsg";
 import HoverButton from "~~/components/common/HoverButton";
 import { Spinner } from "~~/components/common/Spinner";
-import { CultContractABI } from "~~/constants/abis";
 import { useTransactor } from "~~/hooks/scaffold-eth";
-import { useWalletConnection } from "~~/hooks/useWalletConnection";
+
 import { TradeOptions } from "~~/types/types";
 import UniswapAbi from "~~/constants/UniswapRouter.json";
 

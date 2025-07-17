@@ -1,22 +1,14 @@
 "use client";
 
 import React, { useRef } from "react";
-import { useAuth } from "../AuthProvider";
 import { useGSAP } from "@gsap/react";
-import { usePrivy } from "@privy-io/react-auth";
+import {useUser} from "@account-kit/react"
 import { horizontalLoop } from "~~/lib/gsap/utils";
 
 const Banner = () => {
   const containerRef = useRef(null);
-  const { isMetaMaskUnlocked } = useAuth();
-  const { user, ready } = usePrivy();
-
-  // Don't show banner if:
-  // - Privy is not ready
-  // - No user is logged in
-  // - Still checking MetaMask status
-  // - MetaMask IS unlocked (no need to show warning)
-  const shouldShowBanner = ready && user && !isMetaMaskUnlocked;
+  const user= useUser();
+  const shouldShowBanner = !user;
 
   useGSAP(
     () => {
