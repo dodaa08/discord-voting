@@ -22,41 +22,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const searchParams = useSearchParams();
   const pathname = usePathname();
 
-  // useEffect(() => {
-  //   const fetchUserAccount = async () => {
-  //     if (!ready) return;
-
-  //     try {
-  //       setIsLoading(true);
-
-  //       if (!user) throw new Error("Cannot fetch Privy User");
-
-  //       const data = await fetchAccount(user?.wallet?.address || "");
-
-  //       if (!data.referralCode) {
-  //         router.replace("/auth");
-  //         setIsNewUser(true);
-  //         return;
-  //       }
-  //       const from = searchParams.get("from");
-  //       if (from) {
-  //         router.replace(`${BASE_URL}/${from}`);
-  //         return;
-  //       }
-  //       if (pathname === "/auth") {
-  //         router.replace("/");
-  //         return;
-  //       }
-  //     } catch (error) {
-  //       user ? setIsNewUser(true) : setIsNewUser(false);
-  //       setIsLoading(false);
-  //       console.error(error);
-  //       router.push("/auth");
-  //     }
-  //   };
-
-  //   fetchUserAccount();
-  // }, [ready, user, searchParams, router, pathname]);
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.ethereum || !ready) return;

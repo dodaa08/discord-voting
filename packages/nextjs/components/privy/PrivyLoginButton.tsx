@@ -41,12 +41,12 @@ export const PrivyLoginButton = () => {
           className="bg-primary-500 rounded-sm py-[0.8rem] px-[0.8rem] w-[24rem] border border-white/10 space-y-[0.8rem]"
         >
           {/* Disconnet Button */}
-          <HoverButton className="py-[1rem]" variant="secondary" isLink size="sm" href="/profile">
+          {/* <HoverButton className="py-[1rem]" variant="secondary" isLink size="sm" href="/profile">
             <div className="flex items-center gap-[0.8rem]">
               <span>Profile</span>
               <UserRound className="h-[1.8rem]" />
             </div>
-          </HoverButton>
+          </HoverButton> */}
           <HoverButton className="py-[1rem]" variant="secondary" size="sm" handleOnClick={handleDisconnect}>
             <div className="flex items-center gap-[0.8rem]">
               <span>Disconnect</span>
