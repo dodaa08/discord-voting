@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "./Dialog";
 import HoverButton from "./HoverButton";
 import { Spinner } from "./Spinner";
-import { useUser } from "@account-kit/react";
+import { usePrivy } from "@privy-io/react-auth";
 import { readContract } from "@wagmi/core";
 import confetti from "canvas-confetti";
 import { Check, X } from "lucide-react";
@@ -19,7 +19,7 @@ const CheckEligibility = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [confettiShown, setConfettiShown] = useState(false);
   const [isEligible, setIsEligible] = useState(false);
-  const user = useUser();
+  const {user} = usePrivy();
   const tokenAddress = "0x83F6Ce3325e85f3A695FeE6Ec9e63c4C6111D5ba";
   const airdropAddress = "0x3C9CC2A582EF6962B08d090D00de3a12DDD1F20C";
   const [merkleProof, setMerkleProof] = useState<string[]>([]);
@@ -44,7 +44,7 @@ const CheckEligibility = () => {
       setIsLoading(true);
 
       // Step 1: Fetch Merkle Proof
-      const res = await getMerkleProof(user?.address as `0x${string}`, tokenAddress);
+      const res = await getMerkleProof(user?.wallet?.address as `0x${string}`, tokenAddress);
       const proof = res?.merkle_proof || [];
       setMerkleProof(proof);
 
@@ -53,7 +53,7 @@ const CheckEligibility = () => {
         address: airdropAddress,
         abi: AirdropContractABI,
         functionName: "canClaim",
-        args: [user?.address, proof],
+        args: [user?.wallet?.address, proof],
       });
       console.log(canClaim);
       // Step 3: Set eligibility and show confetti if needed
@@ -78,17 +78,17 @@ const CheckEligibility = () => {
   };
 
   const handleClaim = async () => {
-    if (!airdropAddress || !user?.address) return;
+    if (!airdropAddress || !user?.wallet?.address) return;
 
     try {
       setIsLoading(true);
-      const res = await getMerkleProof(user.address, tokenAddress);
+      const res = await getMerkleProof(user?.wallet?.address, tokenAddress);
       setMerkleProof(res?.merkle_proof || []);
       const freshCanClaim = await readContract(wagmiConfig, {
         address: airdropAddress,
         abi: AirdropContractABI,
         functionName: "canClaim",
-        args: [user.address, merkleProof],
+        args: [user?.wallet?.address, merkleProof],
       });
 
       if (!freshCanClaim[1].result) {

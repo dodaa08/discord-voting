@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Pagination from "../common/Pagination";
 import { Spinner } from "../common/Spinner";
 import Table, { TableColumnInterface, TableValueInterface } from "../common/Table";
-import { useUser } from "@account-kit/react";
+import { usePrivy } from "@privy-io/react-auth";
 import { getLeaderboardData } from "~~/hooks/api-hooks";
 import { shortenAddress } from "~~/utils/addressShort";
 
@@ -59,8 +59,8 @@ const columns = [POSITION_COLUMN, HOLDER_COLUMN, PERCENTAGE_COLUMN];
 const ITEMS_PER_PAGE = 10;
 
 const LeaderboardsTab = () => {
-  const user = useUser();
-  const accountAddress = user?.address;
+  const {user} = usePrivy();
+  const accountAddress = user?.wallet?.address;
 
   const [leaderboardData, setLeaderboardData] = useState<TableValueInterface[]>([]);
   const [loadingLeaderboard, setLoadingLeaderboard] = useState(true);

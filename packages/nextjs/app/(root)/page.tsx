@@ -2,15 +2,12 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { TabsContent } from "@radix-ui/react-tabs";
-import { Tabs, TabsList, TabsTrigger } from "~~/components/common/Tabs";
+
 import CoinCard from "~~/components/home/DiscoverCoins/CoinCard";
 import UpcomingMarquee from "~~/components/reputation/UpcomingMarquee";
 import { BlockieAvatar } from "~~/components/scaffold-eth";
 import { tokens } from "~~/constants";
 import { StarIcon, TrophyOutlineIcon, ZapIcon } from "~~/icons/symbols";
-import { Popover, PopoverContent } from "~~/src/components/ui/popover";
-import { TradeOptions } from "~~/types/types";
 
 // Mock leaderboard data
 const mockLeaderboardData = [

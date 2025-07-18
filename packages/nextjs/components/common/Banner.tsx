@@ -2,13 +2,13 @@
 
 import React, { useRef } from "react";
 import { useGSAP } from "@gsap/react";
-import {useUser} from "@account-kit/react"
+import { usePrivy } from "@privy-io/react-auth";
 import { horizontalLoop } from "~~/lib/gsap/utils";
 
 const Banner = () => {
   const containerRef = useRef(null);
-  const user= useUser();
-  const shouldShowBanner = !user;
+  const {user,authenticated}= usePrivy();
+  const shouldShowBanner = !user && !authenticated;
 
   useGSAP(
     () => {

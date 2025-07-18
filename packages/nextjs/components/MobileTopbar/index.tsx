@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import AirdropProbability from "../common/AirdropProbability";
 import { LogoLightTextSvg } from "~~/icons/logos";
-import LoginButton from "../alchemy/LoginButton";
+import PrivyLoginButton from "../privy/PrivyLoginButton";
 
 export default function MobileTopbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -21,7 +21,7 @@ export default function MobileTopbar() {
           <LogoLightTextSvg />
         </Link>
         <div className="flex flex-col gap-3 items-center">
-          <LoginButton/>
+          <PrivyLoginButton/>
           <AirdropProbability />
         </div>
       </nav>

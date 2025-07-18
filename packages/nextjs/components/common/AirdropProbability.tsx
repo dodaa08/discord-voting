@@ -1,17 +1,17 @@
 "use client";
 
 import { Spinner } from "./Spinner";
-import { useUser } from "@account-kit/react";
+import { usePrivy } from "@privy-io/react-auth";
 import { useGetAccount } from "~~/hooks/api-hooks";
 
 // adjust path as needed
 
 const AirdropProbability = () => {
-  const user = useUser();
-  const accountAddress = user?.address;
+  const { user, authenticated, ready } = usePrivy();
+  const accountAddress = user?.wallet?.address;
+  const isConnected = authenticated && !!accountAddress;
   const { data, loading: isLoading } = useGetAccount(accountAddress || "");
-  if (!accountAddress) return null;
-
+  if (!isConnected || !ready || !authenticated) return null;
   return (
     <div className="flex colorful-gradient-border items-center gap-[0.8rem] rounded-full py-[0.6rem] px-[1.2rem] md:py-[0.8rem] md:px-[1.6rem] font-bold text-[0.8rem] md:text-[1.2rem]">
       <span>Your Reputation Score</span>

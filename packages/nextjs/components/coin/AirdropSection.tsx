@@ -5,7 +5,7 @@ import Link from "next/link";
 import ErrorMsg from "../common/ErrorMsg";
 import { Spinner } from "../common/Spinner";
 import AirdropButton from "./ClaimButton";
-import { useUser } from "@account-kit/react";
+import { usePrivy } from "@privy-io/react-auth";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatEther } from "viem";
 import { useContractReads } from "wagmi";
@@ -16,11 +16,11 @@ function AirdropSection() {
   const { subgraphData, isLoading, metadata } = useTokenStore();
   const tokenAddress = "0xeE3F0850e16eC987EFeEbdc0Ca847a25042e43d0";
   const airdropAddress= "0xfBc2E5c07F91EBDD576236E68977EB77C7B71E14";
-  const user = useUser();
+  const {user,authenticated} = usePrivy();
   const queryClient = useQueryClient();
 
 
-  const userAddress = user?.address || "";
+  const userAddress = user?.wallet?.address || "";
   const {
     data: airdropData,
     isLoading: isFetchingProof,
@@ -29,15 +29,13 @@ function AirdropSection() {
   } = useQuery({
     queryKey: ["airdrop", userAddress, tokenAddress],
     queryFn: () => fetchAirdrop(userAddress, tokenAddress),
-    enabled: user?.address && userAddress.length > 0 && tokenAddress.length > 0,
+    enabled: authenticated === true && user?.wallet?.address && userAddress.length > 0 && tokenAddress.length > 0,
   });
 
   // ---------------------------------------------
   // 2) Pull out merkleProof, merkleRoot, totalAmount from fetched data
   // ---------------------------------------------
   const merkleProof = useMemo(() => airdropData?.merkleProof ?? [], [airdropData]);
-  const merkleRoot = useMemo(() => airdropData?.merkleRoot ?? "", [airdropData]);
-  const totalAmount = useMemo(() => airdropData?.totalAmount ?? "0", [airdropData]);
 
   // ---------------------------------------------
   // 3) On-chain reads: totalAirdropAmount() & canClaim(account, proof[])
@@ -58,7 +56,7 @@ function AirdropSection() {
     ],
     query: {
       enabled:
-        !!subgraphData?.airdropContract && user?.address && userAddress.length > 0 && merkleProof.length > 0,
+        !!subgraphData?.airdropContract && authenticated === true && user?.wallet?.address && userAddress.length > 0 && merkleProof.length > 0,
     },
   });
 
