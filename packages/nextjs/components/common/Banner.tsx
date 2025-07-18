@@ -37,7 +37,7 @@ const Banner = () => {
     >
       {[...new Array(12)].map((_, i) => (
         <div key={i} className="flex items-center banner-item gap-[1.6rem]">
-          <p className="whitespace-nowrap">Metamask extension is not unlocked</p>
+          <p className="whitespace-nowrap">Connect Your Wallet </p>
           <span>•</span>
         </div>
       ))}
