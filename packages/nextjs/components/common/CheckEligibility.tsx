@@ -13,18 +13,22 @@ import { AirdropContractABI } from "~~/constants/abis";
 import { getMerkleProof } from "~~/hooks/api-hooks";
 import { useTransactor } from "~~/hooks/scaffold-eth";
 import { wagmiConfig } from "~~/services/web3/wagmiConfig";
+import {tokens} from "~~/constants"; 
+const tokenAddress = tokens[0].id;
+const airdropAddress = tokens[0].airdropContract;
 
 const CheckEligibility = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [confettiShown, setConfettiShown] = useState(false);
-  const [isEligible, setIsEligible] = useState(false);
-  const {user} = usePrivy();
-  const tokenAddress = "0x83F6Ce3325e85f3A695FeE6Ec9e63c4C6111D5ba";
-  const airdropAddress = "0x3C9CC2A582EF6962B08d090D00de3a12DDD1F20C";
+  const [canClaim, setCanClaim] = useState(false);
+  const [hasClaimed, setHasClaimed] = useState(false);
   const [merkleProof, setMerkleProof] = useState<string[]>([]);
+
+  const { user } = usePrivy();
   const writeTx = useTransactor();
   const { writeContractAsync } = useWriteContract();
+
   const triggerConfetti = () => {
     confetti({
       particleCount: 100,
@@ -33,45 +37,52 @@ const CheckEligibility = () => {
     });
     setConfettiShown(true);
   };
+
   const handleOpen = async (open: boolean) => {
     if (!open) {
       setIsOpen(false);
-      setConfettiShown(false); // Reset for next time
+      setConfettiShown(false);
       return;
     }
 
     try {
       setIsLoading(true);
 
-      // Step 1: Fetch Merkle Proof
-      const res = await getMerkleProof(user?.wallet?.address as `0x${string}`, tokenAddress);
+      const address = user?.wallet?.address;
+      if (!address) return;
+
+      const res = await getMerkleProof(address, tokenAddress);
       const proof = res?.merkle_proof || [];
       setMerkleProof(proof);
 
-      console.log(proof, "proof");
-      const canClaim = await readContract(wagmiConfig, {
-        address: airdropAddress,
-        abi: AirdropContractABI,
-        functionName: "canClaim",
-        args: [user?.wallet?.address, proof],
-      });
-      console.log(canClaim);
-      // Step 3: Set eligibility and show confetti if needed
-      if (canClaim[1]?.result) {
-        // document.cookie = "hasCheckedEligibility=true";
-        setIsEligible(true);
-        if (!confettiShown) {
-          triggerConfetti();
-          setConfettiShown(true);
-        }
-      } else {
-        setIsEligible(false);
+      const [canClaimResp, hasClaimedResp] = await Promise.all([
+        readContract(wagmiConfig, {
+          address: airdropAddress,
+          abi: AirdropContractABI,
+          functionName: "canClaim",
+          args: [address, proof],
+        }),
+        readContract(wagmiConfig, {
+          address: airdropAddress,
+          abi: AirdropContractABI,
+          functionName: "hasClaimed",
+          args: [address],
+        }),
+      ]);
+
+      const canClaimResult = canClaimResp?.[1]?.result ?? false;
+      const hasClaimedResult = hasClaimedResp?.result ?? false;
+
+      setCanClaim(canClaimResult);
+      setHasClaimed(hasClaimedResult);
+
+      if (canClaimResult && !confettiShown) {
+        triggerConfetti();
       }
 
-      setIsOpen(open);
+      setIsOpen(true);
     } catch (error) {
       console.error("Eligibility check failed:", error);
-      setIsEligible(false);
     } finally {
       setIsLoading(false);
     }
@@ -82,20 +93,6 @@ const CheckEligibility = () => {
 
     try {
       setIsLoading(true);
-      const res = await getMerkleProof(user?.wallet?.address, tokenAddress);
-      setMerkleProof(res?.merkle_proof || []);
-      const freshCanClaim = await readContract(wagmiConfig, {
-        address: airdropAddress,
-        abi: AirdropContractABI,
-        functionName: "canClaim",
-        args: [user?.wallet?.address, merkleProof],
-      });
-
-      if (!freshCanClaim[1].result) {
-        alert("You are not eligible to claim.");
-        return;
-      }
-
       await writeTx(() =>
         writeContractAsync({
           address: airdropAddress,
@@ -104,6 +101,8 @@ const CheckEligibility = () => {
           args: [merkleProof],
         }),
       );
+      setCanClaim(false);
+      setHasClaimed(true);
     } catch (err) {
       console.error("Claim transaction failed:", err);
     } finally {
@@ -112,7 +111,7 @@ const CheckEligibility = () => {
   };
 
   const renderEligibilityContent = () => {
-    if (isEligible) {
+    if (canClaim) {
       return (
         <>
           <div className="border border-accent-500 rounded-full mx-auto grid place-content-center size-[8rem]">
@@ -124,7 +123,6 @@ const CheckEligibility = () => {
               You qualify for the early contribution phase. You can now buy before graduation.
             </DialogDescription>
           </div>
-
           <HoverButton className="w-full group" handleOnClick={handleClaim}>
             <div className="flex gap-[0.8rem] items-center">
               {isLoading ? (
@@ -141,13 +139,29 @@ const CheckEligibility = () => {
       );
     }
 
+    if (hasClaimed) {
+      return (
+        <>
+          <div className="border border-accent-500 rounded-full mx-auto grid place-content-center size-[8rem]">
+            <Check className="size-[4rem] mt-[0.4rem] text-accent-500" />
+          </div>
+          <div className="flex flex-col items-center gap-[0.4rem]">
+            <DialogTitle className="text-[2rem]">🎉 Airdrop already claimed!</DialogTitle>
+            <DialogDescription className="md:text-[1.4rem] leading-[150%] text-center font-semibold text-white/60">
+              You have already claimed your tokens. Thank you for participating!
+            </DialogDescription>
+          </div>
+        </>
+      );
+    }
+
     return (
       <>
         <div className="border border-accent-500 rounded-full mx-auto grid place-content-center size-[8rem]">
           <X className="size-[4rem] mt-[0.4rem] text-accent-500" />
         </div>
         <div className="flex flex-col items-center gap-[0.4rem]">
-          <DialogTitle className="text-[2rem]">You&apos;re not eligible yet! 🎉</DialogTitle>
+          <DialogTitle className="text-[2rem]">You&apos;re not eligible yet! 🚫</DialogTitle>
           <DialogDescription className="md:text-[1.4rem] leading-[150%] text-center font-semibold text-white/60">
             To qualify for early access, buy and hold more tokens. You&apos;ll be able to join the next round once you
             meet the holding requirement.
