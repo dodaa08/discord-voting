@@ -46,19 +46,15 @@ const subgraphDataFromQuery = {
   lastTraded: "2025-06-16T01:34:51.961023Z",
   bondingCurvePercentage: 0,
   isGraduated: true,
-  blockTimestamp: "2025-05-18T20:04:40Z",
+  blockTimestamp: "2025-07-25T20:04:40Z",
   poolAddress: "0xe4b79D81566cD7fFB598564f395f924aC1A47c28",
   airdropContract: "0xfBc2E5c07F91EBDD576236E68977EB77C7B71E14",
   tradeCount: 10,
   isWatchlisted: false,
 };
 
-const CoinCard = ({ className, token }: { className?: string }) => {
+const CoinCard = ({ className, stage, token }: { className?: string; stage: "Upcoming" | "Prebuy" | "Graduated" }) => {
   const containerRef = useRef<HTMLElement>(null);
-
-  const blockTimeStamp = token.blockTimestamp
-    ? formatDistanceToNow(new Date(token.blockTimestamp), { addSuffix: true })
-    : "";
 
   const progress = Math.min((Number(token.marketCap) / MINIMUM_MARKETCAP_USD) * 100, 100);
 
@@ -74,20 +70,32 @@ const CoinCard = ({ className, token }: { className?: string }) => {
 
       <div className="p-[1.2rem] space-y-[0.8rem] md:space-y-[0.8rem]">
         <div className="flex flex-col items-start gap-[0.8rem]">
-          <Image
-            width={280}
-            height={280}
-            src={dummyMetadata.imageUrl}
-            alt="Token Logo"
-            className="bg-black w-full object-contain  duration-300 transition-transform rounded-sm"
-          />
+          <div className="relative">
+            <Image
+              width={280}
+              height={280}
+              src={dummyMetadata.imageUrl}
+              alt="Token Logo"
+              className="bg-black w-full object-contain  duration-300 transition-transform rounded-sm"
+            />
+            <div className="absolute h-full w-full bg-black/10 top-0 rounded-sm" />
+            <p
+              className={cn(
+                "absolute top-[0.8rem] right-[0.8rem] rounded-full uppercase leading-none text-[1.4rem] px-[0.8rem] border py-[0.4rem] font-semibold font-mono tracking-wider",
+                stage === "Upcoming" && "bg-blue-900 text-blue-300 border-blue-500",
+                stage === "Prebuy" && "bg-yellow-900 text-yellow-300 border-yellow-500",
+                stage === "Graduated" && "bg-green-900 text-green-300 border-green-500",
+              )}
+            >
+              {stage}
+            </p>
+          </div>
           <CoinHeader
             title={token.name}
             symbol={token.symbol}
             tokenId={token.id}
             creatorId={token.tokenCreator}
-            socials={dummyMetadata.socials}
-            age={blockTimeStamp}
+            age={subgraphDataFromQuery.blockTimestamp}
             isWatchlisted={token.isWatchlisted}
           />
         </div>
@@ -163,9 +171,7 @@ const CoinCard = ({ className, token }: { className?: string }) => {
               </DialogContent>
             </Dialog>
           )}
-          <TradeInfoDialog
-            className="w-full"
-          />
+          <TradeInfoDialog className="w-full" />
         </div>
       </div>
     </article>

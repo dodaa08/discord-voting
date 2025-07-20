@@ -76,7 +76,7 @@ const FeaturedTokensSection = () => (
     </SectionHeader>
     <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-[1.6rem]">
       {tokens.map((token, i) => (
-        <CoinCard key={token.id} token={token} rank={i + 1} className={`z-${tokens.length - i}`} />
+        <CoinCard stage="Upcoming" key={token.id} token={token} rank={i + 1} className={`z-${tokens.length - i}`} />
       ))}
     </div>
     <div className="flex justify-end">
