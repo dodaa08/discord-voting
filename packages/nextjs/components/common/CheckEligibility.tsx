@@ -13,7 +13,8 @@ import { AirdropContractABI } from "~~/constants/abis";
 import { getMerkleProof } from "~~/hooks/api-hooks";
 import { useTransactor } from "~~/hooks/scaffold-eth";
 import { wagmiConfig } from "~~/services/web3/wagmiConfig";
-import {tokens} from "~~/constants"; 
+import { tokens } from "~~/constants";
+import { toast } from "react-hot-toast";
 const tokenAddress = tokens[0].id;
 const airdropAddress = tokens[0].airdropContract;
 
@@ -49,7 +50,17 @@ const CheckEligibility = () => {
       setIsLoading(true);
 
       const address = user?.wallet?.address;
-      if (!address) return;
+
+      if (!address) {
+        toast(() => (
+          <span className="flex flex-col gap-[0.2rem]">
+            Please connect your wallet !!!
+          </span>
+        ), {
+          duration: 1000
+        });
+        return;
+      };
 
       const res = await getMerkleProof(address, tokenAddress);
       const proof = res?.merkle_proof || [];
