@@ -4,10 +4,10 @@ import React, { useEffect, useMemo, useState } from "react";
 import Pagination from "../common/Pagination";
 import { Spinner } from "../common/Spinner";
 import Table, { TableColumnInterface, TableValueInterface } from "../common/Table";
-import { useUser } from "@account-kit/react";
+import { usePrivy } from "@privy-io/react-auth";
 import { getLeaderboardData } from "~~/hooks/api-hooks";
 import { shortenAddress } from "~~/utils/addressShort";
-
+import CopyAddressToClipboard from "../common/CopyAddressToClipboard";
 export enum ColumnType {
   NAME = "name",
   REPUTATION = "reputation",
@@ -27,14 +27,19 @@ const POSITION_COLUMN: TableColumnInterface = {
     return <div className={`size-[3rem] rounded-full grid place-content-center ${bgClass}`}>{value}</div>;
   },
 };
-
 const HOLDER_COLUMN: TableColumnInterface = {
   title: "Name",
   accessor: (rowData: TableValueInterface) => rowData[ColumnType.NAME],
   widthPercentage: 10,
-  renderer: (value: string | number) => <div>{value}</div>,
+  renderer: (_: string | number, rowData: TableValueInterface) => {
+    const fullAddress = rowData.address;
+    return (
+      <div className="flex items-center gap-2">
+        <CopyAddressToClipboard address={fullAddress} />
+      </div>
+    );
+  },
 };
-
 const PERCENTAGE_COLUMN: TableColumnInterface = {
   title: "Reputation",
   accessor: (rowData: TableValueInterface) => `${rowData[ColumnType.REPUTATION]}`,
@@ -59,8 +64,8 @@ const columns = [POSITION_COLUMN, HOLDER_COLUMN, PERCENTAGE_COLUMN];
 const ITEMS_PER_PAGE = 10;
 
 const LeaderboardsTab = () => {
-  const user = useUser();
-  const accountAddress = user?.address;
+  const {user} = usePrivy();
+  const accountAddress = user?.wallet?.address;
 
   const [leaderboardData, setLeaderboardData] = useState<TableValueInterface[]>([]);
   const [loadingLeaderboard, setLoadingLeaderboard] = useState(true);
@@ -72,6 +77,7 @@ const LeaderboardsTab = () => {
         const data = await getLeaderboardData();
         const mappedData: TableValueInterface[] = data.map((item: any, index: number) => ({
           name: shortenAddress(item?.id) || `Holder ${index + 1}`,
+          address:item?.id,
           reputation: parseFloat(item.reputation).toFixed(2),
           id: item.id, // retain full id for comparison
         }));

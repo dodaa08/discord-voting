@@ -1,9 +1,9 @@
 import Link from "next/link";
-import LoginButton from "../alchemy/LoginButton";
 import AirdropProbability from "../common/AirdropProbability";
 import Banner from "../common/Banner";
 import CheckEligibility from "../common/CheckEligibility";
 import { LogoLightTextSvg } from "~~/icons/logos";
+import PrivyLoginButton from "../privy/PrivyLoginButton";
 
 export default function Topbar() {
   return (
@@ -17,7 +17,7 @@ export default function Topbar() {
           <CheckEligibility />
         </div>
         <div className="flex gap-5 items-stretch">
-          <LoginButton />
+        <PrivyLoginButton />
         </div>
       </nav>
       <Banner />

@@ -2,13 +2,13 @@
 
 import React, { useRef } from "react";
 import { useGSAP } from "@gsap/react";
-import {useUser} from "@account-kit/react"
+import { usePrivy } from "@privy-io/react-auth";
 import { horizontalLoop } from "~~/lib/gsap/utils";
 
 const Banner = () => {
   const containerRef = useRef(null);
-  const user= useUser();
-  const shouldShowBanner = !user;
+  const {user,authenticated}= usePrivy();
+  const shouldShowBanner = !user && !authenticated;
 
   useGSAP(
     () => {
@@ -37,7 +37,7 @@ const Banner = () => {
     >
       {[...new Array(12)].map((_, i) => (
         <div key={i} className="flex items-center banner-item gap-[1.6rem]">
-          <p className="whitespace-nowrap">Metamask extension is not unlocked</p>
+          <p className="whitespace-nowrap">Connect Your Wallet </p>
           <span>•</span>
         </div>
       ))}

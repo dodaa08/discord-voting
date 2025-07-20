@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import ConnectWalletButton from "../common/ConnectWalletButton";
 import HoverButton from "../common/HoverButton";
 import { Spinner } from "../common/Spinner";
-import { useUser } from "@account-kit/react";
+import { usePrivy } from "@privy-io/react-auth";
 import { useContractReads, useWriteContract } from "wagmi";
 import { readContract } from "@wagmi/core";
 import { wagmiConfig } from "~~/services/web3/wagmiConfig";
@@ -19,7 +19,7 @@ interface AirdropButtonProps {
 }
 
 export default function AirdropButton({ airdropAddress, tokenAddress, onSuccess }: AirdropButtonProps) {
-  const user = useUser();
+  const { authenticated, user } = usePrivy();
   const [isLoading, setIsLoading] = useState(false);
   const [merkleProof, setMerkleProof] = useState<string[]>([]);
   const [hasClaimed, setHasClaimed] = useState<boolean>(false);
@@ -29,17 +29,17 @@ export default function AirdropButton({ airdropAddress, tokenAddress, onSuccess 
 
   useEffect(() => {
     const fetchData = async () => {
-      if (!user?.address || !tokenAddress || !airdropAddress) return;
+      if (!user?.wallet?.address || !tokenAddress || !airdropAddress) return;
 
       try {
-        const proofRes = await getMerkleProof(user.address, tokenAddress);
+        const proofRes = await getMerkleProof(user?.wallet?.address, tokenAddress);
         setMerkleProof(proofRes?.merkle_proof || []);
 
         const claimedStatus = await readContract(wagmiConfig, {
           address: airdropAddress,
           abi: AirdropContractABI,
           functionName: "hasClaimed",
-          args: [user.address],
+          args: [user?.wallet?.address],
         });
 
         setHasClaimed(!!claimedStatus);
@@ -49,7 +49,7 @@ export default function AirdropButton({ airdropAddress, tokenAddress, onSuccess 
     };
 
     fetchData();
-  }, [user?.address, tokenAddress, airdropAddress]);
+  }, [user?.wallet?.address, tokenAddress, airdropAddress]);
 
   const {
     data: onchainData,
@@ -60,18 +60,18 @@ export default function AirdropButton({ airdropAddress, tokenAddress, onSuccess 
         address: airdropAddress,
         abi: AirdropContractABI,
         functionName: "canClaim",
-        args: [user?.address, merkleProof],
+        args: [user?.wallet?.address, merkleProof],
       },
     ],
     query: {
-      enabled: !!airdropAddress && !!user?.address && merkleProof.length > 0,
+      enabled: !!airdropAddress && !!user?.wallet?.address && merkleProof.length > 0,
     },
   });
 
   const canClaim = onchainData?.[0]?.result ?? false;
 
   const handleClaim = async () => {
-    if (!airdropAddress || !user?.address) return;
+    if (!airdropAddress || !user?.wallet?.address) return;
 
     try {
       setIsLoading(true);
@@ -80,7 +80,7 @@ export default function AirdropButton({ airdropAddress, tokenAddress, onSuccess 
         address: airdropAddress,
         abi: AirdropContractABI,
         functionName: "canClaim",
-        args: [user.address, merkleProof],
+        args: [user?.wallet?.address, merkleProof],
       });
 
       if (!freshCanClaim) {
@@ -105,7 +105,7 @@ export default function AirdropButton({ airdropAddress, tokenAddress, onSuccess 
     }
   };
 
-  if (!user?.address) {
+  if (!user?.wallet?.address) {
     return (
       <ConnectWalletButton className="w-full bg-accent-500 text-primary-800 hover:bg-accent-600">
         Connect wallet to claim your airdrops

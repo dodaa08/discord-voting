@@ -3,7 +3,7 @@
 import React, { useCallback, useState } from "react";
 import TradeButton from "./PlaceTradeButton";
 import TradeInfoCard from "./TradeInfoCard";
-import { useUser } from "@account-kit/react";
+import { usePrivy } from "@privy-io/react-auth";
 import { formatUnits, parseEther, parseUnits } from "viem";
 import { useBalance, useContractRead } from "wagmi";
 import ConnectWalletButton from "~~/components/common/ConnectWalletButton";
@@ -26,7 +26,7 @@ function Trade({
   const { metadata, isLoading, error, refetch } = useTokenStore();
   const tokenAddress = "0xeE3F0850e16eC987EFeEbdc0Ca847a25042e43d0";
 
-  const user = useUser();
+  const { authenticated, user } = usePrivy();
   const [amount, setAmount] = useState("");
 
   const { data: ethBuyQuote } = useContractRead({
@@ -87,18 +87,18 @@ function Trade({
 
   // Fetch ETH balance for buy
   const { data: ethBalance } = useBalance({
-    address: user?.address,
+    address: user?.wallet?.address,
     query: {
-      enabled: tradeType === "buy" && !!user?.address,
+      enabled: tradeType === "buy" && !!user?.wallet?.address,
     },
     unit: "wei",
   });
 
   const { data: tokenBalance } = useBalance({
-    address: user?.address,
+    address: user?.wallet?.address,
     token: tokenAddress as string,
     query: {
-      enabled: tradeType === "sell" && !!user?.address && !!tokenAddress,
+      enabled: tradeType === "sell" && !!user?.wallet?.address && !!tokenAddress,
     },
     unit: "wei",
   });
@@ -109,7 +109,7 @@ function Trade({
   console.log("tradeType", buyQuote, sellQuote);
 
   const handlePercentageClick = (percentage: string) => {
-    if (!user?.address) return;
+    if (!user?.wallet?.address) return;
 
     const balance = tradeType === "buy" ? ethBalance?.value : tokenBalance?.value;
     const tokenDecimals = decimals || 18;
@@ -176,16 +176,16 @@ function Trade({
         </div>
       </div>
 
-      {user?.address ? (
+      {user?.wallet?.address ? (
         <TradeButton
           tradeType={tradeType}
           amount={amount}
-          userAddress={user?.address as `0x${string}`}
+          userAddress={user?.wallet?.address as `0x${string}`}
           poolAddress={poolAddress as `0x${string}`}
           tokenAddress={tokenAddress}
           refetchData={refetch}
           spenderAddress="0x4c4eabd5fb1d1a7234a48692551eaecff8194ca7"
-          referralAddress={user?.address as `0x${string}`}
+          referralAddress={user?.wallet?.address as `0x${string}`}
           isGraduated={isGraduated || false}
         />
       ) : (

@@ -1,22 +1,10 @@
 import { IBM_Plex_Mono, Manrope } from "next/font/google";
-import localFont from "next/font/local";
-import { headers } from "next/headers";
-import { cookieToInitialState } from "@account-kit/core";
 import "@rainbow-me/rainbowkit/styles.css";
-import Footer from "~~/components/Footer";
-import { Providers } from "~~/components/Providers";
-import Topbar from "~~/components/Topbar";
-import { config } from "~~/config";
+import { ScaffoldEthAppWithProviders } from "~~/components/ScaffoldEthAppWithProviders";
+import { ThemeProvider } from "~~/components/ThemeProvider";
 import "~~/styles/globals.css";
 import { getMetadata } from "~~/utils/scaffold-eth/getMetadata";
-
-const areaNormal = localFont({
-  src: "./fonts/Area_Normal_Black.otf",
-  display: "swap",
-  weight: "900",
-  variable: "--font-area-normal",
-});
-
+import { Suspense } from "react";
 const manrope = Manrope({
   weight: ["400", "500", "600", "700", "800"],
   subsets: ["latin"],
@@ -34,11 +22,14 @@ const ibmPlexMono = IBM_Plex_Mono({
 export const metadata = getMetadata({ title: "CULT", description: "CULT" });
 
 const ScaffoldEthApp = ({ children }: { children: React.ReactNode }) => {
-  const initialState = cookieToInitialState(config, headers().get("cookie") ?? undefined);
   return (
     <html suppressHydrationWarning>
-      <body className={`${manrope.variable} ${ibmPlexMono.variable} ${areaNormal.variable}`}>
-        <Providers initialState={initialState}>{children}</Providers>
+      <body className={`${manrope.variable} ${ibmPlexMono.variable}`}>
+        <ThemeProvider enableSystem>
+        <Suspense fallback={null}>
+          <ScaffoldEthAppWithProviders>{children}</ScaffoldEthAppWithProviders>
+        </Suspense>
+        </ThemeProvider>
       </body>
     </html>
   );
