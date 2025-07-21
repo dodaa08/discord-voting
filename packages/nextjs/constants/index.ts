@@ -1,51 +1,57 @@
 import { CultToken } from "~~/types/types";
 export const BASE_URL = "http://localhost:3000";
 export const BLOCKCHAIN_URL = "https://testnet.monadexplorer.com";
+
+// Centralized token data - only keeping fields actually used in the UI
 export const tokens: CultToken[] = [
   {
-    airdropContract: "0x3C9CC2A582EF6962B08d090D00de3a12DDD1F20C",
-    blockTimestamp: "2025-05-18T20:04:40Z",
-    bondingCurvePercentage: 0,
-    buyTxCount24h: 0,
-    creatorHoldings: 0,
-    holderCount: 4,
+    // Basic token info - essential for identification
     id: "0x83F6Ce3325e85f3A695FeE6Ec9e63c4C6111D5ba",
-    ipfsContent: `{"name":"CLAWNAD","symbol":"CLAWNAD","description":"","imageUrl":"ipfs://QmcyU4KWgs28bBCykUzFgGqkwH59vb7dzqCDjgC7E3Zs32","socials":{"twitter":"x.com/monadverse"}}`,
-    isGraduated: true,
-    isWatchlisted: false,
-    lastTraded: "2025-06-16T01:34:51.961023Z",
-    marketCap: 1144040411960004200,
     name: "CLAWNAD",
-    poolAddress: "0xdC932f1Dd92f3e7307774BF4D11F6dF9439bFe42",
-    sellTxCount24h: 0,
     symbol: "CLAWNAD",
     tokenCreator: "0xb6bbEEd123DC28472FAB2E99D412e697E5A41d4B",
-    topHolders: 0.04,
-    totalAirdropRecipientCount: 4,
-    volume: 710000000000000000,
-    volume24h: 0,
-  },
-  {
-    airdropContract: "0x0fc3FdD1bcC3820F95C75e7Fddbe8513009e6466",
-    blockTimestamp: "2025-05-18T20:04:40Z",
-    bondingCurvePercentage: 0,
-    buyTxCount24h: 0,
-    creatorHoldings: 0,
-    holderCount: 4,
-    id: "0xfd64EB341d7811eFEE1E2A7E1D9a40a4E1de9487",
-    ipfsContent: `{"name":"FROST","symbol":"FROST","description":"","imageUrl":"ipfs://QmcyU4KWgs28bBCykUzFgGqkwH59vb7dzqCDjgC7E3Zs32","socials":{"twitter":"x.com/token2"}}`,
+    
+    // Contract addresses - needed for functionality
+    airdropContract: "0x3C9CC2A582EF6962B08d090D00de3a12DDD1F20C",
+    poolAddress: "0xdC932f1Dd92f3e7307774BF4D11F6dF9439bFe42",
+    
+    // Token status - used for UI conditionals
     isGraduated: true,
     isWatchlisted: false,
-    lastTraded: "2025-06-16T01:34:51.961023Z",
+    
+    // Only metrics displayed in UI
     marketCap: 1144040411960004200,
+    
+    // Timestamp used in UI
+    blockTimestamp: "2025-05-18T20:04:40Z",
+    
+    // Visual elements
+    imageUrl: "/diamondHands.png",
+    description: "The CLAWNAD token represents the diamond hand community on CULT."
+  },
+  {
+    // Basic token info - essential for identification
+    id: "0xfd64EB341d7811eFEE1E2A7E1D9a40a4E1de9487",
     name: "FROST",
-    poolAddress: "0x27bA130832Ea8104101ee7394e29B217A617a0C5",
-    sellTxCount24h: 0,
     symbol: "FROST",
     tokenCreator: "0xb6bbEEd123DC28472FAB2E99D412e697E5A41d4B",
-    topHolders: 0.04,
-    totalAirdropRecipientCount: 4,
-    volume: 710000000000000000,
-    volume24h: 0,
+    
+    // Contract addresses - needed for functionality
+    airdropContract: "0x0fc3FdD1bcC3820F95C75e7Fddbe8513009e6466",
+    poolAddress: "0x27bA130832Ea8104101ee7394e29B217A617a0C5",
+    
+    // Token status - used for UI conditionals
+    isGraduated: true,
+    isWatchlisted: false,
+    
+    // Only metrics displayed in UI
+    marketCap: 1144040411960004200,
+    
+    // Timestamp used in UI
+    blockTimestamp: "2025-05-18T20:04:40Z",
+    
+    // Visual elements
+    imageUrl: "/diamondHands.png",
+    description: "The FROST token represents the cool side of the CULT ecosystem."
   }
 ];
