@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useRef, useEffect } from "react";
+import React, { useRef } from "react";
 import Image from "next/image";
 import CoinHeader from "../CoinHeader";
-import { formatDistanceToNow } from "date-fns";
 import TradeInfo from "~~/components/coin/BuyNSell";
 import TradeInfoDialog from "~~/components/coin/BuyNSell/TradeInfoDialog";
 import { Dialog, DialogContent, DialogTrigger } from "~~/components/common/Dialog";
@@ -15,45 +14,8 @@ import { Button } from "~~/components/common/button";
 import { cn, formatWeiValues } from "~~/lib/utils";
 import { useTokenStore } from "~~/stores/tokenStore";
 import { CultToken, TradeOptions, TokenMetadata } from "~~/types/types";
-import { parseIPFSMetadata } from "~~/utils/externalAPIs/ipfs";
 
 const MINIMUM_MARKETCAP_USD = 100000;
-
-// Dummy metadata
-const dummyMetadata = {
-  imageUrl: "/diamondHands.png",
-  socials: {
-    twitter: "https://twitter.com/example",
-    website: "https://example.com",
-  },
-};
-
-const subgraphDataFromQuery = {
-  id: "0xeE3F0850e16eC987EFeEbdc0Ca847a25042e43d0",
-  tokenCreator: "0xb6bbEEd123DC28472FAB2E99D412e697E5A41d4B",
-  name: "Token 1",
-  symbol: "AWS",
-  ipfsContent:
-    '{"name":"salmonad","symbol":"SAL","description":"","imageUrl":"ipfs://QmcyU4KWgs28bBCykUzFgGqkwH59vb7dzqCDjgC7E3Zs32","socials":{"twitter":"x.com/monadverse"}}',
-  holderCount: 4,
-  marketCap: 1144040411960004200,
-  marketCap24hr: 0,
-  volume: 710000000000000000,
-  volume24h: 0,
-  totalAirdropRecipientCount: 4,
-  creatorHoldings: 0,
-  topHolders: 0.04,
-  buyTxCount24h: 0,
-  sellTxCount24h: 0,
-  lastTraded: "2025-06-16T01:34:51.961023Z",
-  bondingCurvePercentage: 0,
-  isGraduated: true,
-  blockTimestamp: "2025-07-25T20:04:40Z",
-  poolAddress: "0xe4b79D81566cD7fFB598564f395f924aC1A47c28",
-  airdropContract: "0xfBc2E5c07F91EBDD576236E68977EB77C7B71E14",
-  tradeCount: 10,
-  isWatchlisted: false,
-};
 
 const CoinCard = ({ className, stage, token }: { className?: string; stage: "Upcoming" | "Prebuy" | "Graduated"; token: CultToken }) => {
   const containerRef = useRef<HTMLElement>(null);
@@ -64,15 +26,16 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Upc
   // Function to set token data when opening trade dialog
   const handleTradeDialogOpen = () => {
     setTokenAddress(token.id as `0x${string}`);
-    const ipfsMetadata = token.ipfsContent ? parseIPFSMetadata(token.ipfsContent) : null;
+    
+    // Create metadata from our centralized token data
     const metadata: TokenMetadata = {
-      name: token.name || ipfsMetadata?.name || "",
-      description: ipfsMetadata?.description || "",
-      image: ipfsMetadata?.imageUrl || "",
-      tokenAddress: token.id as `0x${string}`,
-      socials: ipfsMetadata?.socials,
-      symbol: token.symbol || ipfsMetadata?.symbol || "",
+      name: token.name,
+      description: token.description || "",
+      image: token.imageUrl || "/diamondHands.png", // Use the direct image URL
+      tokenAddress: token.id,
+      symbol: token.symbol,
     };
+    
     setMetadata(metadata);
   };
 
@@ -92,8 +55,8 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Upc
             <Image
               width={280}
               height={280}
-              src={dummyMetadata.imageUrl}
-              alt="Token Logo"
+              src={token.imageUrl || "/diamondHands.png"}
+              alt={`${token.name} Logo`}
               className="bg-black w-full aspect-square object-cover duration-300 transition-transform rounded-sm"
             />
             <div className="absolute h-full w-full bg-black/10 top-0 rounded-sm" />
@@ -113,7 +76,7 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Upc
             symbol={token.symbol}
             tokenId={token.id}
             creatorId={token.tokenCreator}
-            age={subgraphDataFromQuery.blockTimestamp}
+            age={token.blockTimestamp}
             isWatchlisted={token.isWatchlisted}
           />
         </div>
@@ -174,15 +137,15 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Upc
                   <TabsContent value="buy">
                     <TradeInfo
                       tradeType={TradeOptions.BUY}
-                      isGraduated={subgraphDataFromQuery?.isGraduated}
-                      poolAddress={subgraphDataFromQuery?.poolAddress as `0x${string}`}
+                      isGraduated={token.isGraduated}
+                      poolAddress={token.poolAddress as `0x${string}`}
                     />
                   </TabsContent>
                   <TabsContent value="sell">
                     <TradeInfo
                       tradeType={TradeOptions.SELL}
-                      isGraduated={subgraphDataFromQuery?.isGraduated}
-                      poolAddress={subgraphDataFromQuery?.poolAddress as `0x${string}`}
+                      isGraduated={token.isGraduated}
+                      poolAddress={token.poolAddress as `0x${string}`}
                     />
                   </TabsContent>
                 </Tabs>

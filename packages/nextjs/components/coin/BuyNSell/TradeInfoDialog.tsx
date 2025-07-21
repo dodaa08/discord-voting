@@ -4,6 +4,7 @@ import React from "react";
 import AirdropSection from "../AirdropSection";
 import { Dialog, DialogContent, DialogTrigger } from "~~/components/common/Dialog";
 import HoverButton from "~~/components/common/HoverButton";
+import { tokens } from "~~/constants";
 import { useTokenStore } from "~~/stores/tokenStore";
 import { TokenMetadata, TradeOptions } from "~~/types/types";
 
@@ -24,30 +25,16 @@ const TradeInfoDialog = ({
     if (open) {
       setTokenAddress(tokenAddress);
       
-      // Hardcoded token metadata based on token address
-      let symbol = "";
-      let name = "";
+      // Find the token in our centralized data
+      const token = tokens.find(t => t.id === tokenAddress);
       
-      // Set hardcoded values based on token address
-      if (tokenAddress === "0x83F6Ce3325e85f3A695FeE6Ec9e63c4C6111D5ba") {
-        symbol = "CLAWNAD";
-        name = "CLAWNAD";
-      } else if (tokenAddress === "0xfd64EB341d7811eFEE1E2A7E1D9a40a4E1de9487") {
-        symbol = "FROST";
-        name = "FROST";
-      } else {
-        // Default fallback
-        symbol = "CULT";
-        name = "Cult Token";
-      }
-      
+      // Create metadata from our centralized token data
       const metadata: TokenMetadata = {
-        name: name,
-        description: "",
-        image: null,
+        name: token?.name || "Unknown Token",
+        description: token?.description || "",
+        image: token?.imageUrl || "/diamondHands.png",
         tokenAddress,
-        socials: {},
-        symbol: symbol,
+        symbol: token?.symbol || "UNKNOWN",
       };
 
       setMetadata(metadata);

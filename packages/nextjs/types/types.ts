@@ -39,27 +39,33 @@ export type Comment = {
 };
 
 export type CultToken = {
-  airdropContract: string;
-  blockTimestamp: string;
-  bondingCurvePercentage: number;
-  buyTxCount24h: number;
-  creatorHoldings: number;
-  holderCount: number;
+  // Required fields (actually used in the UI)
   id: `0x${string}`;
-  ipfsContent: string;
-  isGraduated: boolean;
-  isWatchlisted: boolean;
-  lastTraded: string;
-  marketCap: number;
   name: string;
-  poolAddress: string;
-  sellTxCount24h: number;
   symbol: string;
   tokenCreator: string;
-  topHolders: number;
-  totalAirdropRecipientCount: number;
-  volume: number;
-  volume24h: number;
+  airdropContract: string;
+  poolAddress: string;
+  isGraduated: boolean;
+  isWatchlisted: boolean;
+  marketCap: number;
+  blockTimestamp: string;
+  imageUrl?: string;
+  description?: string;
+  
+  // Optional fields (not currently used in UI)
+  bondingCurvePercentage?: number;
+  buyTxCount24h?: number;
+  creatorHoldings?: number;
+  holderCount?: number;
+  ipfsContent?: string;
+  lastTraded?: string;
+  sellTxCount24h?: number;
+  topHolders?: number;
+  totalAirdropRecipientCount?: number;
+  volume?: number;
+  volume24h?: number;
+  socials?: SocialLink;
 };
 
 export interface TokenMetadata {
@@ -67,8 +73,8 @@ export interface TokenMetadata {
   description: string;
   image: string | File | null;
   tokenAddress: `0x${string}`;
-  socials?: SocialLink;
   symbol: string; // Add symbol to metadata for consistency
+  socials?: SocialLink;
   marketCap?: string;
   price?: string;
   circulatingSupply?: string;
