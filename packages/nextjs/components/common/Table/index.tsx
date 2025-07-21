@@ -4,10 +4,12 @@ import "./table.css";
 type TableProps = {
   columns?: TableColumnInterface[];
   values?: TableValueInterface[];
+  highlightedRowId?: string;
 };
 
-const Table = ({ columns = [], values = [] }: TableProps) => {
+const Table = ({ columns = [], values = [], highlightedRowId }: TableProps) => {
   const buildRow = (values: TableValueInterface, index: number) => {
+    const isHighlighted = highlightedRowId && values.id === highlightedRowId;
     return (
       <tr
         key={index}
@@ -24,6 +26,11 @@ const Table = ({ columns = [], values = [] }: TableProps) => {
           } else if (position === 3) {
             gradient = "from-transparent to-yellow-500/20";
             border = "border-yellow-500/20";
+          }
+
+          // Add highlight class if this row matches the highlighted ID
+          if (isHighlighted) {
+            return `border-b ${border} last-of-type:border-0 bg-accent-500/20 border-accent-500/50 animate-pulse-subtle`;
           }
 
           return `border-b ${border} last-of-type:border-0 bg-gradient-to-r hover:bg-white/5 transition-colors ${gradient}`;
