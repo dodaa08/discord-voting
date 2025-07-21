@@ -1,0 +1,347 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { Check, Target, Trophy, Zap, Shield, Star, TrendingUp, Clock, DollarSign, Users, Gem, Award, ChevronRight, Info } from "lucide-react";
+import { usePrivy } from "@privy-io/react-auth";
+import HoverButton from "../common/HoverButton";
+import { useGetAccount } from "~~/hooks/api-hooks";
+import { Spinner } from "../common/Spinner";
+
+// Factor cards for reputation system
+const ReputationFactors = [
+  {
+    icon: <Clock className="w-[1.8rem] h-[1.8rem] text-white/70" />,
+    title: "Early Entry",
+    description: "Entry timing relative to token launch and holder count",
+    impact: "High",
+    tip: "First 100 holders receive maximum scoring weight"
+  },
+  {
+    icon: <Shield className="w-[1.8rem] h-[1.8rem] text-white/70" />,
+    title: "Hold Duration",
+    description: "Length of time maintaining token positions",
+    impact: "Critical",
+    tip: "Extended holding periods compound reputation scores"
+  },
+  {
+    icon: <Target className="w-[1.8rem] h-[1.8rem] text-white/70" />,
+    title: "Trading Behavior",
+    description: "Analysis of transaction patterns and frequency",
+    impact: "Medium",
+    tip: "Consistent, organic patterns outperform automated strategies"
+  },
+  {
+    icon: <TrendingUp className="w-[1.8rem] h-[1.8rem] text-white/70" />,
+    title: "Volume Commitment",
+    description: "Total trading volume and position sizing",
+    impact: "High",
+    tip: "Substantial positions demonstrate ecosystem commitment"
+  },
+  {
+    icon: <DollarSign className="w-[1.8rem] h-[1.8rem] text-white/70" />,
+    title: "Exit Strategy",
+    description: "Sell timing and percentage of holdings liquidated",
+    impact: "Medium",
+    tip: "Gradual position management preferred over full exits"
+  },
+  {
+    icon: <Gem className="w-[1.8rem] h-[1.8rem] text-white/70" />,
+    title: "Portfolio Composition",
+    description: "Diversification and allocation strategy analysis",
+    impact: "High",
+    tip: "Balanced exposure with concentrated conviction positions"
+  }
+];
+
+// Journey steps
+const JourneySteps = [
+  {
+    step: 1,
+    title: "Connect Your Wallet",
+    description: "Connect your wallet to start participating in the reputation system",
+    icon: <Users className="w-[3rem] h-[3rem] text-accent-500" />,
+    action: "Get Started"
+  },
+  {
+    step: 2,
+    title: "Buy and Hold",
+    description: "Purchase tokens early and maintain long-term positions",
+    icon: <Shield className="w-[3rem] h-[3rem] text-blue-500" />,
+    action: "Start Trading"
+  },
+  {
+    step: 3,
+    title: "Build Reputation",
+    description: "Your trading behavior is continuously analyzed to build your reputation score",
+    icon: <Zap className="w-[3rem] h-[3rem] text-purple-500" />,
+    action: "Learn More"
+  },
+  {
+    step: 4,
+    title: "Climb the Leaderboard",
+    description: "Watch your reputation grow as you climb the global rankings",
+    icon: <Trophy className="w-[3rem] h-[3rem] text-gold-500" />,
+    action: "View Rankings"
+  },
+  {
+    step: 5,
+    title: "Earn Airdrops for Upcoming Tokens",
+    description: "Top 5000 reputation holders receive airdrops for new token launches",
+    icon: <Award className="w-[3rem] h-[3rem] text-green-500" />,
+    action: "Check Eligibility"
+  }
+];
+
+// Diamond hands benefits
+const DiamondHandsBenefits = [
+  "Higher reputation multipliers for future trades",
+  "Airdrop eligibility for Diamond Hand list addresses",
+  "Recognition in Hall of Fame",
+  "Rewards and community privileges",
+  "Enhanced portfolio tracking and analytics upon CULT platform launch"
+];
+
+const GuideTab = () => {
+  const { user, authenticated } = usePrivy();
+  const accountAddress = user?.wallet?.address;
+  const { data: accountData, loading: isLoadingAccount } = useGetAccount(accountAddress || "");
+  
+  const [activeSection, setActiveSection] = useState<string>("overview");
+
+  const ReputationScoreCard = () => (
+    <div className="bg-gradient-to-br from-accent-500/10 to-accent-600/5 border border-accent-500/20 rounded-lg p-[2.4rem] text-center">
+      <div className="flex flex-col items-center gap-[1.6rem]">
+        <div className="w-[6rem] h-[6rem] rounded-full bg-gradient-to-br from-accent-500 to-accent-600 flex items-center justify-center">
+          <Trophy className="w-[3rem] h-[3rem] text-black" />
+        </div>
+        <div>
+          <h3 className="text-[1.8rem] font-semibold text-white mb-[0.8rem]">Your Reputation Score</h3>
+          {authenticated && accountAddress ? (
+            <div className="flex flex-col items-center gap-[0.8rem]">
+              {isLoadingAccount ? (
+                <Spinner className="w-[2.4rem] h-[2.4rem]" />
+              ) : (
+                <p className="text-[3.2rem] font-bold text-accent-500">
+                  {(accountData?.reputation ?? 0).toLocaleString()}
+                </p>
+              )}
+              <p className="text-white/70">Target: Top 5,000 for airdrop eligibility</p>
+            </div>
+          ) : (
+            <div className="text-white/70">
+              <p className="mb-[1.6rem]">Connect your wallet to see your reputation score</p>
+              <HoverButton>Connect Wallet</HoverButton>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+
+  const FactorCard = ({ factor, index }: { factor: typeof ReputationFactors[0], index: number }) => (
+    <div className="bg-white/[0.02] border border-white/[0.08] rounded-lg p-[2rem] hover:bg-white/[0.04] transition-all duration-200 relative">
+      <div className="absolute -left-3 top-6 w-6 h-6 bg-accent-500 rounded-full flex items-center justify-center text-black text-sm font-bold">
+        {index + 1}
+      </div>
+      <div className="flex items-center gap-[1.2rem] mb-[1rem]">
+        {factor.icon}
+        <div className="flex-1">
+          <div className="flex items-center gap-[1rem] mb-[0.4rem]">
+            <h4 className="font-medium text-[1.4rem] text-white">{factor.title}</h4>
+            <span className={`text-[0.9rem] px-[0.6rem] py-[0.2rem] rounded-sm font-medium border ${
+              factor.impact === "Critical" ? "bg-red-500/10 border-red-500/30 text-red-400" :
+              factor.impact === "High" ? "bg-orange-500/10 border-orange-500/30 text-orange-400" :
+              "bg-blue-500/10 border-blue-500/30 text-blue-400"
+            }`}>
+              {factor.impact}
+            </span>
+          </div>
+          <p className="text-white/60 text-[1.2rem] mb-[0.8rem]">{factor.description}</p>
+          <p className="text-white/50 text-[1.1rem] italic">{factor.tip}</p>
+        </div>
+      </div>
+    </div>
+  );
+
+  const JourneyCard = ({ step }: { step: typeof JourneySteps[0] }) => (
+    <div className="bg-white/5 border border-white/10 rounded-xl p-[2.4rem] text-center hover:bg-white/10 transition-all">
+      <div className="flex flex-col items-center gap-[1.6rem]">
+        <div className="relative">
+          <div className="w-[6rem] h-[6rem] rounded-full bg-gradient-to-br from-white/10 to-white/5 border border-white/20 flex items-center justify-center">
+            {step.icon}
+          </div>
+          <div className="absolute -top-2 -right-2 w-[2.4rem] h-[2.4rem] bg-accent-500 rounded-full flex items-center justify-center">
+            <span className="text-black font-bold text-[1.2rem]">{step.step}</span>
+          </div>
+        </div>
+        <div>
+          <h4 className="font-bold text-[1.8rem] text-white mb-[0.8rem]">{step.title}</h4>
+          <p className="text-white/70 mb-[1.6rem] leading-relaxed">{step.description}</p>
+          <HoverButton 
+            variant="outline" 
+            size="sm"
+            className="border-accent-500/50 text-accent-500 hover:bg-accent-500 hover:text-black"
+          >
+            {step.action}
+            <ChevronRight className="w-[1.6rem] h-[1.6rem]" />
+          </HoverButton>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="w-[960px] mx-auto">
+      {/* <h2 className="font-bold text-[3.2rem] mb-[3.2rem] text-center">
+        <span>Platform Guide</span>
+      </h2> */}
+
+      <div className="space-y-[3.2rem]">
+        {/* Hero Section */}
+        <section>
+          <div className="bg-white/[0.02] border border-white/[0.08] rounded-lg p-[3rem] text-center">
+            <h3 className="text-[2.4rem] font-light text-white mb-[1.6rem] tracking-tight">
+              CULT Reputation System
+            </h3>
+            <p className="text-[1.5rem] text-white/60 max-w-[700px] mx-auto leading-relaxed mb-[2.4rem] font-light">
+              A sophisticated analysis platform that evaluates trading behavior to identify and reward strategic long-term participants. 
+              Reputation scores determine eligibility for exclusive benefits and future token allocations.
+            </p>
+            <div className="bg-white/[0.02] border border-white/[0.06] rounded p-[2rem] max-w-[600px] mx-auto">
+              <p className="text-[1.3rem] text-white/50 font-light leading-relaxed">
+                <span className="text-white/70 font-normal">Experimental Phase:</span> This initial deployment focuses on algorithm refinement 
+                and community building ahead of the full platform launch.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Platform Journey */}
+        <section className="space-y-[2rem]">
+          <div className="text-center">
+            <h3 className="text-[2rem] font-semibold text-white mb-[1.2rem]">
+              How to Get Started
+            </h3>
+            <p className="text-[1.3rem] text-white/60 max-w-[600px] mx-auto">
+              Follow these steps to participate in the reputation system and qualify for future airdrops
+            </p>
+          </div>
+          
+          <div className="space-y-[1.2rem]">
+            {JourneySteps.map((step, index) => (
+              <div key={index} className="bg-white/5 border border-white/10 rounded-lg p-[1.6rem]">
+                <div className="flex items-center gap-[1.2rem]">
+                  <div className="w-[4rem] h-[4rem] rounded-lg bg-white/10 flex items-center justify-center flex-shrink-0">
+                    <span className="text-accent-500 font-bold">{step.step}</span>
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="font-semibold text-[1.4rem] text-white mb-[0.4rem]">{step.title}</h4>
+                    <p className="text-white/60 text-[1.2rem]">{step.description}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Current Reputation */}
+        <section>
+          <ReputationScoreCard />
+        </section>
+
+        {/* How Reputation Works */}
+        <section className="space-y-[2.4rem]">
+          <div className="text-center">
+            <h3 className="text-[2.2rem] font-medium text-white mb-[1rem]">
+              Reputation Scoring Framework
+            </h3>
+            <p className="text-[1.4rem] text-white/50 max-w-[650px] mx-auto font-light leading-relaxed">
+              Our proprietary analysis engine evaluates trading behavior across multiple dimensions. 
+              The following factors contribute to your overall reputation score:
+            </p>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-[1.6rem]">
+            {ReputationFactors.map((factor, index) => (
+              <FactorCard key={index} factor={factor} index={index} />
+            ))}
+          </div>
+
+          <div className="bg-white/[0.02] border border-white/[0.08] rounded-lg p-[2.4rem] mt-[2rem]">
+            <div className="flex items-center gap-[1.2rem] mb-[1.6rem]">
+              <Zap className="w-[2rem] h-[2rem] text-white/60" />
+              <h4 className="text-[1.7rem] font-medium text-white">Continuous Analysis</h4>
+            </div>
+            <p className="text-white/60 text-[1.4rem] leading-relaxed font-light">
+              The reputation engine processes transaction data in real-time, applying sophisticated algorithms to identify 
+              patterns that distinguish strategic long-term participants from short-term opportunistic behavior. 
+              All scoring is automated and objective, based on verifiable on-chain activity.
+            </p>
+          </div>
+        </section>
+
+        {/* Diamond Hands Benefits */}
+        <section className="space-y-[2rem]">
+          <div className="text-center">
+            <h3 className="text-[2rem] font-semibold text-white mb-[1.2rem]">
+              Diamond Hands List (Top 5000 Users)
+            </h3>
+            <p className="text-[1.3rem] text-white/60 max-w-[600px] mx-auto">
+              Users ranked in the top 5000 by reputation score qualify for the following benefits
+            </p>
+          </div>
+
+          <div className="bg-white/5 rounded-lg p-[2rem] border border-white/10">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-[2rem]">
+              <div className="space-y-[1rem]">
+                {DiamondHandsBenefits.map((benefit, index) => (
+                  <div key={index} className="flex items-start gap-[1rem]">
+                    <Check className="w-[1.6rem] h-[1.6rem] text-accent-500 flex-shrink-0 mt-[0.2rem]" />
+                    <p className="text-white/80 text-[1.3rem]">{benefit}</p>
+                  </div>
+                ))}
+              </div>
+              
+              <div className="bg-white/5 rounded-lg p-[1.6rem] border border-white/10">
+                <h5 className="text-[1.5rem] font-semibold text-white mb-[1rem]">Current Objective</h5>
+                <p className="text-white/60 text-[1.2rem] mb-[1.5rem]">
+                  Maintain strategic long-term positions and avoid short-term trading patterns to maximize your reputation score.
+                </p>
+                <Link href="/leaderboards">
+                  <HoverButton size="sm" className="w-full">
+                    View Leaderboards
+                  </HoverButton>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Call to Action */}
+        <section className="text-center bg-white/5 rounded-lg p-[2rem] border border-white/10">
+          <h3 className="text-[1.8rem] font-semibold text-white mb-[1rem]">
+            Getting Started
+          </h3>
+          <p className="text-[1.3rem] text-white/60 mb-[1.5rem] max-w-[500px] mx-auto">
+            Begin building your reputation by making strategic token investments and maintaining long-term positions.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-[1.2rem] justify-center">
+            <Link href="/tokens">
+              <HoverButton>
+                View Tokens
+              </HoverButton>
+            </Link>
+            <Link href="/leaderboards">
+              <HoverButton variant="outline">
+                View Rankings
+              </HoverButton>
+            </Link>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+};
+
+export default GuideTab; 

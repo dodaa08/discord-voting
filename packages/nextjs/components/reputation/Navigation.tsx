@@ -8,6 +8,7 @@ const navItems = [
   { href: "/", label: "Overview" },
   { href: "/tokens", label: "Tokens" },
   { href: "/leaderboards", label: "Leaderboards" },
+  { href: "/guide", label: "Guide" },
 ];
 
 const Navigation = () => {
