@@ -15,6 +15,7 @@ export default function Topbar() {
           </Link>
           <AirdropProbability />
           <CheckEligibility />
+         
         </div>
         <div className="flex gap-5 items-stretch">
         <PrivyLoginButton />

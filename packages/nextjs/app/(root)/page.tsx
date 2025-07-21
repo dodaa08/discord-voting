@@ -8,6 +8,7 @@ import UpcomingMarquee from "~~/components/reputation/UpcomingMarquee";
 import { BlockieAvatar } from "~~/components/scaffold-eth";
 import { tokens } from "~~/constants";
 import { StarIcon, TrophyOutlineIcon, ZapIcon } from "~~/icons/symbols";
+import AddTokenButton from "~~/components/common/AddTokenButton";
 
 // Mock leaderboard data
 const mockLeaderboardData = [
@@ -119,6 +120,9 @@ const ReputationPage = () => {
         <UpcomingTokensSection />
         <LeaderboardsPreviewSection />
       </div>
+
+      <AddTokenButton/>
+      
     </div>
   );
 };
