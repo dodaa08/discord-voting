@@ -5,7 +5,7 @@ import { LogoLightTextSvg } from "~~/icons/logos";
 
 function Footer() {
   return (
-    <footer className="border-t border-white/10 py-[3.2rem] md:py-[6rem] flex flex-col gap-[2.4rem] md:gap-[4rem] items-center justify-center mt-0 md:mt-[8rem]">
+    <footer className="border-t border-white/10 py-[3.2rem] md:py-[6rem] flex flex-col gap-[2.4rem] md:gap-[4rem] items-center justify-center sm:mt-[8rem] mt-[3.2rem]">
       <LogoLightTextSvg />
       <Navbar navItems={[...routerItemsList, ...contentPagesList]} />
       <div className="flex justify-center md:justify-between  border-t border-white/10 w-4/5 pt-[1.2rem] md:pt-[4rem]">

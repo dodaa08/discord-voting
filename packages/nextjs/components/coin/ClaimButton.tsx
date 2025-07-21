@@ -5,12 +5,12 @@ import ConnectWalletButton from "../common/ConnectWalletButton";
 import HoverButton from "../common/HoverButton";
 import { Spinner } from "../common/Spinner";
 import { usePrivy } from "@privy-io/react-auth";
-import { useContractReads, useWriteContract } from "wagmi";
 import { readContract } from "@wagmi/core";
-import { wagmiConfig } from "~~/services/web3/wagmiConfig";
+import { useContractReads, useWriteContract } from "wagmi";
 import { AirdropContractABI } from "~~/constants/abis";
-import { useTransactor } from "~~/hooks/scaffold-eth/useTransactor";
 import { getMerkleProof } from "~~/hooks/api-hooks";
+import { useTransactor } from "~~/hooks/scaffold-eth/useTransactor";
+import { wagmiConfig } from "~~/services/web3/wagmiConfig";
 
 interface AirdropButtonProps {
   airdropAddress: `0x${string}`;
@@ -51,10 +51,7 @@ export default function AirdropButton({ airdropAddress, tokenAddress, onSuccess 
     fetchData();
   }, [user?.wallet?.address, tokenAddress, airdropAddress]);
 
-  const {
-    data: onchainData,
-    isLoading: onchainLoading,
-  } = useContractReads({
+  const { data: onchainData, isLoading: onchainLoading } = useContractReads({
     contracts: [
       {
         address: airdropAddress,
@@ -94,7 +91,7 @@ export default function AirdropButton({ airdropAddress, tokenAddress, onSuccess 
           abi: AirdropContractABI,
           functionName: "claim",
           args: [merkleProof],
-        })
+        }),
       );
 
       onSuccess?.();
@@ -108,7 +105,7 @@ export default function AirdropButton({ airdropAddress, tokenAddress, onSuccess 
   if (!user?.wallet?.address) {
     return (
       <ConnectWalletButton className="w-full bg-accent-500 text-primary-800 hover:bg-accent-600">
-        Connect wallet to claim your airdrops
+        Connect wallet to claim{" "}
       </ConnectWalletButton>
     );
   }
@@ -126,11 +123,7 @@ export default function AirdropButton({ airdropAddress, tokenAddress, onSuccess 
   }
 
   return (
-    <HoverButton
-      className="w-full group"
-      handleOnClick={handleClaim}
-      disabled={isButtonDisabled || isLoading}
-    >
+    <HoverButton className="w-full group" handleOnClick={handleClaim} disabled={isButtonDisabled || isLoading}>
       <div className="flex gap-[0.8rem] items-center justify-center">
         {isLoading ? (
           <>

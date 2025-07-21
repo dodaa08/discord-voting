@@ -1,10 +1,11 @@
+import { Suspense } from "react";
 import { IBM_Plex_Mono, Manrope } from "next/font/google";
 import "@rainbow-me/rainbowkit/styles.css";
 import { ScaffoldEthAppWithProviders } from "~~/components/ScaffoldEthAppWithProviders";
 import { ThemeProvider } from "~~/components/ThemeProvider";
 import "~~/styles/globals.css";
 import { getMetadata } from "~~/utils/scaffold-eth/getMetadata";
-import { Suspense } from "react";
+
 const manrope = Manrope({
   weight: ["400", "500", "600", "700", "800"],
   subsets: ["latin"],
@@ -26,9 +27,9 @@ const ScaffoldEthApp = ({ children }: { children: React.ReactNode }) => {
     <html suppressHydrationWarning>
       <body className={`${manrope.variable} ${ibmPlexMono.variable}`}>
         <ThemeProvider enableSystem>
-        <Suspense fallback={null}>
-          <ScaffoldEthAppWithProviders>{children}</ScaffoldEthAppWithProviders>
-        </Suspense>
+          <Suspense fallback={null}>
+            <ScaffoldEthAppWithProviders>{children}</ScaffoldEthAppWithProviders>
+          </Suspense>
         </ThemeProvider>
       </body>
     </html>

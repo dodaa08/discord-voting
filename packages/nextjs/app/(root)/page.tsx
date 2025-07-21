@@ -2,13 +2,12 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-
+import AddTokenButton from "~~/components/common/AddTokenButton";
 import CoinCard from "~~/components/home/DiscoverCoins/CoinCard";
 import UpcomingMarquee from "~~/components/reputation/UpcomingMarquee";
 import { BlockieAvatar } from "~~/components/scaffold-eth";
 import { tokens } from "~~/constants";
 import { StarIcon, TrophyOutlineIcon, ZapIcon } from "~~/icons/symbols";
-import AddTokenButton from "~~/components/common/AddTokenButton";
 
 // Mock leaderboard data
 const mockLeaderboardData = [
@@ -72,7 +71,7 @@ const FeaturedTokensSection = () => (
       <span>Featured</span>
       <span className="text-accent-500">tokens</span>
     </SectionHeader>
-    <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-[1.6rem]">
+    <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-[1.6rem] mx-auto w-fit">
       {tokens.map((token, i) => (
         <CoinCard stage="Upcoming" key={token.id} token={token} rank={i + 1} className={`z-${tokens.length - i}`} />
       ))}
@@ -121,8 +120,7 @@ const ReputationPage = () => {
         <LeaderboardsPreviewSection />
       </div>
 
-      <AddTokenButton/>
-      
+      <AddTokenButton />
     </div>
   );
 };
