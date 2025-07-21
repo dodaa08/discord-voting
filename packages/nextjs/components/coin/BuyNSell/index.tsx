@@ -23,8 +23,7 @@ function Trade({
   poolAddress?: `0x${string}`;
   referralAddress?: string;
 }) {
-  const { metadata, isLoading, error, refetch } = useTokenStore();
-  const tokenAddress = "0xeE3F0850e16eC987EFeEbdc0Ca847a25042e43d0";
+  const { metadata, isLoading, error, refetch, tokenAddress } = useTokenStore();
 
   const { authenticated, user } = usePrivy();
   const [amount, setAmount] = useState("");
@@ -148,8 +147,8 @@ function Trade({
           tokenQuote={
             isGraduated
               ? tradeType === "buy"
-                ? buyQuote
-                : sellQuote
+                ? (buyQuote as bigint | undefined)
+                : (sellQuote as bigint | undefined)
               : tradeType === "buy"
                 ? ethBuyQuote
                 : tokenSellQuote

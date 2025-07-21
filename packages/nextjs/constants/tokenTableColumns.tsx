@@ -66,7 +66,6 @@ export function getColumns({ type = "tokens" }: { type?: "tokens" | "airdroppedT
               tokenAddress={value} 
               isGraduated={false} 
               poolAddress={""}
-              ipfsContent={undefined}
               className={undefined}
             />
             <TradeInfoDialog 
@@ -74,7 +73,6 @@ export function getColumns({ type = "tokens" }: { type?: "tokens" | "airdroppedT
               tokenAddress={value} 
               isGraduated={false} 
               poolAddress={""}
-              ipfsContent={undefined}
               className={undefined}
             />
           </>

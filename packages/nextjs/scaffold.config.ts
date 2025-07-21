@@ -29,7 +29,7 @@ export const monadTestnet = defineChain({
     },
   },
   blockExplorers: {
-    default: { name: "Explorer", url: "https://explorer.monad-testnet.category.xyz" },
+    default: { name: "Monad Explorer", url: "https://testnet.monadexplorer.com" },
   },
   contracts: {
     // multicall3: {

@@ -50,7 +50,6 @@ export const useTransactor = (_walletClient?: WalletClient): TransactionFunc => 
 
     try {
       const network = await walletClient.getChainId();
-      const blockExplorerTxURL = getBlockExplorerTxLink(network, transactionHash ?? "");
 
       notificationId = notification.loading(<TxnNotification message="Awaiting user confirmation" />);
 
@@ -60,6 +59,9 @@ export const useTransactor = (_walletClient?: WalletClient): TransactionFunc => 
           : await walletClient.sendTransaction(tx as SendTransactionParameters);
 
       notification.remove(notificationId);
+      
+      // Generate block explorer URL AFTER we have the transaction hash
+      const blockExplorerTxURL = getBlockExplorerTxLink(network, transactionHash);
 
       notificationId = notification.loading(
         <TxnNotification message="Waiting for transaction to complete." blockExplorerLink={blockExplorerTxURL} />
@@ -91,8 +93,9 @@ export const useTransactor = (_walletClient?: WalletClient): TransactionFunc => 
 
       const message = getParsedError(error);
       if (transactionReceipt?.status === "reverted") {
+        const network = walletClient.chain?.id || await walletClient.getChainId();
         notification.error(
-          <TxnNotification message={message} blockExplorerLink={getBlockExplorerTxLink(walletClient.chain.id, transactionHash!)} />
+          <TxnNotification message={message} blockExplorerLink={getBlockExplorerTxLink(network, transactionHash!)} />
         );
         throw error;
       }

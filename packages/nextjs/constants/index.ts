@@ -11,7 +11,7 @@ export const tokens: CultToken[] = [
     holderCount: 4,
     id: "0x83F6Ce3325e85f3A695FeE6Ec9e63c4C6111D5ba",
     ipfsContent: `{"name":"CLAWNAD","symbol":"CLAWNAD","description":"","imageUrl":"ipfs://QmcyU4KWgs28bBCykUzFgGqkwH59vb7dzqCDjgC7E3Zs32","socials":{"twitter":"x.com/monadverse"}}`,
-    isGraduated: false,
+    isGraduated: true,
     isWatchlisted: false,
     lastTraded: "2025-06-16T01:34:51.961023Z",
     marketCap: 1144040411960004200,

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "./Dialog";
 import HoverButton from "./HoverButton";
 import { Spinner } from "./Spinner";
@@ -15,7 +15,11 @@ import { useTransactor } from "~~/hooks/scaffold-eth";
 import { wagmiConfig } from "~~/services/web3/wagmiConfig";
 import { tokens } from "~~/constants";
 import { toast } from "react-hot-toast";
-const tokenAddress = tokens[0].id;
+
+// Currently using CLAWNAD for eligibility checks
+// Token: 0x83F6Ce3325e85f3A695FeE6Ec9e63c4C6111D5ba
+// Airdrop: 0x3C9CC2A582EF6962B08d090D00de3a12DDD1F20C
+const tokenAddress = tokens[0].id; // CLAWNAD
 const airdropAddress = tokens[0].airdropContract;
 
 const CheckEligibility = () => {
@@ -25,10 +29,25 @@ const CheckEligibility = () => {
   const [canClaim, setCanClaim] = useState(false);
   const [hasClaimed, setHasClaimed] = useState(false);
   const [merkleProof, setMerkleProof] = useState<string[]>([]);
+  const [isPulsing, setIsPulsing] = useState(false);
+  const [wasClicked, setWasClicked] = useState(false);
 
   const { user } = usePrivy();
   const writeTx = useTransactor();
   const { writeContractAsync } = useWriteContract();
+
+  // Add pulsing animation effect that stops after button is clicked
+  useEffect(() => {
+    // Don't set up the interval if the button was already clicked
+    if (wasClicked) return;
+    
+    const pulseInterval = setInterval(() => {
+      setIsPulsing(true);
+      setTimeout(() => setIsPulsing(false), 1000);
+    }, 3000);
+    
+    return () => clearInterval(pulseInterval);
+  }, [wasClicked]);
 
   const triggerConfetti = () => {
     confetti({
@@ -40,6 +59,9 @@ const CheckEligibility = () => {
   };
 
   const handleOpen = async (open: boolean) => {
+    // Mark as clicked to stop the animation
+    setWasClicked(true);
+    
     if (!open) {
       setIsOpen(false);
       setConfettiShown(false);
@@ -81,8 +103,10 @@ const CheckEligibility = () => {
         }),
       ]);
 
-      const canClaimResult = canClaimResp?.[1]?.result ?? false;
-      const hasClaimedResult = hasClaimedResp?.result ?? false;
+      // Extract the correct results from the response
+      // The canClaim function returns a boolean directly
+      const canClaimResult = canClaimResp === true;
+      const hasClaimedResult = hasClaimedResp === true;
 
       setCanClaim(canClaimResult);
       setHasClaimed(hasClaimedResult);
@@ -159,7 +183,7 @@ const CheckEligibility = () => {
           <div className="flex flex-col items-center gap-[0.4rem]">
             <DialogTitle className="text-[2rem]">🎉 Airdrop already claimed!</DialogTitle>
             <DialogDescription className="md:text-[1.4rem] leading-[150%] text-center font-semibold text-white/60">
-              You have already claimed your tokens. Thank you for participating!
+              You have already claimed your airdrop tokens. Thank you for being a part of the Cult!
             </DialogDescription>
           </div>
         </>
@@ -188,7 +212,10 @@ const CheckEligibility = () => {
   return (
     <Dialog onOpenChange={handleOpen} open={isOpen}>
       <DialogTrigger asChild>
-        <HoverButton disabled={isLoading}>
+        <HoverButton 
+          disabled={isLoading} 
+          className={`transition-all ${isPulsing && !wasClicked ? 'scale-110 shadow-glow' : 'scale-100'}`}
+        >
           <div className="flex items-center gap-[0.4rem]">
             <span>Check Eligibility</span>
             {isLoading ? <Spinner /> : <Check className="h-[2rem]" />}

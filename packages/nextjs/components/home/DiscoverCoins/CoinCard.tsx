@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useRef, useEffect } from "react";
 import Image from "next/image";
 import CoinHeader from "../CoinHeader";
 import { formatDistanceToNow } from "date-fns";
@@ -13,7 +13,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "~~/components/common/T
 import { Tooltip, TooltipContent, TooltipTrigger } from "~~/components/common/ToolTip";
 import { Button } from "~~/components/common/button";
 import { cn, formatWeiValues } from "~~/lib/utils";
-import { TradeOptions } from "~~/types/types";
+import { useTokenStore } from "~~/stores/tokenStore";
+import { CultToken, TradeOptions, TokenMetadata, CultTokenPageData } from "~~/types/types";
+import { parseIPFSMetadata } from "~~/utils/externalAPIs/ipfs";
 
 const MINIMUM_MARKETCAP_USD = 100000;
 
@@ -53,10 +55,26 @@ const subgraphDataFromQuery = {
   isWatchlisted: false,
 };
 
-const CoinCard = ({ className, stage, token }: { className?: string; stage: "Upcoming" | "Prebuy" | "Graduated" }) => {
+const CoinCard = ({ className, stage, token }: { className?: string; stage: "Upcoming" | "Prebuy" | "Graduated"; token: CultToken }) => {
   const containerRef = useRef<HTMLElement>(null);
+  const { setTokenAddress, setMetadata } = useTokenStore();
 
   const progress = Math.min((Number(token.marketCap) / MINIMUM_MARKETCAP_USD) * 100, 100);
+
+  // Function to set token data when opening trade dialog
+  const handleTradeDialogOpen = () => {
+    setTokenAddress(token.id as `0x${string}`);
+    const ipfsMetadata = token.ipfsContent ? parseIPFSMetadata(token.ipfsContent) : null;
+    const metadata: TokenMetadata = {
+      name: token.name || ipfsMetadata?.name || "",
+      description: ipfsMetadata?.description || "",
+      image: ipfsMetadata?.imageUrl || "",
+      tokenAddress: token.id as `0x${string}`,
+      socials: ipfsMetadata?.socials,
+      symbol: token.symbol || ipfsMetadata?.symbol || "",
+    };
+    setMetadata(metadata);
+  };
 
   return (
     <article
@@ -140,7 +158,7 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Upc
               <TooltipContent>💡 Token is not graduated yet !!!</TooltipContent>
             </Tooltip>
           ) : (
-            <Dialog>
+            <Dialog onOpenChange={(open) => open && handleTradeDialogOpen()}>
               <DialogTrigger asChild>
                 <HoverButton size="sm" variant="outline">
                   Trade
@@ -171,7 +189,13 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Upc
               </DialogContent>
             </Dialog>
           )}
-          <TradeInfoDialog className="w-full" />
+          <TradeInfoDialog 
+            tradeType={TradeOptions.BUY}
+            tokenAddress={token.id}
+            className="w-full"
+            isGraduated={token.isGraduated}
+            poolAddress={token.poolAddress}
+          />
         </div>
       </div>
     </article>

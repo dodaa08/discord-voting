@@ -55,7 +55,7 @@ const TrendingTokenCard = ({
               creatorId={token.tokenCreator}
               tokenId={token.id}
               symbol={token.symbol}
-              socials={metadata?.socials}
+              // socials prop removed
               age={blockTimeStamp}
               isWatchlisted={token.isWatchlisted}
             />
@@ -70,7 +70,13 @@ const TrendingTokenCard = ({
             <div className="flex items-center justify-between font-semibold text-accent-500 text-[1.4rem] md:text-[2.4rem]">
               <p>{token.bondingCurvePercentage}%</p>
               <div className="space-x-[0.4rem]">
-                <TradeInfoDialog tradeType={TradeOptions.BUY} tokenAddress={token.id} />
+                <TradeInfoDialog 
+                  tradeType={TradeOptions.BUY} 
+                  tokenAddress={token.id} 
+                  isGraduated={token.isGraduated}
+                  poolAddress={token.poolAddress}
+                  className="w-auto"
+                />
                 <HoverButton isLink size="sm" variant="outline" href={`/coin/${token.id}`}>
                   View Details
                 </HoverButton>

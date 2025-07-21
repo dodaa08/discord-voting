@@ -13,9 +13,21 @@ import { AirdropContractABI } from "~~/constants/abis";
 import { fetchAirdrop } from "~~/graphql/graphQlClient2";
 import { useTokenStore } from "~~/stores/tokenStore";
 function AirdropSection() {
-  const { subgraphData, isLoading, metadata } = useTokenStore();
-  const tokenAddress = "0xeE3F0850e16eC987EFeEbdc0Ca847a25042e43d0";
-  const airdropAddress= "0xfBc2E5c07F91EBDD576236E68977EB77C7B71E14";
+  const { subgraphData, isLoading, metadata, tokenAddress } = useTokenStore();
+  
+  // Hardcoded mapping of token addresses to their airdrop contracts
+  const getAirdropAddress = (tokenAddr: string): `0x${string}` => {
+    switch (tokenAddr) {
+      case "0x83F6Ce3325e85f3A695FeE6Ec9e63c4C6111D5ba": // CLAWNAD
+        return "0x3C9CC2A582EF6962B08d090D00de3a12DDD1F20C";
+      case "0xfd64EB341d7811eFEE1E2A7E1D9a40a4E1de9487": // FROST
+        return "0x0fc3FdD1bcC3820F95C75e7Fddbe8513009e6466";
+      default:
+        return "0x3C9CC2A582EF6962B08d090D00de3a12DDD1F20C"; // Default to CLAWNAD
+    }
+  };
+  
+  const airdropAddress = getAirdropAddress(tokenAddress);
   const {user,authenticated} = usePrivy();
   const queryClient = useQueryClient();
 
@@ -29,7 +41,7 @@ function AirdropSection() {
   } = useQuery({
     queryKey: ["airdrop", userAddress, tokenAddress],
     queryFn: () => fetchAirdrop(userAddress, tokenAddress),
-    enabled: authenticated === true && user?.wallet?.address && userAddress.length > 0 && tokenAddress.length > 0,
+    enabled: authenticated === true && !!user?.wallet?.address && userAddress.length > 0 && !!tokenAddress && tokenAddress.length > 0,
   });
 
   // ---------------------------------------------
@@ -43,12 +55,17 @@ function AirdropSection() {
   const { data } = useContractReads({
     contracts: [
       {
-        address: subgraphData?.airdropContract,
+        address: airdropAddress,
         abi: AirdropContractABI,
         functionName: "totalAirdropAmount",
       },
       {
-        address: subgraphData?.airdropContract,
+        address: airdropAddress,
+        abi: AirdropContractABI,
+        functionName: "totalAirdropRecipientCount",
+      },
+      {
+        address: airdropAddress,
         abi: AirdropContractABI,
         functionName: "canClaim",
         args: [userAddress, merkleProof],
@@ -56,12 +73,23 @@ function AirdropSection() {
     ],
     query: {
       enabled:
-        !!subgraphData?.airdropContract && authenticated === true && user?.wallet?.address && userAddress.length > 0 && merkleProof.length > 0,
+        !!airdropAddress && authenticated === true && !!user?.wallet?.address && userAddress.length > 0 && merkleProof.length > 0,
     },
   });
 
-  const claimAmount = data?.[0].result ? Number(formatEther(BigInt(data[0].result.toString()))) / 2 : 0;
-  const canClaim = data?.[1].result ?? false;
+  // Calculate individual claim amount: totalAirdropAmount / totalAirdropRecipientCount
+  const rawClaimAmount = (data?.[0].result && data?.[1].result) 
+    ? (Number(formatEther(BigInt(data[0].result.toString()))) / Number(data[1].result.toString()))
+    : 0;
+  
+  // Format number with commas for thousands and fixed 2 decimal places
+  const claimAmount = rawClaimAmount 
+    ? new Intl.NumberFormat('en-US', { 
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2 
+      }).format(rawClaimAmount)
+    : "0.00";
+  const canClaim = data?.[2].result ?? false;
 
   const claimLoading = (isFetchingProof || isLoading || !metadata) && !proofError;
   const claimReady = !claimLoading;
@@ -74,8 +102,8 @@ function AirdropSection() {
   // 5) Render
   // ---------------------------------------------
   return (
-    <div className="tabs-wrapper gap-0 md:min-h-[20.5rem] justify-between">
-      <div className="p-[0.6rem]">
+    <div className="tabs-wrapper gap-0 md:min-h-[20.5rem] justify-between w-auto">
+      <div className="p-[0.6rem] w-auto">
         <h3 className="font-bold leading-tight text-[1.2rem] md:text-[1.8rem] mb-[1rem]">Airdrop</h3>
 
         {claimLoading && (
@@ -85,12 +113,12 @@ function AirdropSection() {
         )}
 
         {claimReady && (
-          <div className="text-[1rem] md:text-[1.6rem] mb-[0.8rem] md:mb-[1.6rem]">
+          <div className="text-[1rem] md:text-[1.6rem] mb-[0.8rem] md:mb-[1.6rem] w-auto">
             {canClaim ? (
               <p className="flex flex-col">
-                <span className="font-mono leading-none mb-[0.4rem] space-x-[0.4rem]">
-                  <span className="tracking-wider text-[2.4rem] md:text-[5rem]  font-semibold">{claimAmount}</span>
-                  <span className="uppercase">{subgraphData?.symbol}</span>
+                <span className="font-mono leading-none mb-[0.4rem] space-x-[0.4rem] inline-flex items-baseline">
+                  <span className="tracking-wider text-[2.4rem] md:text-[5rem] font-semibold">{claimAmount}</span>
+                  <span className="uppercase">{metadata?.symbol}</span>
                 </span>
                 <span className="text-[1.2rem] text-white/80">( Allocation from this airdrop )</span>
               </p>
@@ -98,12 +126,12 @@ function AirdropSection() {
               <div className="space-y-[0.4rem]">
                 {claimAmount ? (
                   <p className="flex flex-col">
-                    <span className="font-mono leading-none mb-[0.4rem] space-x-[0.4rem] text-white/40">
+                    <span className="font-mono leading-none mb-[0.4rem] space-x-[0.4rem] text-white/40 inline-flex items-baseline">
                       <span className="tracking-wider text-[2.4rem] md:text-[5rem] font-semibold relative">
                         <span>{claimAmount}</span>
                         <span className="inline-block h-[4px] absolute w-full top-1/2 -translate-y-1/2 bg-white right-0"></span>
                       </span>
-                      <span className="uppercase">{subgraphData?.symbol}</span>
+                      <span className="uppercase">{metadata?.symbol}</span>
                     </span>
                     <span className="text-[0.8rem] md:text-[1.2rem] text-white/80">( You have already claimed )</span>
                   </p>

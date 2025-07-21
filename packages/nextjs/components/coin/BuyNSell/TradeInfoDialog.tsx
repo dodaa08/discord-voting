@@ -1,21 +1,18 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React from "react";
 import AirdropSection from "../AirdropSection";
 import { Dialog, DialogContent, DialogTrigger } from "~~/components/common/Dialog";
 import HoverButton from "~~/components/common/HoverButton";
 import { useTokenStore } from "~~/stores/tokenStore";
 import { TokenMetadata, TradeOptions } from "~~/types/types";
-import { parseIPFSMetadata } from "~~/utils/externalAPIs/ipfs";
 
 const TradeInfoDialog = ({
   tokenAddress,
-  ipfsContent,
   className,
 }: {
   tradeType: TradeOptions;
   tokenAddress: `0x${string}`;
-  ipfsContent: string | undefined;
   className: string | undefined;
   isGraduated: boolean;
   poolAddress: string;
@@ -23,29 +20,48 @@ const TradeInfoDialog = ({
 }) => {
   const { setTokenAddress, setMetadata } = useTokenStore();
 
-  useEffect(() => {
-    setTokenAddress(tokenAddress);
-    const ipfsMetadata = ipfsContent ? parseIPFSMetadata(ipfsContent) : null;
-    const metadata: TokenMetadata = {
-      name: ipfsMetadata?.name || "",
-      description: ipfsMetadata?.description || "",
-      image: ipfsMetadata?.imageUrl || "",
-      tokenAddress,
-      socials: ipfsMetadata?.socials,
-      symbol: ipfsMetadata?.symbol || "", // Add symbol to metadata for consistency
-    };
+  const handleDialogOpen = (open: boolean) => {
+    if (open) {
+      setTokenAddress(tokenAddress);
+      
+      // Hardcoded token metadata based on token address
+      let symbol = "";
+      let name = "";
+      
+      // Set hardcoded values based on token address
+      if (tokenAddress === "0x83F6Ce3325e85f3A695FeE6Ec9e63c4C6111D5ba") {
+        symbol = "CLAWNAD";
+        name = "CLAWNAD";
+      } else if (tokenAddress === "0xfd64EB341d7811eFEE1E2A7E1D9a40a4E1de9487") {
+        symbol = "FROST";
+        name = "FROST";
+      } else {
+        // Default fallback
+        symbol = "CULT";
+        name = "Cult Token";
+      }
+      
+      const metadata: TokenMetadata = {
+        name: name,
+        description: "",
+        image: null,
+        tokenAddress,
+        socials: {},
+        symbol: symbol,
+      };
 
-    setMetadata(metadata);
-  }, [setTokenAddress, tokenAddress, ipfsContent, setMetadata]);
+      setMetadata(metadata);
+    }
+  };
 
   return (
-    <Dialog>
+    <Dialog onOpenChange={handleDialogOpen}>
       <DialogTrigger asChild>
         <HoverButton className={className} size="sm">
           <div>Prebuy</div>
         </HoverButton>
       </DialogTrigger>
-      <DialogContent className="bg-primary-300 border-white/20 pt-[2.4rem] border">
+      <DialogContent className="bg-primary-300 border-white/20 pt-[2.4rem] border w-auto min-w-[300px] mx-auto">
         <AirdropSection />
       </DialogContent>
     </Dialog>
