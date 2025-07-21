@@ -79,10 +79,10 @@ function TradeInfoCard({
   // Display symbol based on mode
   const displaySymbol = mode === "buy" ? "TMON" : metadata.symbol;
 
-  console.log(tokenQuote)
+  console.log(tokenQuote);
 
   return (
-    <div className="border border-white/5 bg-white/5 rounded-md p-[0.8rem]  md:py-[1.2rem] md:px-[1.6rem] grid grid-rows-[repeat(2,auto)] gap-y-[1rem] md:gap-y-[1.6rem]">
+    <div className="border border-white/5 bg-white/5 rounded-md p-[0.8rem] md:py-[1.2rem] md:px-[1.6rem] grid grid-rows-[repeat(2,auto)] gap-y-[1rem] md:gap-y-[1.6rem]">
       <div className="grid grid-cols-2 items-start justify-between">
         <input
           type="text"
@@ -92,7 +92,6 @@ function TradeInfoCard({
           className="bg-transparent border-b border-white/20 text-[1.2rem]  md:text-[2rem] text-white outline-none outline "
         />
         <div className="text-[0.6rem] md:text-[1.2rem] font-bold uppercase flex items-center gap-[0.8rem] rounded-full bg-white/5 py-[4px] px-[1.2rem] leading-tight w-fit justify-self-end">
-         
           <span>{displaySymbol}</span>
         </div>
       </div>
@@ -111,8 +110,8 @@ function TradeInfoCard({
         <p className="text-[0.8rem] md:text-[1.2rem] text-white/80">
           Receives:{" "}
           <span className="font-bold">
-          Receive: {Number(formatUnits(tokenQuote ? tokenQuote[0] : 0, decimals || 18)).toFixed(2)}{" "}
-          {mode === "buy" ? metadata.symbol : "ETH"}
+            Receive: {Number(formatUnits(tokenQuote ? tokenQuote[0] : 0, decimals || 18)).toFixed(2)}{" "}
+            {mode === "buy" ? metadata.symbol : "ETH"}
           </span>
         </p>
       </div>

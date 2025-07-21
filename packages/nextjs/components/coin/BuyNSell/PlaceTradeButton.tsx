@@ -1,14 +1,13 @@
 import { useState } from "react";
 import { parseEther } from "viem";
 import { useContractRead, useWriteContract } from "wagmi";
-import { CUSTOM_TOKEN_ABI } from "~~/constants/abis";
 import ErrorMsg from "~~/components/common/ErrorMsg";
 import HoverButton from "~~/components/common/HoverButton";
 import { Spinner } from "~~/components/common/Spinner";
-import { useTransactor } from "~~/hooks/scaffold-eth";
-
-import { TradeOptions } from "~~/types/types";
 import UniswapAbi from "~~/constants/UniswapRouter.json";
+import { CUSTOM_TOKEN_ABI } from "~~/constants/abis";
+import { useTransactor } from "~~/hooks/scaffold-eth";
+import { TradeOptions } from "~~/types/types";
 
 const FEE = 10000; // 1%
 const SQRT_PRICE_LIMIT_X96 = 0n;
@@ -41,12 +40,7 @@ export default function TradeButton({
   const [isPendingSell, setIsPendingSell] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const writeBuyAsyncWithParams = async () => {
-    console.log([
-      tokenAddress,
-      userAddress,
-      0,
-      SQRT_PRICE_LIMIT_X96
-    ]);
+    console.log([tokenAddress, userAddress, 0, SQRT_PRICE_LIMIT_X96]);
     setIsPendingBuy(true);
     try {
       await writeTx(() =>
@@ -55,12 +49,7 @@ export default function TradeButton({
           abi: UniswapAbi.abi,
           functionName: "buy",
           value: parseEther(amount),
-          args: [
-            tokenAddress,
-            userAddress,
-            0,
-            SQRT_PRICE_LIMIT_X96
-          ],
+          args: [tokenAddress, userAddress, 0, SQRT_PRICE_LIMIT_X96],
         }),
       );
       refetchData?.();
@@ -84,7 +73,7 @@ export default function TradeButton({
           abi: CUSTOM_TOKEN_ABI,
           functionName: "approve",
           args: [spenderAddress, amountIn],
-        })
+        }),
       );
 
       // Step 2: Call sell
@@ -93,12 +82,8 @@ export default function TradeButton({
           address: spenderAddress,
           abi: UniswapAbi.abi,
           functionName: "sell",
-          args: [tokenAddress,
-            userAddress,
-            amountIn,
-            0,
-            SQRT_PRICE_LIMIT_X96],
-        })
+          args: [tokenAddress, userAddress, amountIn, 0, SQRT_PRICE_LIMIT_X96],
+        }),
       );
 
       refetchData?.();
@@ -109,15 +94,13 @@ export default function TradeButton({
     setIsPendingSell(false);
   };
 
-
-
   const getButtonConfig = () => {
     if (tradeType === TradeOptions.SELL) {
       if (isPendingApproval) {
-        return { text: "Waiting for Approval", handler: () => { }, disabled: true };
+        return { text: "Waiting for Approval", handler: () => {}, disabled: true };
       }
       if (isPendingSell) {
-        return { text: "Waiting for Confirmation", handler: () => { }, disabled: true };
+        return { text: "Waiting for Confirmation", handler: () => {}, disabled: true };
       }
       return {
         text: isPending ? "Confirm Sale in Wallet" : "Sell Tokens",
@@ -127,7 +110,7 @@ export default function TradeButton({
     }
 
     if (isPendingBuy) {
-      return { text: "Waiting for Confirmation", handler: () => { }, disabled: true };
+      return { text: "Waiting for Confirmation", handler: () => {}, disabled: true };
     }
     return {
       text: isPending ? "Confirm Purchase in Wallet" : "Buy Tokens",
@@ -146,7 +129,7 @@ export default function TradeButton({
       <HoverButton
         className="w-full"
         handleOnClick={buttonConfig.handler}
-      // disabled={buttonConfig.disabled || !amount || Number(amount) <= 0}
+        // disabled={buttonConfig.disabled || !amount || Number(amount) <= 0}
       >
         <div className="flex items-center gap-[0.8rem] ">
           {buttonConfig.text}

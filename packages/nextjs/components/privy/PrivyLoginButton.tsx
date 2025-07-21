@@ -4,10 +4,11 @@ import ConnectWalletButton from "../common/ConnectWalletButton";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "../common/DropdownMenu";
 import HoverButton from "../common/HoverButton";
 import { usePrivy } from "@privy-io/react-auth";
+import { switchChain } from "@wagmi/core";
 import { ChevronDown, Unplug, UserRound } from "lucide-react";
-import { useBalance, useChainId } from 'wagmi'
-import { switchChain } from '@wagmi/core'
+import { useBalance, useChainId } from "wagmi";
 import { wagmiConfig } from "~~/services/web3/wagmiConfig";
+
 export const PrivyLoginButton = () => {
   const { ready, authenticated, logout, user } = usePrivy();
   const chainId = useChainId();
@@ -17,14 +18,11 @@ export const PrivyLoginButton = () => {
     address,
   });
 
-
   const handleSwitchChain = async () => {
     await switchChain(wagmiConfig, { chainId: 10143 });
-  }
+  };
 
-  const truncated = address
-    ? `${address.slice(0, 6)}...${address.slice(-4)}`
-    : "No wallet connected";
+  const truncated = address ? `${address.slice(0, 6)}...${address.slice(-4)}` : "No wallet connected";
 
   const monadBalance = balance ? `${parseFloat(balance.formatted).toFixed(2)} ${balance.symbol}` : "--";
   const networkName = chainId === 10143 ? "Monad Testnet" : "Invalid Network";
@@ -46,17 +44,22 @@ export const PrivyLoginButton = () => {
       <DropdownMenu>
         <DropdownMenuTrigger className="group">
           <div className="flex items-center gap-3 bg-primary-400 border border-white/10 rounded-full px-[1.6rem] py-[1.2rem] hover:bg-primary-500 transition-colors">
-            {chainId == 10143 ? <><div className="text-left flex gap-2">
-              <span className="text-[1.3rem] text-blue-400">{networkName}</span>
-              <span className="text-white/80 text-[1.3rem]">{monadBalance}</span>
-            </div>
-              <span className="text-white/80 text-[1.3rem] flex items-center gap-1">
-                {truncated}
-                <ChevronDown className="group-data-[state=open]:rotate-180 transition-transform duration-300 ease-[var(--ease-in-out-cubic)]" />
-              </span></> : <>
-              <span className="text-red-400 text-[1.4rem] flex items-center gap-1">
-                Invalid Network
-              </span></>}
+            {chainId == 10143 ? (
+              <>
+                <div className="text-left flex gap-2">
+                  <span className="text-[1.3rem] text-blue-400">{networkName}</span>
+                  <span className="text-white/80 font-semibold text-[1.3rem]">{monadBalance}</span>
+                </div>
+                <span className="text-white/80 text-[1.3rem] flex items-center gap-1">
+                  {truncated}
+                  <ChevronDown className="group-data-[state=open]:rotate-180 transition-transform duration-300 ease-[var(--ease-in-out-cubic)]" />
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="text-red-400 text-[1.4rem] flex items-center gap-1">Invalid Network</span>
+              </>
+            )}
           </div>
         </DropdownMenuTrigger>
 
@@ -72,11 +75,13 @@ export const PrivyLoginButton = () => {
             </div>
           </HoverButton>
 
-          {chainId !== 10143 ? <HoverButton className="py-[1rem]" variant="secondary" size="sm" handleOnClick={handleSwitchChain}>
-            <div className="flex items-center gap-[0.8rem]">
-              <span>Switch to Monad</span>
-            </div>
-          </HoverButton> : null}
+          {chainId !== 10143 ? (
+            <HoverButton className="py-[1rem]" variant="secondary" size="sm" handleOnClick={handleSwitchChain}>
+              <div className="flex items-center gap-[0.8rem]">
+                <span>Switch to Monad</span>
+              </div>
+            </HoverButton>
+          ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

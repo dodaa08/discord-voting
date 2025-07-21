@@ -18,14 +18,14 @@ const Navigation = () => {
 
   return (
     <div className="px-[var(--container-px)]">
-      <nav className="border-b border-b-white/20 text-white/60 w-full mb-[3.2rem] flex items-center">
+      <nav className="border-b border-b-white/20 text-white/60 w-full mb-[1.6rem] sm:mb-[3.2rem] flex items-center">
         {navItems.map(({ href, label }) => {
           const active = isActive(href);
           return (
             <Link
               key={href}
               href={href}
-              className={`px-[1.6rem] py-[2.4rem] relative ${
+              className={`px-[0.8rem] py-[1.6rem] sm:px-[1.6rem] sm:py-[2.4rem] relative ${
                 active ? "text-accent-500 border-b border-b-accent-500" : ""
               }`}
               aria-current={active ? "page" : undefined}

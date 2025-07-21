@@ -20,7 +20,7 @@ const UpcomingMarquee = () => {
 
   return (
     <div ref={containerRef}>
-      <div className="flex items-center overflow-hidden gap-[1.6rem]" data-fade-x="2">
+      <div className="flex items-center overflow-hidden gap-[0.8rem] sm:gap-[1.6rem]" data-fade-x="2">
         {[...new Array(12)].map((_, i) => (
           <div key={i} className="card">
             <UpcomingToken className="shrink-0" />

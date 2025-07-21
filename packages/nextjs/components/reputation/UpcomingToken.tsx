@@ -7,7 +7,7 @@ const UpcomingToken = ({ className }: { className?: string }) => {
   return (
     <article
       className={cn(
-        "bg-primary-400 relative rounded-sm p-[0.8rem] pb-[1rem] w-[28rem] border border-white/10",
+        "bg-primary-400 max-w-[422px] mx-auto sm:max-w-none relative rounded-sm p-[1.2rem] w-[20rem] sm:w-[28rem] border border-white/10",
         className,
       )}
     >
@@ -29,7 +29,7 @@ const UpcomingToken = ({ className }: { className?: string }) => {
                 <p>Upcoming</p>
               </div>
             </div>
-            <div className="bg-white/5 border border-white/10 text-[1.2rem] font-mono w-full  p-[0.8rem] leading-tight rounded-xs flex gap-[1.2rem]">
+            <div className="bg-white/5 border border-white/10 text-[1rem] sm:text-[1.2rem] font-mono w-full  p-[0.8rem] leading-tight rounded-xs flex gap-[1.2rem]">
               <div>
                 <p className="text-white/60">Time Left:</p>
                 <p>10D</p>
@@ -41,7 +41,7 @@ const UpcomingToken = ({ className }: { className?: string }) => {
             </div>
           </div>
         </div>
-        <p className="col-span-2 text-[1.2rem] text-white/60">
+        <p className="col-span-2 text-[1rem] sm:text-[1.2rem] text-white/60">
           At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium.At vero eos et accusamus
         </p>
       </div>

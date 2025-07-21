@@ -11,12 +11,13 @@ import { CultContractABI } from "~~/constants/abis";
 import { QuoterContract, WMON_ADDRESS } from "~~/contracts/deployedContracts";
 import { useTokenStore } from "~~/stores/tokenStore";
 import { TradeOptions } from "~~/types/types";
+
 const STEPPER_PERCENTAGES = ["25", "50", "75", "100"];
 function Trade({
   tradeType,
   isGraduated,
   poolAddress,
-  referralAddress
+  referralAddress,
 }: {
   tradeType: TradeOptions;
   isGraduated?: boolean;
@@ -24,13 +25,9 @@ function Trade({
   referralAddress?: string;
 }) {
   const { metadata, isLoading, error, refetch, tokenAddress } = useTokenStore();
- 
+
   const { authenticated, user } = usePrivy();
   const [amount, setAmount] = useState("");
-
-
- 
-
 
   const { data: ethBuyQuote } = useContractRead({
     address: tokenAddress,
@@ -139,7 +136,6 @@ function Trade({
     setAmount(sanitizedValue);
   };
 
-
   const getTokenPriceInETH = (): number | null => {
     if (!amount) return null;
     const tokenAmount = Number(amount);
@@ -155,16 +151,13 @@ function Trade({
     return null;
   };
 
- 
-
-
   const handleMaxClick = (maxAmount: string) => {
     setAmount(Number(maxAmount).toFixed(2));
   };
 
   return (
-    <div className="space-y-[2rem]">
-      <div className="space-y-[1.2rem]">
+    <div className="space-y-[1.2rem] sm:space-y-[2rem]">
+      <div className="space-y-[0.8rem] sm:space-y-[1.2rem]">
         <TradeInfoCard
           tokenQuote={
             isGraduated
@@ -184,7 +177,7 @@ function Trade({
           onAmountChange={handleAmountChange}
           onMaxClick={handleMaxClick}
         />
-        <div className="flex gap-[0.8rem] text-[1.2rem] font-bold text-white">
+        <div className="flex gap-[0.8rem] text-[0.8rem] sm:text-[1.2rem] font-bold text-white">
           {STEPPER_PERCENTAGES.map((step, idx) => (
             <button
               key={idx}
@@ -210,7 +203,7 @@ function Trade({
           isGraduated={isGraduated || false}
         />
       ) : (
-        <ConnectWalletButton className="bg-accent-500 w-full text-primary-800 hover:bg-accent-600">
+        <ConnectWalletButton className="bg-accent-500 w-full text-[0.8rem] text-primary-800 hover:bg-accent-600">
           Connect wallet to trade
         </ConnectWalletButton>
       )}

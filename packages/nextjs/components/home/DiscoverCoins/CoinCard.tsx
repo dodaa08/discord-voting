@@ -13,11 +13,19 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "~~/components/common/To
 import { Button } from "~~/components/common/button";
 import { cn, formatWeiValues } from "~~/lib/utils";
 import { useTokenStore } from "~~/stores/tokenStore";
-import { CultToken, TradeOptions, TokenMetadata } from "~~/types/types";
+import { CultToken, TokenMetadata, TradeOptions } from "~~/types/types";
 
 const MINIMUM_MARKETCAP_USD = 100000;
 
-const CoinCard = ({ className, stage, token }: { className?: string; stage: "Upcoming" | "Prebuy" | "Graduated"; token: CultToken }) => {
+const CoinCard = ({
+  className,
+  stage,
+  token,
+}: {
+  className?: string;
+  stage: "Upcoming" | "Prebuy" | "Graduated";
+  token: CultToken;
+}) => {
   const containerRef = useRef<HTMLElement>(null);
   const { setTokenAddress, setMetadata } = useTokenStore();
 
@@ -26,7 +34,7 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Upc
   // Function to set token data when opening trade dialog
   const handleTradeDialogOpen = () => {
     setTokenAddress(token.id as `0x${string}`);
-    
+
     // Create metadata from our centralized token data
     const metadata: TokenMetadata = {
       name: token.name,
@@ -35,14 +43,14 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Upc
       tokenAddress: token.id,
       symbol: token.symbol,
     };
-    
+
     setMetadata(metadata);
   };
 
   return (
     <article
       className={cn(
-        "bg-primary-400 relative z-0 rounded-sm border-white/10 border-[1px] hover:border-white group",
+        "bg-primary-400 w-fit sm:w-full  relative z-0 rounded-sm border-white/10 border-[1px] hover:border-white group",
         className,
       )}
       ref={containerRef}
@@ -62,7 +70,7 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Upc
             <div className="absolute h-full w-full bg-black/10 top-0 rounded-sm" />
             <p
               className={cn(
-                "absolute top-[0.8rem] right-[0.8rem] rounded-full uppercase leading-none text-[1.4rem] px-[0.8rem] border py-[0.4rem] font-semibold font-mono tracking-wider",
+                "absolute top-[0.8rem] right-[0.8rem] rounded-full uppercase leading-none sm:text-[1.4rem] px-[0.8rem] border py-[0.4rem] font-semibold font-mono tracking-wider text-sm",
                 stage === "Upcoming" && "bg-blue-900 text-blue-300 border-blue-500",
                 stage === "Prebuy" && "bg-yellow-900 text-yellow-300 border-yellow-500",
                 stage === "Graduated" && "bg-green-900 text-green-300 border-green-500",
@@ -100,7 +108,7 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Upc
                 Chart
               </HoverButton>
             </DialogTrigger>
-            <DialogContent className="border-white/20 max-w-[1400px] max-h-[800px] w-[60vw] h-[60vw] p-0 overflow-hidden">
+            <DialogContent className="border-white/20 max-w-[1400px] sm:max-h-[800px] w-[90vw] h-[60vh] sm:w-[60vw] sm:h-[60vw] p-0 overflow-hidden rounded-sm">
               <iframe
                 height="100%"
                 width="100%"
@@ -121,13 +129,13 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Upc
               <TooltipContent>💡 Token is not graduated yet !!!</TooltipContent>
             </Tooltip>
           ) : (
-            <Dialog onOpenChange={(open) => open && handleTradeDialogOpen()}>
+            <Dialog onOpenChange={open => open && handleTradeDialogOpen()}>
               <DialogTrigger asChild>
                 <HoverButton size="sm" variant="outline">
                   Trade
                 </HoverButton>
               </DialogTrigger>
-              <DialogContent className="bg-primary-300 max-w-2xl border-white/20 border">
+              <DialogContent className="bg-primary-300 w-[90vw] rounded-sm sm:w-full sm:max-w-2xl border-white/20 border">
                 <h3 className="text-[1.8rem] font-bold">Buy & Sell</h3>
                 <Tabs defaultValue="buy">
                   <TabsList className="bg-primary-800 w-full text-center mb-[2rem]">
@@ -152,7 +160,7 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Upc
               </DialogContent>
             </Dialog>
           )}
-          <TradeInfoDialog 
+          <TradeInfoDialog
             tradeType={TradeOptions.BUY}
             tokenAddress={token.id}
             className="w-full"

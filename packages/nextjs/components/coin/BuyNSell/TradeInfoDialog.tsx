@@ -24,10 +24,10 @@ const TradeInfoDialog = ({
   const handleDialogOpen = (open: boolean) => {
     if (open) {
       setTokenAddress(tokenAddress);
-      
+
       // Find the token in our centralized data
       const token = tokens.find(t => t.id === tokenAddress);
-      
+
       // Create metadata from our centralized token data
       const metadata: TokenMetadata = {
         name: token?.name || "Unknown Token",
@@ -48,7 +48,7 @@ const TradeInfoDialog = ({
           <div>Prebuy</div>
         </HoverButton>
       </DialogTrigger>
-      <DialogContent className="bg-primary-300 border-white/20 pt-[2.4rem] border w-auto min-w-[300px] mx-auto">
+      <DialogContent className="bg-primary-300 rounded-sm border-white/20 pt-[2.4rem] border w-[90vw] sm:w-auto min-w-[300px] mx-auto">
         <AirdropSection />
       </DialogContent>
     </Dialog>

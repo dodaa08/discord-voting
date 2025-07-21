@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import CopyAddressToClipboard from "../common/CopyAddressToClipboard";
 import Pagination from "../common/Pagination";
 import { Spinner } from "../common/Spinner";
 import Table, { TableColumnInterface, TableValueInterface } from "../common/Table";
@@ -9,7 +10,7 @@ import { Search } from "lucide-react";
 import { getLeaderboardData } from "~~/hooks/api-hooks";
 import { shortenAddress } from "~~/utils/addressShort";
 import { notification } from "~~/utils/scaffold-eth";
-import CopyAddressToClipboard from "../common/CopyAddressToClipboard";
+
 export enum ColumnType {
   NAME = "name",
   REPUTATION = "reputation",
@@ -31,13 +32,15 @@ const POSITION_COLUMN: TableColumnInterface = {
   widthPercentage: 2,
   renderer: (value: any, rowData?: TableValueInterface) => {
     if (!rowData) return value;
-    
+
     let bgClass = "bg-white/5 text-white font-normal";
     if (value === 1) bgClass = "bg-green-500 text-black font-semibold";
     else if (value === 2) bgClass = "bg-red-500 text-black font-semibold";
     else if (value === 3) bgClass = "bg-yellow-500 text-black font-semibold";
 
-    return <div className={`size-[3rem] rounded-full grid place-content-center ${bgClass}`}>{value}</div>;
+    return (
+      <div className={`size-[1.4rem] sm:size-[3rem] rounded-full grid place-content-center ${bgClass}`}>{value}</div>
+    );
   },
 };
 const HOLDER_COLUMN: TableColumnInterface = {
@@ -69,7 +72,11 @@ const PERCENTAGE_COLUMN: TableColumnInterface = {
       className = "font-semibold text-yellow-500 bg-yellow-900/50 border border-yellow-500";
     }
 
-    return <p className={`px-[1.6rem] inline-block rounded-full py-[0.6rem] ${className}`}>{value}</p>;
+    return (
+      <p className={`sm:px-[1.6rem] px-[0.8rem] inline-block rounded-full py-[0.4rem] sm:py-[0.6rem] ${className}`}>
+        {value}
+      </p>
+    );
   },
 };
 
@@ -104,7 +111,7 @@ const NotFoundNotification = ({ searchTerm }: { searchTerm: string }) => {
 };
 
 const LeaderboardsTab = () => {
-  const {user} = usePrivy();
+  const { user } = usePrivy();
   const accountAddress = user?.wallet?.address;
 
   const [leaderboardData, setLeaderboardData] = useState<LeaderboardEntry[]>([]);
@@ -159,48 +166,41 @@ const LeaderboardsTab = () => {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (!searchAddress.trim()) return;
-    
+
     setIsSearching(true);
-    
+
     try {
       // Normalize the search address to lowercase for case-insensitive comparison
       const normalizedSearch = searchAddress.toLowerCase();
       const searchTerm = searchAddress.trim();
-      
+
       // Find the address in the leaderboard data
-      const index = leaderboardData.findIndex(item => 
-        item.id?.toLowerCase().includes(normalizedSearch) || 
-        item.address?.toLowerCase().includes(normalizedSearch)
+      const index = leaderboardData.findIndex(
+        item =>
+          item.id?.toLowerCase().includes(normalizedSearch) || item.address?.toLowerCase().includes(normalizedSearch),
       );
-      
+
       if (index !== -1) {
         const result = {
           ...leaderboardData[index],
           position: index + 1,
         };
         setSearchResult(result);
-        
+
         // Show success notification
         notification.success(
-          <SearchResultNotification 
-            address={result.address} 
-            rank={result.position} 
-            score={result.reputation} 
-          />,
-          { duration: 5000 }
+          <SearchResultNotification address={result.address} rank={result.position} score={result.reputation} />,
+          { duration: 5000 },
         );
-        
+
         // Navigate to the page containing this result
         const resultPage = Math.ceil((index + 1) / ITEMS_PER_PAGE);
         setCurrentPage(resultPage);
       } else {
         setSearchResult(null);
-        
+
         // Show error notification
-        notification.error(
-          <NotFoundNotification searchTerm={searchTerm} />,
-          { duration: 5000 }
-        );
+        notification.error(<NotFoundNotification searchTerm={searchTerm} />, { duration: 5000 });
       }
     } catch (err) {
       console.error("Search error:", err);
@@ -216,21 +216,21 @@ const LeaderboardsTab = () => {
   };
 
   return (
-    <div className="w-[960px] mx-auto">
-      <h2 className="font-bold text-[3.2rem] mb-[3.2rem] text-center">
+    <div className="w-auto sm:w-[960px] mx-auto px-[1.6rem]">
+      <h2 className="font-bold text-[2.4rem] sm:text-[3.2rem] mb-[3.2rem] text-center">
         <span>Leaderboards</span>
       </h2>
-      
+
       {/* Search Form */}
       <div className="mb-[2rem]">
-        <form onSubmit={handleSearch} className="flex gap-2">
+        <form onSubmit={handleSearch} className="flex sm:flex-row flex-col gap-2">
           <div className="relative flex-grow">
             <input
               type="text"
               value={searchAddress}
-              onChange={(e) => setSearchAddress(e.target.value)}
+              onChange={e => setSearchAddress(e.target.value)}
               placeholder="Search by wallet address..."
-              className="w-full bg-white/5 border border-white/10 rounded-md px-[1.6rem] py-[1rem] text-[1.4rem] focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent"
+              className="w-full bg-white/5 border border-white/10 rounded-md px-[1.2rem] py-[0.8rem] text-[1.2rem] sm:px-[1.6rem] sm:py-[1rem] sm:text-[1.4rem] focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent"
             />
             {searchAddress && (
               <button
@@ -245,9 +245,13 @@ const LeaderboardsTab = () => {
           <button
             type="submit"
             disabled={isSearching || !searchAddress.trim()}
-            className="bg-accent-500 hover:bg-accent-600 disabled:bg-accent-500/50 text-black font-bold px-[1.6rem] py-[1rem] rounded-md flex items-center gap-2"
+            className="bg-accent-500 hover:bg-accent-600 disabled:bg-accent-500/50 text-black font-bold sm:px-[1.6rem] sm:py-[1rem] rounded-sm flex items-center sm:justify-start justify-center gap-2 py-[0.6rem] px-[0.8rem]"
           >
-            {isSearching ? <Spinner className="h-[1.6rem] w-[1.6rem]" /> : <Search className="h-[1.6rem] w-[1.6rem]" />}
+            {isSearching ? (
+              <Spinner className="size-[1rem] sm:size-[1.6rem]" />
+            ) : (
+              <Search className="size-[1rem] sm:size-[1.6rem]" />
+            )}
             <span>Search</span>
           </button>
         </form>
@@ -263,26 +267,22 @@ const LeaderboardsTab = () => {
           </p>
         </div>
       )}
-      
+
       {paginatedData.length === 0 && loadingLeaderboard && (
-        <div className="tabs-wrapper h-[60rem] grid place-content-center">
+        <div className="tabs-wrapper w-[400px] sm:w-auto h-[40rem] sm:h-[60rem] grid place-content-center">
           <Spinner />
         </div>
       )}
-      
+
       {paginatedData.length === 0 && !loadingLeaderboard && (
         <div className="tabs-wrapper h-[20rem] grid place-content-center">
           <p className="text-[1.6rem] text-white/60">No leaderboard data available</p>
         </div>
       )}
-      
+
       {paginatedData.length !== 0 && (
         <div className="tabs-wrapper">
-          <Table 
-            values={paginatedData} 
-            columns={columns} 
-            highlightedRowId={searchResult?.id}
-          />
+          <Table values={paginatedData} columns={columns} highlightedRowId={searchResult?.id} />
           <Pagination
             currentPage={currentPage}
             onPageChange={page => setCurrentPage(page)}

@@ -2,8 +2,8 @@ import Link from "next/link";
 import AirdropProbability from "../common/AirdropProbability";
 import Banner from "../common/Banner";
 import CheckEligibility from "../common/CheckEligibility";
-import { LogoLightTextSvg } from "~~/icons/logos";
 import PrivyLoginButton from "../privy/PrivyLoginButton";
+import { LogoLightTextSvg } from "~~/icons/logos";
 
 export default function Topbar() {
   return (
@@ -15,10 +15,9 @@ export default function Topbar() {
           </Link>
           <AirdropProbability />
           <CheckEligibility />
-         
         </div>
         <div className="flex gap-5 items-stretch">
-        <PrivyLoginButton />
+          <PrivyLoginButton />
         </div>
       </nav>
       <Banner />

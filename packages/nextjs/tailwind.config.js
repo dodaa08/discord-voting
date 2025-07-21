@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 import { createColorSet, withAccountKitUi } from "@account-kit/react/tailwind";
+
 module.exports = withAccountKitUi({
   content: [
     "./app/**/*.{js,ts,jsx,tsx}",
@@ -53,8 +54,7 @@ module.exports = withAccountKitUi({
         },
       },
       screens: {
-        sm: "540px",
-        md: "768px",
+        sm: "768px",
       },
       fontFamily: {
         sans: "var(--font-manrope-sans)",
