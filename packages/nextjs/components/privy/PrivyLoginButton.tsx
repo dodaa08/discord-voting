@@ -48,7 +48,7 @@ export const PrivyLoginButton = () => {
           <div className="flex items-center gap-3 bg-primary-400 border border-white/10 rounded-full px-[1.6rem] py-[1.2rem] hover:bg-primary-500 transition-colors">
             {chainId == 10143 ? <><div className="text-left flex gap-2">
               <span className="text-[1.3rem] text-blue-400">{networkName}</span>
-              <span className="text-white/80 text-[1.3rem]">{monadBalance}</span>
+              <span className="text-white/80 font-semibold text-[1.3rem]">{monadBalance}</span>
             </div>
               <span className="text-white/80 text-[1.3rem] flex items-center gap-1">
                 {truncated}
