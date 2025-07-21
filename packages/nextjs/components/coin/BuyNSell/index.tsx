@@ -24,9 +24,13 @@ function Trade({
   referralAddress?: string;
 }) {
   const { metadata, isLoading, error, refetch, tokenAddress } = useTokenStore();
-
+ 
   const { authenticated, user } = usePrivy();
   const [amount, setAmount] = useState("");
+
+
+ 
+
 
   const { data: ethBuyQuote } = useContractRead({
     address: tokenAddress,
@@ -105,7 +109,7 @@ function Trade({
   const decimals = 18;
   console.log("isGraduated", isGraduated);
   console.log("poolAddress", poolAddress);
-  console.log("tradeType", buyQuote, sellQuote);
+  console.log("tradeType", tradeType, sellQuote);
 
   const handlePercentageClick = (percentage: string) => {
     if (!user?.wallet?.address) return;
@@ -134,6 +138,24 @@ function Trade({
 
     setAmount(sanitizedValue);
   };
+
+
+  const getTokenPriceInETH = (): number | null => {
+    if (!amount) return null;
+    const tokenAmount = Number(amount);
+    if (isGraduated) {
+      if (tradeType === "buy" && typeof buyQuote === "bigint") {
+        const tokensReceived = Number(formatUnits(buyQuote, 18));
+        return tokenAmount / tokensReceived;
+      } else if (tradeType === "sell" && typeof sellQuote === "bigint") {
+        const ethReceived = Number(formatUnits(sellQuote, 18));
+        return ethReceived / tokenAmount;
+      }
+    }
+    return null;
+  };
+
+ 
 
 
   const handleMaxClick = (maxAmount: string) => {

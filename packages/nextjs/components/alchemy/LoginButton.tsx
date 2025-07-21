@@ -54,18 +54,7 @@ export const LoginButton = () => {
           align="end"
           className="bg-primary-500 rounded-sm py-[0.8rem] px-[0.8rem] w-[24rem] border border-white/10 space-y-[0.8rem]"
         >
-          {/* Disconnet Button */}
-          {/* <HoverButton
-            className="bg-primary-800 hover:bg-primary-800/60 py-[0.8rem] text-white rounded-full transition-colors w-full"
-            isLink
-            size="sm"
-            href="/profile"
-          >
-            <div className="flex items-center gap-[0.8rem] text-md">
-              <span>Profile</span>
-              <UserRound className="h-[1.8rem]" />
-            </div>
-          </HoverButton> */}
+
           <HoverButton variant="secondary" size="sm" onClick={handleClick}>
             <div className="flex items-center gap-[0.8rem] text-md">
               <span>Disconnect</span>

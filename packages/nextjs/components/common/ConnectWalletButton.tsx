@@ -4,6 +4,7 @@ import React from "react";
 import HoverButton from "./HoverButton";
 import { Spinner } from "./Spinner";
 import { usePrivy } from "@privy-io/react-auth";
+import { useBalance } from 'wagmi'
 import { Plug } from "lucide-react";
 import { cn } from "~~/lib/utils";
 // Extend standard button props
