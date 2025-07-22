@@ -152,7 +152,13 @@ function Trade({
   };
 
   const handleMaxClick = (maxAmount: string) => {
-    setAmount(Number(maxAmount).toFixed(2));
+    // For sell operations, reduce the amount by 0.02% to account for volatility
+    if (tradeType === "sell") {
+      const reducedAmount = Number(maxAmount) * 0.9998; // 99.98% of max amount
+      setAmount(reducedAmount.toFixed(2));
+    } else {
+      setAmount(Number(maxAmount).toFixed(2));
+    }
   };
 
   return (

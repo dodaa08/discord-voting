@@ -33,28 +33,28 @@ const ConnectWalletButton: React.FC<ConnectWalletButtonProps> = ({
   };
 
   return (
-    <HoverButton
+    <button
       type={type}
       {...props}
       disabled={disabled}
+      onClick={handleClick}
       className={cn(
-        "bg-primary-400 hover:bg-primary-500 text-white font-medium sm:py-[1.2rem] relative z-0 sm:px-[1.6rem] rounded-full transition-colors overflow-hidden font-mono uppercase text-sm sm:text-[1.4rem] scramble disabled:opacity-80 border border-white/10",
+        "flex items-center gap-[0.6rem] sm:gap-[0.8rem] bg-white/[0.02] hover:bg-white/[0.04] border border-white/[0.08] hover:border-white/[0.12] text-white hover:text-white/90 rounded-xl px-[1rem] sm:px-[1.4rem] py-[0.6rem] sm:py-[0.8rem] font-medium text-[0.8rem] sm:text-[1rem] transition-all duration-200 backdrop-blur-sm shadow-lg disabled:opacity-70 disabled:cursor-not-allowed",
         className,
       )}
-      handleOnClick={handleClick}
     >
       {disabled ? (
-        <span className="flex items-center gap-[0.8rem]">
-          {loadingText}
-          <Spinner />
-        </span>
+        <>
+          <span>{loadingText}</span>
+          <Spinner className="w-[1.2rem] h-[1.2rem] sm:w-[1.4rem] sm:h-[1.4rem]" />
+        </>
       ) : (
-        <span className="primary-span flex items-center gap-[0.4rem] sm:gap-[0.8rem]">
-          {children}
-          <Plug className="w-[1.4rem] sm:w-[2rem]" />
-        </span>
+        <>
+          <span>{children}</span>
+          <Plug className="w-[1.2rem] h-[1.2rem] sm:w-[1.4rem] sm:h-[1.4rem]" />
+        </>
       )}
-    </HoverButton>
+    </button>
   );
 };
 

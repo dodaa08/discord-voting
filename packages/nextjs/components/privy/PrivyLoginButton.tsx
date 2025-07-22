@@ -43,45 +43,93 @@ export const PrivyLoginButton = () => {
     <div className="leading-none">
       <DropdownMenu>
         <DropdownMenuTrigger className="group">
-          <div className="flex items-center gap-3 bg-primary-400 border border-white/10 rounded-full px-[1.6rem] py-[1.2rem] hover:bg-primary-500 transition-colors">
+          <div className="flex items-center gap-2 sm:gap-3 bg-white/[0.02] hover:bg-white/[0.04] border border-white/[0.08] hover:border-white/[0.12] rounded-xl px-[1rem] sm:px-[1.4rem] py-[0.7rem] sm:py-[0.9rem] transition-all duration-200 backdrop-blur-sm shadow-lg">
             {chainId == 10143 ? (
               <>
-                <div className="text-left flex gap-2">
-                  <span className="text-[1.3rem] text-blue-400">{networkName}</span>
-                  <span className="text-white/80 font-semibold text-[1.3rem]">{monadBalance}</span>
+                {/* Network and Balance Section */}
+                <div className="flex flex-col sm:flex-row sm:items-center gap-0 sm:gap-3">
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                    <span className="text-[0.9rem] sm:text-[1rem] text-blue-400 font-medium">{networkName}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-white font-semibold text-[0.9rem] sm:text-[1.1rem]">{monadBalance}</span>
+                  </div>
                 </div>
-                <span className="text-white/80 text-[1.3rem] flex items-center gap-1">
-                  {truncated}
-                  <ChevronDown className="group-data-[state=open]:rotate-180 transition-transform duration-300 ease-[var(--ease-in-out-cubic)]" />
-                </span>
+                
+                {/* Address Section */}
+                <div className="flex items-center gap-2 pl-2 sm:pl-3 border-l border-white/10">
+                  <div className="bg-white/[0.05] rounded-lg px-2 py-1">
+                    <span className="text-white/90 text-[0.8rem] sm:text-[0.9rem] font-mono">
+                      <span className="hidden sm:inline">{truncated}</span>
+                      <span className="sm:hidden">{address ? `${address.slice(0, 4)}...${address.slice(-2)}` : "No wallet"}</span>
+                    </span>
+                  </div>
+                  <ChevronDown className="w-4 h-4 text-white/60 group-data-[state=open]:rotate-180 transition-transform duration-200" />
+                </div>
               </>
             ) : (
               <>
-                <span className="text-red-400 text-[1.4rem] flex items-center gap-1">Invalid Network</span>
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 bg-red-400 rounded-full animate-pulse"></div>
+                  <span className="text-red-400 text-[1rem] sm:text-[1.2rem] font-medium">Invalid Network</span>
+                </div>
               </>
             )}
           </div>
         </DropdownMenuTrigger>
 
         <DropdownMenuContent
-          sideOffset={6}
+          sideOffset={8}
           align="end"
-          className="bg-primary-500 rounded-sm py-[0.8rem] px-[0.8rem] w-[24rem] border border-white/10 space-y-[0.8rem]"
+          className="bg-white/[0.02] backdrop-blur-xl border border-white/[0.08] rounded-xl py-[1rem] px-[1rem] w-[22rem] sm:w-[26rem] shadow-2xl"
         >
-          <HoverButton className="py-[1rem]" variant="secondary" size="sm" handleOnClick={handleDisconnect}>
-            <div className="flex items-center gap-[0.8rem]">
-              <span>Disconnect</span>
-              <Unplug />
-            </div>
-          </HoverButton>
-
-          {chainId !== 10143 ? (
-            <HoverButton className="py-[1rem]" variant="secondary" size="sm" handleOnClick={handleSwitchChain}>
-              <div className="flex items-center gap-[0.8rem]">
-                <span>Switch to Monad</span>
+          {/* Wallet Info Header */}
+          <div className="mb-4 p-3 bg-white/[0.03] rounded-lg border border-white/[0.05]">
+            <div className="flex items-center gap-3 mb-2">
+              <div className="w-8 h-8 bg-gradient-to-br from-accent-500 to-accent-600 rounded-full flex items-center justify-center">
+                <UserRound className="w-4 h-4 text-black" />
               </div>
-            </HoverButton>
-          ) : null}
+              <div>
+                <p className="text-white font-medium text-sm">Connected Wallet</p>
+                <p className="text-white/60 text-xs font-mono">{truncated}</p>
+              </div>
+            </div>
+            <div className="flex justify-between items-center text-sm">
+              <span className="text-white/70">Balance:</span>
+              <span className="text-white font-semibold">{monadBalance}</span>
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="space-y-3">
+            {chainId !== 10143 && (
+              <HoverButton 
+                className="w-full py-[0.9rem] bg-accent-500/10 hover:bg-accent-500/20 border border-accent-500/30 text-accent-400 hover:text-accent-300 rounded-lg font-medium" 
+                variant="outline" 
+                size="sm" 
+                handleOnClick={handleSwitchChain}
+              >
+                <div className="flex items-center justify-center gap-[0.8rem]">
+                  <span>Switch to Monad Testnet</span>
+                </div>
+              </HoverButton>
+            )}
+            
+            {/* Divider */}
+            <div className="border-t border-white/[0.05] my-3"></div>
+            
+            {/* Disconnect Button - More subtle design */}
+            <button
+              onClick={handleDisconnect}
+              className="w-full py-[0.7rem] px-[1rem] bg-white/[0.02] hover:bg-white/[0.05] border border-white/[0.06] hover:border-red-500/30 text-white/70 hover:text-red-400 rounded-lg transition-all duration-200 group"
+            >
+              <div className="flex items-center justify-center gap-[0.6rem] text-sm">
+                <Unplug className="w-3.5 h-3.5 group-hover:text-red-400 transition-colors" />
+                <span className="font-medium">Disconnect</span>
+              </div>
+            </button>
+          </div>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

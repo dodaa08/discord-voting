@@ -91,7 +91,7 @@ export const useTransactor = (_walletClient?: WalletClient): TransactionFunc => 
           isSuccess={true}
         />,
         { 
-          icon: "🚀",
+          icon: "",
           duration: 6000 
         }
       );

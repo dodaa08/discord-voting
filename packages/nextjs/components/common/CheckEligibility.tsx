@@ -208,15 +208,21 @@ const CheckEligibility = () => {
   return (
     <Dialog open={isOpen} onOpenChange={handleOpen}>
       <DialogTrigger asChild>
-        <HoverButton
+        <button
           disabled={isLoading}
-          className={`transition-all ${isPulsing && !wasClicked ? "scale-110 shadow-glow" : "scale-100"}`}
+          className={`flex items-center gap-[0.6rem] sm:gap-[0.8rem] bg-accent-500/10 hover:bg-accent-500/20 border border-accent-500/30 hover:border-accent-500/50 text-accent-400 hover:text-accent-300 rounded-xl px-[1rem] sm:px-[1.4rem] py-[0.6rem] sm:py-[0.8rem] font-medium text-[0.8rem] sm:text-[1rem] transition-all duration-200 backdrop-blur-sm shadow-lg ${
+            isPulsing && !wasClicked ? "scale-110 shadow-glow animate-pulse" : "scale-100"
+          } ${isLoading ? "opacity-70 cursor-not-allowed" : "cursor-pointer"}`}
         >
-          <div className="flex items-center gap-[0.4rem]">
+          <div className="flex items-center gap-[0.4rem] sm:gap-[0.6rem]">
             <span>Check Eligibility</span>
-            {isLoading ? <Spinner /> : <Check className="h-[1.4rem] sm:h-[2rem]" />}
+            {isLoading ? (
+              <Spinner className="w-[1.2rem] h-[1.2rem] sm:w-[1.4rem] sm:h-[1.4rem]" />
+            ) : (
+              <Check className="w-[1.2rem] h-[1.2rem] sm:w-[1.4rem] sm:h-[1.4rem]" />
+            )}
           </div>
-        </HoverButton>
+        </button>
       </DialogTrigger>
       <DialogContent className="bg-primary-800 border border-white/20 max-w-xl p-[1.6rem] sm:p-[2.4rem] gap-0 rounded-sm space-y-[0.8rem] sm:space-y-[1.6rem]">
         {renderEligibilityContent()}
