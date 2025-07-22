@@ -211,8 +211,8 @@ const CheckEligibility = () => {
         <button
           disabled={isLoading}
           className={`flex items-center gap-[0.6rem] sm:gap-[0.8rem] bg-accent-500/10 hover:bg-accent-500/20 border border-accent-500/30 hover:border-accent-500/50 text-accent-400 hover:text-accent-300 rounded-xl px-[1rem] sm:px-[1.4rem] py-[0.6rem] sm:py-[0.8rem] font-medium text-[0.8rem] sm:text-[1rem] transition-all duration-200 backdrop-blur-sm shadow-lg ${
-            isPulsing && !wasClicked ? "scale-110 shadow-glow animate-pulse" : "scale-100"
-          } ${isLoading ? "opacity-70 cursor-not-allowed" : "cursor-pointer"}`}
+            isLoading ? "opacity-70 cursor-not-allowed" : "cursor-pointer"
+          }`}
         >
           <div className="flex items-center gap-[0.4rem] sm:gap-[0.6rem]">
             <span>Check Eligibility</span>

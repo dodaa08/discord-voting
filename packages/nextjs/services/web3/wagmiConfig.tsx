@@ -13,22 +13,31 @@ export const wagmiConfig = createConfig({
   chains: enabledChains,
   ssr: true,
   client({ chain }) {
-    let rpcFallbacks = [http()];
+    let rpcFallbacks: any[] = [];
 
     const isMonadDevChain = chain.id === monadTestnet.id;
 
-    // Use MonadDev RPC URL if chainId matches
-    const rpcUrl = isMonadDevChain ? chain.rpcUrls.default.http[0] : getAlchemyHttpUrl(chain.id);
+    if (isMonadDevChain) {
+      // For Monad Testnet, use the configured RPC URL
+      const monadRpcUrl = chain.rpcUrls.default.http[0];
+      console.log('Using Monad RPC URL:', monadRpcUrl);
+      rpcFallbacks = [http(monadRpcUrl)];
+    } else {
+      // For other chains, use Alchemy
+      const rpcUrl = getAlchemyHttpUrl(chain.id);
+      if (rpcUrl) {
+        rpcFallbacks = [http(rpcUrl)];
+      }
+    }
 
-    if (rpcUrl) {
-      const isUsingDefaultKey = scaffoldConfig.alchemyApiKey === DEFAULT_ALCHEMY_API_KEY;
-      // If using default Scaffold-ETH 2 API key, we prioritize the default RPC
-      rpcFallbacks = isUsingDefaultKey ? [http(), http(rpcUrl)] : [http(rpcUrl), http()];
+    // Only add fallback to local node for hardhat chain
+    if (chain.id === (hardhat as Chain).id) {
+      rpcFallbacks.push(http());
     }
 
     return createClient({
       chain,
-      transport: fallback(rpcFallbacks),
+      transport: rpcFallbacks.length > 1 ? fallback(rpcFallbacks) : rpcFallbacks[0],
       ...(chain.id !== (hardhat as Chain).id
         ? {
             pollingInterval: scaffoldConfig.pollingInterval,
