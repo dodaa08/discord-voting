@@ -18,22 +18,24 @@ const Navigation = () => {
   const isActive = (path: string) => (path === "/" ? pathname === "/" : pathname.startsWith(path));
 
   useEffect(() => {
-    // Show tour hint for new users who haven't completed the tour
+    // Show tour hint for users who completed onboarding but haven't taken platform tour
+    const hasCompletedOnboarding = document.cookie.includes("hasSeenOnboarding=true");
     const tourState = localStorage.getItem("cult-tour-state");
     const welcomeBannerSeen = localStorage.getItem("cult-welcome-banner-seen");
+    const isOnPlatformPage = pathname.startsWith("/") && !pathname.includes("/onboarding");
     
-    if (!tourState && welcomeBannerSeen) {
-      // User dismissed welcome banner but hasn't taken tour
+    if (hasCompletedOnboarding && isOnPlatformPage && !tourState && welcomeBannerSeen) {
+      // User completed onboarding, dismissed welcome banner but hasn't taken platform tour
       setShowTourHint(true);
       
-      // Hide hint after 10 seconds
+      // Hide hint after 15 seconds
       const timer = setTimeout(() => {
         setShowTourHint(false);
-      }, 10000);
+      }, 15000);
       
       return () => clearTimeout(timer);
     }
-  }, []);
+  }, [pathname]);
 
   return (
     <div className="px-[var(--container-px)]">

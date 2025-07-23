@@ -10,16 +10,20 @@ const TourTrigger: React.FC = () => {
   const [shouldShow, setShouldShow] = useState(false);
 
   useEffect(() => {
-    // Show the trigger after a delay, but only if user hasn't completed tour
-    const timer = setTimeout(() => {
-      const hasCompletedTour = localStorage.getItem("cult-tour-state");
-      const parsedState = hasCompletedTour ? JSON.parse(hasCompletedTour) : null;
-      
-      // Show trigger if tour hasn't been completed or if user has completed it (for re-access)
-      setShouldShow(true);
-    }, 3000); // Show after 3 seconds
+    // Only show trigger on platform pages after onboarding completion
+    const hasCompletedOnboarding = document.cookie.includes("hasSeenOnboarding=true");
+    const isOnPlatformPage = typeof window !== 'undefined' && 
+      window.location.pathname.startsWith("/") && 
+      !window.location.pathname.includes("/onboarding");
+    
+    if (hasCompletedOnboarding && isOnPlatformPage) {
+      // Show the trigger after a delay
+      const timer = setTimeout(() => {
+        setShouldShow(true);
+      }, 4000); // Show after 4 seconds on platform pages
 
-    return () => clearTimeout(timer);
+      return () => clearTimeout(timer);
+    }
   }, []);
 
   // Don't show trigger when tour is active or if we shouldn't show it yet

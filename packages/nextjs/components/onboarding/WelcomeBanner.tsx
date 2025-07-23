@@ -4,26 +4,27 @@ import React, { useState, useEffect } from "react";
 import { X, Sparkles } from "lucide-react";
 import { useTour } from "./TourContext";
 import HoverButton from "../common/HoverButton";
+import { useOnboardingComplete } from "~~/hooks/useOnboardingComplete";
 
 const WelcomeBanner: React.FC = () => {
   const { restartTour, tourState } = useTour();
+  const { justCompletedOnboarding } = useOnboardingComplete();
   const [isVisible, setIsVisible] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
 
   useEffect(() => {
-    // Check if user has seen the welcome banner before
+    // Show banner only for users who just completed onboarding and reached platform
     const hasSeenWelcome = localStorage.getItem("cult-welcome-banner-seen");
     const hasCompletedTour = localStorage.getItem("cult-tour-state");
     
-    // Show banner only for truly new users (no tour completion and no banner dismissal)
-    if (!hasSeenWelcome && !hasCompletedTour) {
-      // Small delay to let page load
+    if (justCompletedOnboarding && !hasSeenWelcome && !hasCompletedTour) {
+      // Small delay to let page load and feel natural
       const timer = setTimeout(() => {
         setIsVisible(true);
-      }, 1000);
+      }, 2000);
       return () => clearTimeout(timer);
     }
-  }, []);
+  }, [justCompletedOnboarding]);
 
   const handleClose = () => {
     setIsClosing(true);
