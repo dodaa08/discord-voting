@@ -82,10 +82,10 @@ const Onboarding = ({
       </div>
       <div className="flex flex-col items-center justify-center gap-[3.2rem] max-w-[90vw] sm:max-w-[80vw]">
         <h2 className="font-area uppercase text-center text-[3.2rem] sm:text-[4.8rem] leading-tight">{text}</h2>
-        
+
         {/* Show flowchart only on the third screen */}
         {showFlowchart && <Flowchart />}
-        
+
         <button onClick={handleNextStep} className="font-mono text-[2.4rem] font-bold group">
           <span>[</span>
           <span className="group-hover:underline">

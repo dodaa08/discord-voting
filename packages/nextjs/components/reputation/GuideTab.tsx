@@ -27,28 +27,32 @@ const ReputationFactors = [
   {
     icon: <Clock className="w-[1.8rem] h-[1.8rem] text-white/70" />,
     title: "Early Entry",
-    description: "How early you bought into a token after it launched. Earlier entries (especially among the first 1000 buyers) earn higher scores.",
+    description:
+      "How early you bought into a token after it launched. Earlier entries (especially among the first 1000 buyers) earn higher scores.",
     impact: "Medium",
     tip: "First 100 holders receive maximum scoring weight",
   },
   {
     icon: <Shield className="w-[1.8rem] h-[1.8rem] text-white/70" />,
     title: "Hold Duration",
-    description: "How long you keep holding a token after your first buy. Longer holding periods boost your reputation significantly.",
+    description:
+      "How long you keep holding a token after your first buy. Longer holding periods boost your reputation significantly.",
     impact: "High",
     tip: "Extended holding periods compound reputation scores",
   },
   {
     icon: <Target className="w-[1.8rem] h-[1.8rem] text-white/70" />,
     title: "Trading Behavior",
-    description: "Looks at how often and how naturally you trade. Genuine, consistent activity scores better than bot-like or erratic trades.",
+    description:
+      "Looks at how often and how naturally you trade. Genuine, consistent activity scores better than bot-like or erratic trades.",
     impact: "High",
     tip: "Consistent, organic patterns outperform automated strategies",
   },
   {
     icon: <TrendingUp className="w-[1.8rem] h-[1.8rem] text-white/70" />,
     title: "Volume Commitment",
-    description: "Based on total trading volume and size of your positions. Only meaningful and organic volumes count; spammy or inflated trades are ignored.",
+    description:
+      "Based on total trading volume and size of your positions. Only meaningful and organic volumes count; spammy or inflated trades are ignored.",
     impact: "Low",
     tip: "Substantial positions demonstrate ecosystem commitment",
   },
@@ -62,7 +66,8 @@ const ReputationFactors = [
   {
     icon: <Gem className="w-[1.8rem] h-[1.8rem] text-white/70" />,
     title: "Token Weightage",
-    description: "How your portfolio is spread across tokens. Higher weight is given to quality tokens with larger market caps and stronger fundamentals.",
+    description:
+      "How your portfolio is spread across tokens. Higher weight is given to quality tokens with larger market caps and stronger fundamentals.",
     impact: "Medium",
     tip: "Balanced exposure with concentrated conviction positions",
   },
@@ -73,7 +78,8 @@ const JourneySteps = [
   {
     step: 1,
     title: "Connect Your Wallet",
-    description: "Link your wallet to view and start tracking your reputation score based on the trades you make on tokens launched through cult.trade",
+    description:
+      "Link your wallet to view and start tracking your reputation score based on the trades you make on tokens launched through cult.trade",
     icon: <Users className="w-[3rem] h-[3rem] text-accent-500" />,
     action: "Get Started",
   },
@@ -140,7 +146,9 @@ const GuideTab = () => {
                   {(accountData?.reputation ?? 0).toLocaleString()}
                 </p>
               )}
-              <p className="text-white/70 text-[1rem] sm:text-[1.2rem]">Note: Only the Top 1,000 are eligible for early access.</p>
+              <p className="text-white/70 text-[1rem] sm:text-[1.2rem]">
+                Note: Only the Top 1,000 are eligible for early access.
+              </p>
             </div>
           ) : (
             <div className="text-white/70">
@@ -202,11 +210,13 @@ const GuideTab = () => {
               CULT Reputation System
             </h3>
             <p className="text-[1.2rem] sm:text-[1.5rem] text-white/60 max-w-[700px] mx-auto leading-relaxed mb-[1.5rem] sm:mb-[2.4rem] font-light">
-              A smart system that tracks on-chain trading behavior to reward long-term, loyal users. Your reputation score decides if you're eligible for special perks and early access to future token drops.
+              A smart system that tracks on-chain trading behavior to reward long-term, loyal users. Your reputation
+              score decides if you're eligible for special perks and early access to future token drops.
             </p>
             <div className="bg-white/[0.02] border border-white/[0.06] rounded p-[1.2rem] sm:p-[2rem] max-w-[600px] mx-auto">
               <p className="text-[1.1rem] sm:text-[1.3rem] text-white/50 font-light leading-relaxed">
-                <span className="text-white/70 font-normal">Experimental Phase:</span> This early version is focused on testing the algorithm and growing the community before the full launch.
+                <span className="text-white/70 font-normal">Experimental Phase:</span> This early version is focused on
+                testing the algorithm and growing the community before the full launch.
               </p>
             </div>
           </div>
@@ -219,7 +229,8 @@ const GuideTab = () => {
               How to Get Started
             </h3>
             <p className="text-[1.1rem] sm:text-[1.3rem] text-white/60 max-w-[600px] mx-auto px-4">
-              Follow these steps to join the CULT reputation system and qualify for early access to tokens launching on our platform:
+              Follow these steps to join the CULT reputation system and qualify for early access to tokens launching on
+              our platform:
             </p>
           </div>
 
@@ -271,7 +282,8 @@ const GuideTab = () => {
               <h4 className="text-[1.4rem] sm:text-[1.7rem] font-medium text-white">Continuous Analysis</h4>
             </div>
             <p className="text-white/60 text-[1.1rem] sm:text-[1.4rem] leading-relaxed font-light">
-              The reputation system tracks your trades in real-time using smart algorithms to spot long-term loyal users vs. short-term opportunists. All scoring is automatic, fair, and based only on real on-chain activity.
+              The reputation system tracks your trades in real-time using smart algorithms to spot long-term loyal users
+              vs. short-term opportunists. All scoring is automatic, fair, and based only on real on-chain activity.
             </p>
           </div>
         </section>

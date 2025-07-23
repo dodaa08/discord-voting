@@ -45,8 +45,10 @@ const TokensTab = () => {
             <h2 className="text-[1.8rem] sm:text-[2.4rem] font-bold text-white">Upcoming Tokens</h2>
             <span className="text-white/60 text-[1rem]">1 token</span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[1.6rem]">
-            <UpcomingToken className="w-auto sm:w-auto" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[1.6rem]">
+            {[...new Array(8)].map((_, i) => (
+              <UpcomingToken className="w-auto sm:w-auto" key={i} />
+            ))}
           </div>
         </div>
       </TabsContent>
