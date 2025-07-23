@@ -28,7 +28,7 @@ const TokensTab = () => {
       </aside>
       <TabsContent value="featured">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-[0.8rem] justify-center items-center">
-          {tokens?.map(token => <CoinCard className="mx-auto" key={token.id} token={token} rank={0} />)}
+          {tokens?.map(token => <CoinCard className="mx-auto" key={token.id} token={token} rank={0} stage={token.isGraduated ? "Live" : "Prebuy"} />)}
         </div>
       </TabsContent>
       <TabsContent value="upcoming">

@@ -7,7 +7,7 @@ import { Spinner } from "../common/Spinner";
 import Table, { TableColumnInterface, TableValueInterface } from "../common/Table";
 import { usePrivy } from "@privy-io/react-auth";
 import { Search } from "lucide-react";
-import { getLeaderboardData } from "~~/hooks/api-hooks";
+import { getLeaderboardData, getUserRank } from "~~/hooks/api-hooks";
 import { shortenAddress } from "~~/utils/addressShort";
 import { notification } from "~~/utils/scaffold-eth";
 
@@ -25,6 +25,8 @@ interface LeaderboardEntry extends TableValueInterface {
   reputation: string;
   position: number;
 }
+
+
 
 const POSITION_COLUMN: TableColumnInterface = {
   title: "#",
@@ -85,7 +87,7 @@ const columns = [POSITION_COLUMN, HOLDER_COLUMN, PERCENTAGE_COLUMN];
 const ITEMS_PER_PAGE = 10;
 
 // Custom notification content for search results
-const SearchResultNotification = ({ address, rank, score }: { address: string; rank: number; score: string }) => {
+const SearchResultNotification = ({ address, rank, score, isOutsideTop100 }: { address: string; rank: number; score: string; isOutsideTop100?: boolean }) => {
   return (
     <div className="flex flex-col ml-1">
       <p className="text-[1.4rem] font-bold mb-1">Search Result</p>
@@ -94,6 +96,11 @@ const SearchResultNotification = ({ address, rank, score }: { address: string; r
         <span className="font-semibold">Rank:</span> #{rank} &nbsp;|&nbsp;
         <span className="font-semibold">Score:</span> {score}
       </p>
+      {isOutsideTop100 && (
+        <p className="text-[1rem] text-yellow-400 mt-1">
+          * This user is ranked outside the top 100
+        </p>
+      )}
     </div>
   );
 };
@@ -153,58 +160,95 @@ const LeaderboardsTab = () => {
     }));
   }, [currentPage, leaderboardData]);
 
-  const userRankData = useMemo(() => {
-    if (!accountAddress) return null;
-    const index = leaderboardData.findIndex(item => item.id?.toLowerCase() === accountAddress.toLowerCase());
-    if (index === -1) return null;
-    return {
-      ...leaderboardData[index],
-      position: index + 1,
-    };
-  }, [accountAddress, leaderboardData]);
+  const [userRankData, setUserRankData] = useState<LeaderboardEntry | null>(null);
+  const [loadingUserRank, setLoadingUserRank] = useState(false);
 
-  const handleSearch = (e: React.FormEvent) => {
+  // Fetch user rank data - Always use new API for everyone
+  useEffect(() => {
+    if (!accountAddress) return;
+
+    console.log("👤 Fetching user rank for:", accountAddress);
+    setLoadingUserRank(true);
+    getUserRank(accountAddress)
+      .then(rankData => {
+        console.log("👤 User rank API response:", rankData);
+        if (rankData && rankData.global_rank && rankData.reputation !== undefined && rankData.reputation !== null) {
+          const userData = {
+            id: accountAddress,
+            address: accountAddress,
+            name: shortenAddress(accountAddress),
+            reputation: parseFloat(rankData.reputation.toString()).toFixed(2),
+            position: rankData.global_rank,
+          };
+          console.log("👤 Setting user rank data:", userData);
+          setUserRankData(userData);
+        } else {
+          console.log("👤 No valid user rank data - user has no score");
+          setUserRankData(null);
+        }
+      })
+      .catch(error => {
+        console.error("👤 Failed to fetch user rank:", error);
+        setUserRankData(null);
+      })
+      .finally(() => {
+        setLoadingUserRank(false);
+      });
+  }, [accountAddress]);
+
+  const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!searchAddress.trim()) return;
 
     setIsSearching(true);
+    const searchTerm = searchAddress.trim();
+    console.log("🔍 Starting API search for:", searchTerm);
 
     try {
-      // Normalize the search address to lowercase for case-insensitive comparison
-      const normalizedSearch = searchAddress.toLowerCase();
-      const searchTerm = searchAddress.trim();
+      // Always use the new API endpoint for search
+      const rankData = await getUserRank(searchTerm);
+      console.log("📡 API Response:", rankData);
 
-      // Find the address in the leaderboard data
-      const index = leaderboardData.findIndex(
-        item =>
-          item.id?.toLowerCase().includes(normalizedSearch) || item.address?.toLowerCase().includes(normalizedSearch),
-      );
-
-      if (index !== -1) {
+      if (rankData && rankData.global_rank && rankData.reputation !== undefined && rankData.reputation !== null) {
         const result = {
-          ...leaderboardData[index],
-          position: index + 1,
+          id: searchTerm,
+          address: searchTerm,
+          name: shortenAddress(searchTerm),
+          reputation: parseFloat(rankData.reputation.toString()).toFixed(2),
+          position: rankData.global_rank,
         };
         setSearchResult(result);
 
+        console.log("✅ Found via API:", result);
+
+        // Determine if user is outside top 100
+        const isOutsideTop100 = rankData.global_rank > 100;
+
         // Show success notification
         notification.success(
-          <SearchResultNotification address={result.address} rank={result.position} score={result.reputation} />,
+          <SearchResultNotification
+            address={result.address}
+            rank={result.position}
+            score={result.reputation}
+            isOutsideTop100={isOutsideTop100}
+          />,
           { duration: 5000 },
         );
 
-        // Navigate to the page containing this result
-        const resultPage = Math.ceil((index + 1) / ITEMS_PER_PAGE);
-        setCurrentPage(resultPage);
+        // If user is in top 100, navigate to their page in the leaderboard
+        if (!isOutsideTop100) {
+          const resultPage = Math.ceil(rankData.global_rank / ITEMS_PER_PAGE);
+          setCurrentPage(resultPage);
+        }
       } else {
+        console.log("❌ No valid data from API");
         setSearchResult(null);
-
-        // Show error notification
         notification.error(<NotFoundNotification searchTerm={searchTerm} />, { duration: 5000 });
       }
-    } catch (err) {
-      console.error("Search error:", err);
-      notification.error("An error occurred while searching");
+    } catch (apiError) {
+      console.error("❌ API search error:", apiError);
+      setSearchResult(null);
+      notification.error(<NotFoundNotification searchTerm={searchTerm} />, { duration: 5000 });
     } finally {
       setIsSearching(false);
     }
@@ -223,20 +267,20 @@ const LeaderboardsTab = () => {
 
       {/* Search Form */}
       <div className="mb-[2rem]">
-        <form onSubmit={handleSearch} className="flex sm:flex-row flex-col gap-2">
+        <form onSubmit={handleSearch} className="flex items-center">
           <div className="relative flex-grow">
             <input
               type="text"
               value={searchAddress}
               onChange={e => setSearchAddress(e.target.value)}
-              placeholder="Search by wallet address..."
-              className="w-full bg-white/5 border border-white/10 rounded-md px-[1.2rem] py-[0.8rem] text-[1.2rem] sm:px-[1.6rem] sm:py-[1rem] sm:text-[1.4rem] focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent"
+              placeholder="0x464122290781c576BFEffadF401D5eBe426DF470"
+              className="w-full bg-[#1a1a1a] border border-[#333] rounded-l-md px-[1.2rem] py-[1rem] text-[1.4rem] focus:outline-none text-white"
             />
             {searchAddress && (
               <button
                 type="button"
                 onClick={clearSearch}
-                className="absolute right-[4.8rem] top-1/2 -translate-y-1/2 text-white/50 hover:text-white"
+                className="absolute right-[1rem] top-1/2 -translate-y-1/2 text-white/50 hover:text-white"
               >
                 ✕
               </button>
@@ -245,26 +289,45 @@ const LeaderboardsTab = () => {
           <button
             type="submit"
             disabled={isSearching || !searchAddress.trim()}
-            className="bg-accent-500 hover:bg-accent-600 disabled:bg-accent-500/50 text-black font-bold sm:px-[1.6rem] sm:py-[1rem] rounded-sm flex items-center sm:justify-start justify-center gap-2 py-[0.6rem] px-[0.8rem]"
+            className="bg-[#c1ff00] hover:bg-[#d4ff4d] disabled:bg-[#c1ff00]/50 text-black font-bold px-[2rem] py-[1rem] rounded-r-md flex items-center justify-center"
           >
             {isSearching ? (
-              <Spinner className="size-[1rem] sm:size-[1.6rem]" />
+              <Spinner className="size-[1.6rem]" />
             ) : (
-              <Search className="size-[1rem] sm:size-[1.6rem]" />
+              <>
+                <Search className="size-[1.6rem] mr-2" />
+                <span>Search</span>
+              </>
             )}
-            <span>Search</span>
           </button>
         </form>
+
+        {/* Debug info */}
+        {process.env.NODE_ENV === 'development' && (
+          <div className="mt-2 text-xs text-gray-400">
+            <p>Debug: Search functionality is active. Check console for logs.</p>
+            <p>API Base URL: https://cult-backend-v2.onrender.com/api</p>
+          </div>
+        )}
       </div>
 
       {/* User's Rank */}
-      {userRankData && (
-        <div className="mb-[2rem] text-center text-white/90 bg-white/5 px-6 py-4 rounded-xl border border-white/10">
-          <p className="text-[1.4rem] font-bold mb-1">Your Rank</p>
-          <p className="text-[1.2rem]">
-            <span className="font-semibold">Rank:</span> #{userRankData.position} &nbsp;|&nbsp;
-            <span className="font-semibold">Score:</span> {userRankData.reputation}
-          </p>
+      {accountAddress && (
+        <div className="mb-[2rem] text-center text-white bg-[#1a1a1a] px-6 py-4 rounded-md">
+          <p className="text-[1.6rem] font-bold mb-1">Your Rank</p>
+          {loadingUserRank ? (
+            <div className="flex justify-center">
+              <Spinner className="size-[1.6rem]" />
+            </div>
+          ) : userRankData ? (
+            <p className="text-[1.4rem]">
+              Rank: #{userRankData.position} | Score: {userRankData.reputation}
+            </p>
+          ) : (
+            <p className="text-[1.4rem] text-white/70">
+              You do not have a score yet. Trade tokens launched on Cult to get a score.
+            </p>
+          )}
         </div>
       )}
 

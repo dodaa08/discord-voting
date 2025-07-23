@@ -170,3 +170,24 @@ export async function getMerkleProof(userAddress: string, tokenAddress: string) 
   }
 }
 
+// Type for the backend API response
+interface AccountRankResponse {
+  user_id: string;
+  global_rank: number;
+  reputation: number | null;
+}
+
+// Get user rank and reputation score by user ID
+export async function getUserRank(userId: string): Promise<AccountRankResponse> {
+  if (!userId) {
+    throw new Error("User ID is required.");
+  }
+
+  try {
+    const res = await axiosInstance.get(`/account/${userId}/rank`);
+    return res.data;
+  } catch (error: any) {
+    throw new Error(error.response?.data || error.message);
+  }
+}
+

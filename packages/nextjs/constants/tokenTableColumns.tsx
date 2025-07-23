@@ -1,5 +1,5 @@
 import Image from "next/image";
-import TradeInfoDialog from "~~/components/coin/BuyNSell/TradeInfoDialog";
+import EligibilityDialog from "~~/components/coin/BuyNSell/EligibilityDialog";
 import HoverButton from "~~/components/common/HoverButton";
 import { TableColumnInterface, TableValueInterface } from "~~/components/common/Table";
 import { Address } from "~~/components/scaffold-eth/Address/Address";
@@ -61,14 +61,14 @@ export function getColumns({ type = "tokens" }: { type?: "tokens" | "airdroppedT
       <div className="flex items-center justify-end gap-[0.8rem]">
         {type !== "airdroppedTokens" && (
           <>
-            <TradeInfoDialog 
+            <EligibilityDialog 
               tradeType={TradeOptions.BUY} 
               tokenAddress={value} 
               isGraduated={false} 
               poolAddress={""}
               className={undefined}
             />
-            <TradeInfoDialog 
+            <EligibilityDialog 
               tradeType={TradeOptions.SELL} 
               tokenAddress={value} 
               isGraduated={false} 

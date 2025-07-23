@@ -128,7 +128,7 @@ function DiscoverCoins() {
             <div className="grid grid-cols-1 md:grid-cols-3  gap-[1.6rem]">
               {isLoading
                 ? [...new Array(ITEMS_PER_PAGE)].map((_, index) => <LoadingCard key={`loading-${index}`} />)
-                : tokens.map((token, idx) => <CoinCard token={token} key={token.id} rank={idx + 1} />)}
+                : tokens.map((token, idx) => <CoinCard token={token} key={token.id} rank={idx + 1} stage={token.isGraduated ? "Live" : "Prebuy"} />)}
             </div>
 
             {/* Load More Button */}

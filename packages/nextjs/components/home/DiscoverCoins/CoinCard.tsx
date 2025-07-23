@@ -4,7 +4,7 @@ import React, { useRef } from "react";
 import Image from "next/image";
 import CoinHeader from "../CoinHeader";
 import TradeInfo from "~~/components/coin/BuyNSell";
-import TradeInfoDialog from "~~/components/coin/BuyNSell/TradeInfoDialog";
+import EligibilityDialog from "~~/components/coin/BuyNSell/EligibilityDialog";
 import { Dialog, DialogContent, DialogTrigger } from "~~/components/common/Dialog";
 import HoverButton from "~~/components/common/HoverButton";
 import { Progress } from "~~/components/common/ProgressBar";
@@ -23,7 +23,7 @@ const CoinCard = ({
   token,
 }: {
   className?: string;
-  stage: "Upcoming" | "Prebuy" | "Graduated";
+  stage: "Prebuy" | "Live";
   token: CultToken;
 }) => {
   const containerRef = useRef<HTMLElement>(null);
@@ -68,16 +68,18 @@ const CoinCard = ({
               className="bg-black w-full aspect-square object-cover duration-300 transition-transform rounded-sm"
             />
             <div className="absolute h-full w-full bg-black/10 top-0 rounded-sm" />
-            <p
+            <div
               className={cn(
-                "absolute top-[0.8rem] right-[0.8rem] rounded-full uppercase leading-none sm:text-[1.4rem] px-[0.8rem] border py-[0.4rem] font-semibold font-mono tracking-wider text-sm",
-                stage === "Upcoming" && "bg-blue-900 text-blue-300 border-blue-500",
-                stage === "Prebuy" && "bg-yellow-900 text-yellow-300 border-yellow-500",
-                stage === "Graduated" && "bg-green-900 text-green-300 border-green-500",
+                "absolute top-[0.8rem] right-[0.8rem] rounded-full uppercase leading-none sm:text-[1.4rem] px-[0.8rem] border py-[0.4rem] font-semibold font-mono tracking-wider text-sm flex items-center gap-2",
+                stage === "Prebuy" && "bg-yellow-500 text-black border-yellow-400",
+                stage === "Live" && "bg-green-900 text-green-300 border-green-500",
               )}
             >
-              {stage}
-            </p>
+              {stage === "Live" && (
+                <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+              )}
+              <span>{stage === "Prebuy" ? "Pre-buy" : "Live"}</span>
+            </div>
           </div>
           <CoinHeader
             title={token.name}
@@ -89,49 +91,135 @@ const CoinCard = ({
           />
         </div>
 
-        <div className="text-[1rem] md:text-[1.2rem] flex flex-col justify-between gap-[0.8rem] items-stretch">
+        <div className="text-[1rem] md:text-[1.2rem] flex flex-col justify-between gap-[1.2rem] items-stretch">
+          {/* Market Cap Section */}
           <div className="overflow-y-hidden">
-            <div className="flex flex-col gap-[0.6rem] text-accent-500 mcap">
-              <div className="font-bold text-[1.2rem] md:text-[1.4rem] flex justify-between">
-                <span>Market Cap</span>
-                <span>${formatWeiValues(token.marketCap)}</span>
-              </div>
-              <Progress value={progress} className="w-full" />
+            <div className="font-bold text-[1.2rem] md:text-[1.4rem] flex justify-between text-white">
+              <span>Market Cap</span>
+              <span className="text-accent-500">${formatWeiValues(token.marketCap)}</span>
+            </div>
+          </div>
+
+          {/* Token Phase Progress Indicator */}
+          <div className="flex flex-col gap-[0.4rem] pt-[0.4rem] border-t border-white/10">
+            <div className="text-[0.9rem] text-white/70 font-medium">Token Phase</div>
+            <div className="flex items-center gap-[0.8rem]">
+              {/* Pre-buy Phase */}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div className="flex items-center gap-[0.4rem] cursor-help">
+                    <div className={cn(
+                      "w-3 h-3 rounded-full border-2",
+                      stage === "Prebuy"
+                        ? "bg-yellow-500 border-yellow-400 animate-pulse"
+                        : "bg-yellow-500 border-yellow-400"
+                    )}></div>
+                    <span className={cn(
+                      "text-[0.8rem] font-medium",
+                      stage === "Prebuy" ? "text-yellow-400" : "text-white/50"
+                    )}>Pre-buy</span>
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <div className="max-w-[200px]">
+                    <p className="font-semibold mb-1">Early Access Phase</p>
+                    <p className="text-sm">Exclusive to diamond hands holders. Build your reputation by trading to gain access to future pre-buys.</p>
+                  </div>
+                </TooltipContent>
+              </Tooltip>
+
+              <div className={cn(
+                "flex-1 h-[2px] mx-2",
+                stage === "Live" ? "bg-green-400" : "bg-white/20"
+              )}></div>
+
+              {/* Live Trading Phase */}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div className="flex items-center gap-[0.4rem] cursor-help">
+                    <div className={cn(
+                      "w-3 h-3 rounded-full border-2",
+                      stage === "Live"
+                        ? "bg-green-400 border-green-300 animate-pulse"
+                        : "bg-transparent border-white/30"
+                    )}></div>
+                    <span className={cn(
+                      "text-[0.8rem] font-medium",
+                      stage === "Live" ? "text-green-400" : "text-white/50"
+                    )}>Live Trading</span>
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <div className="max-w-[200px]">
+                    <p className="font-semibold mb-1">Public Trading Phase</p>
+                    <p className="text-sm">Open to everyone! Trade freely and earn reputation points to qualify for future pre-buy opportunities.</p>
+                  </div>
+                </TooltipContent>
+              </Tooltip>
             </div>
           </div>
         </div>
 
         <div className="gap-[0.8rem] grid grid-cols-[repeat(3,auto)] justify-end">
-          <Dialog>
-            <DialogTrigger asChild>
-              <HoverButton size="sm" variant="secondary">
-                Chart
-              </HoverButton>
-            </DialogTrigger>
-            <DialogContent className="border-white/20 max-w-[1400px] sm:max-h-[800px] w-[90vw] h-[60vh] sm:w-[60vw] sm:h-[60vw] p-0 overflow-hidden rounded-sm">
-              <iframe
-                height="100%"
-                width="100%"
-                id="geckoterminal-embed"
-                title="GeckoTerminal Embed"
-                src="https://www.geckoterminal.com/solana/pools/4PoAsh3VoSGDBps6Nxpfs3XNscqf7kLaYQb1dxK4f8SA?embed=1&info=1&swaps=0&grayscale=0&light_chart=0&chart_type=price&resolution=15m"
-                allow="clipboard-write"
-              ></iframe>
-            </DialogContent>
-          </Dialog>
-          {!token.isGraduated ? (
+          {/* Chart Button - Always visible, disabled in pre-buy stage */}
+          {stage === "Prebuy" ? (
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant="outline" size="sm">
-                  Trade
-                </Button>
+                <div className="inline-block">
+                  <Button variant="secondary" size="sm" disabled className="cursor-help pointer-events-none">
+                    Chart
+                  </Button>
+                </div>
               </TooltipTrigger>
-              <TooltipContent>💡 Token is not graduated yet !!!</TooltipContent>
+              <TooltipContent side="top">
+                <div className="max-w-[220px]">
+                  <p className="font-semibold mb-1">Chart Unavailable</p>
+                  <p className="text-sm">Charts become available when the token enters Live Trading phase after pre-buy completion.</p>
+                </div>
+              </TooltipContent>
+            </Tooltip>
+          ) : (
+            <Dialog>
+              <DialogTrigger asChild>
+                <HoverButton size="sm" className="bg-accent-500 hover:bg-accent-600 text-black font-bold">
+                  Chart
+                </HoverButton>
+              </DialogTrigger>
+              <DialogContent className="border-white/20 max-w-[1400px] sm:max-h-[800px] w-[90vw] h-[60vh] sm:w-[60vw] sm:h-[60vw] p-0 overflow-hidden rounded-sm">
+                <iframe
+                  height="100%"
+                  width="100%"
+                  id="geckoterminal-embed"
+                  title="GeckoTerminal Embed"
+                  src="https://www.geckoterminal.com/solana/pools/4PoAsh3VoSGDBps6Nxpfs3XNscqf7kLaYQb1dxK4f8SA?embed=1&info=1&swaps=0&grayscale=0&light_chart=0&chart_type=price&resolution=15m"
+                  allow="clipboard-write"
+                ></iframe>
+              </DialogContent>
+            </Dialog>
+          )}
+
+          {/* Trade Button - Always visible, disabled in pre-buy stage */}
+          {stage === "Prebuy" ? (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div className="inline-block">
+                  <Button variant="outline" size="sm" disabled className="cursor-help pointer-events-none">
+                    Trade
+                  </Button>
+                </div>
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                <div className="max-w-[220px]">
+                  <p className="font-semibold mb-1">Trading Locked</p>
+                  <p className="text-sm mb-2">Currently in pre-buy phase for diamond hands holders only.</p>
+                  <p className="text-xs text-white/70">Public trading opens when token graduates to Live phase.</p>
+                </div>
+              </TooltipContent>
             </Tooltip>
           ) : (
             <Dialog onOpenChange={open => open && handleTradeDialogOpen()}>
               <DialogTrigger asChild>
-                <HoverButton size="sm" variant="outline">
+                <HoverButton size="sm" className="bg-accent-500 hover:bg-accent-600 text-black font-bold">
                   Trade
                 </HoverButton>
               </DialogTrigger>
@@ -160,13 +248,32 @@ const CoinCard = ({
               </DialogContent>
             </Dialog>
           )}
-          <TradeInfoDialog
-            tradeType={TradeOptions.BUY}
-            tokenAddress={token.id}
-            className="w-full"
-            isGraduated={token.isGraduated}
-            poolAddress={token.poolAddress}
-          />
+
+          {/* Pre-buy Button - Always visible, only enabled in pre-buy stage */}
+          {stage === "Prebuy" ? (
+            <EligibilityDialog
+              tradeType={TradeOptions.BUY}
+              tokenAddress={token.id}
+              className="w-full"
+              isGraduated={token.isGraduated}
+              poolAddress={token.poolAddress}
+            />
+          ) : (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="outline" size="sm" disabled className="cursor-help">
+                  Prebuy
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                <div className="max-w-[220px]">
+                  <p className="font-semibold mb-1">Pre-buy Ended</p>
+                  <p className="text-sm mb-2">This token has graduated to live trading.</p>
+                  <p className="text-xs text-white/70">Keep trading to build reputation for future pre-buy opportunities.</p>
+                </div>
+              </TooltipContent>
+            </Tooltip>
+          )}
         </div>
       </div>
     </article>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import CoinHeader from "../CoinHeader";
 import CoinStatistics from "../CoinStatistics";
 import { formatDistanceToNow } from "date-fns";
-import TradeInfoDialog from "~~/components/coin/BuyNSell/TradeInfoDialog";
+import EligibilityDialog from "~~/components/coin/BuyNSell/EligibilityDialog";
 import HoverButton from "~~/components/common/HoverButton";
 import { XIcon } from "~~/icons/socials";
 import { cn, snakeToCamel } from "~~/lib/utils";

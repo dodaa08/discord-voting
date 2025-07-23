@@ -53,5 +53,30 @@ export const tokens: CultToken[] = [
     // Visual elements
     imageUrl: "/diamondHands.png",
     description: "The FROST token represents the cool side of the CULT ecosystem."
+  },
+  {
+    // Dummy token for testing pre-buy stage
+    id: "0x1234567890123456789012345678901234567890",
+    name: "DIAMOND",
+    symbol: "DMND",
+    tokenCreator: "0xb6bbEEd123DC28472FAB2E99D412e697E5A41d4B",
+    
+    // Contract addresses - using dummy addresses
+    airdropContract: "0x1111111111111111111111111111111111111111",
+    poolAddress: "0x2222222222222222222222222222222222222222",
+    
+    // Token status - NOT GRADUATED (pre-buy stage)
+    isGraduated: false,
+    isWatchlisted: false,
+    
+    // Dummy metrics
+    marketCap: 50000000000000000,
+    
+    // Recent timestamp
+    blockTimestamp: "2025-01-22T10:00:00Z",
+    
+    // Visual elements
+    imageUrl: "/diamondHands.png",
+    description: "DIAMOND token - Currently in pre-buy phase for diamond hands holders only."
   }
 ];
