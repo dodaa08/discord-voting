@@ -86,7 +86,9 @@ Each token is displayed in a comprehensive card format:
   - Yellow "Pre-buy" for exclusive phase
   - Green "Live" with pulsing dot for public phase
 - **Token Header**: Name, symbol, creator info, age
-- **Market Cap**: Real-time valuation display
+- **Market Cap/Status**: 
+  - Pre-buy phase: Shows "Pre-buy Active" status and access information
+  - Live phase: Real-time market cap valuation and holder count display
 - **Phase Progress Indicator**: Visual timeline showing current phase
 
 #### Interactive Elements:
@@ -413,3 +415,42 @@ The CULT platform represents a sophisticated approach to cryptocurrency trading 
 The React Joyride tour implementation ensures that new users can quickly understand and navigate this complex system, reducing onboarding friction and improving user engagement. The combination of automatic tour initiation, comprehensive step coverage, and multiple access points creates a robust educational experience that scales with user needs.
 
 This documentation serves as a complete reference for understanding both the platform's business logic and technical implementation, enabling continued development and enhancement of the CULT ecosystem.
+
+---
+
+## 📊 **Token Information Display Updates**
+
+### **Holders Count Feature**
+
+#### **Implementation:**
+- **Live Phase Only**: Holders count is displayed only for tokens in live trading phase
+- **Location**: Below market cap in token cards
+- **Format**: Comma-separated numbers (e.g., "1,234")
+- **Tooltip**: Explains what holder count represents
+
+#### **Visual Layout:**
+```
+Live Phase Token Card:
+┌─────────────────────────┐
+│ Market Cap: $1,234,567  │
+│ Holders: 1,234          │
+└─────────────────────────┘
+
+Pre-buy Phase Token Card:
+┌─────────────────────────┐
+│ Phase: Pre-buy Active   │
+│ Access: Diamond Hands   │
+│ Market Cap: TBA Launch  │
+└─────────────────────────┘
+```
+
+#### **Technical Details:**
+- **Data Source**: `token.holderCount` from CultToken type
+- **Fallback**: Shows "0" if holderCount is undefined
+- **Formatting**: Uses `toLocaleString()` for number formatting
+- **Accessibility**: Includes tooltip with explanation
+
+#### **User Benefits:**
+- **Community Size**: Users can gauge token adoption
+- **Trading Activity**: Higher holder count indicates broader interest
+- **Investment Insight**: Helps assess token distribution and popularity
