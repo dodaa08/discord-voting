@@ -5,6 +5,10 @@ import { AuthProvider } from "./AuthProvider";
 // import InitAnimations from "./common/InitAnimations";
 import Noise from "./common/Noise";
 import { TooltipProvider } from "./common/ToolTip";
+import TourComponent from "./onboarding/TourComponent";
+import { TourProvider } from "./onboarding/TourContext";
+import TourTrigger from "./onboarding/TourTrigger";
+import WelcomeBanner from "./onboarding/WelcomeBanner";
 import { PrivyProvider } from "@privy-io/react-auth";
 import { WagmiProvider } from "@privy-io/wagmi";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -37,25 +41,30 @@ export const ScaffoldEthAppWithProviders = ({ children }: { children: React.Reac
         <WagmiProvider config={wagmiConfig}>
           <Suspense fallback={null}>
             <AuthProvider>
-              <TooltipProvider delayDuration={0}>
-                <ProgressBar height="3px" color="#C2FF2C" />
-                {children}
-                <Toaster
-                  toastOptions={{
-                    style: {
-                      background: "hsl(var(--color-primary-500))",
-                      color: "hsl(var(--color-white))",
-                      border: "1px solid rgba(255,255,255,0.1)",
-                      overflow: "hidden",
-                      fontSize: "1.2rem",
-                      fontWeight: "500",
-                      lineHeight: "150%",
-                    },
-                  }}
-                />
-                <Noise />
-                {/* <InitAnimations /> */}
-              </TooltipProvider>
+              <TourProvider>
+                <TooltipProvider delayDuration={0}>
+                  <ProgressBar height="3px" color="#C2FF2C" />
+                  <WelcomeBanner />
+                  {children}
+                  <TourComponent />
+                  <TourTrigger />
+                  <Toaster
+                    toastOptions={{
+                      style: {
+                        background: "hsl(var(--color-primary-500))",
+                        color: "hsl(var(--color-white))",
+                        border: "1px solid rgba(255,255,255,0.1)",
+                        overflow: "hidden",
+                        fontSize: "1.2rem",
+                        fontWeight: "500",
+                        lineHeight: "150%",
+                      },
+                    }}
+                  />
+                  <Noise />
+                  {/* <InitAnimations /> */}
+                </TooltipProvider>
+              </TourProvider>
             </AuthProvider>
           </Suspense>
         </WagmiProvider>

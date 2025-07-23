@@ -2,11 +2,12 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Check, Target, Trophy, Zap, Shield, Star, TrendingUp, Clock, DollarSign, Users, Gem, Award, ChevronRight, Info } from "lucide-react";
+import { Check, Target, Trophy, Zap, Shield, TrendingUp, Clock, DollarSign, Users, Gem, Award, ChevronRight } from "lucide-react";
 import { usePrivy } from "@privy-io/react-auth";
 import HoverButton from "../common/HoverButton";
 import { useGetAccount } from "~~/hooks/api-hooks";
 import { Spinner } from "../common/Spinner";
+import { useTour } from "../onboarding/TourContext";
 
 // Factor cards for reputation system
 const ReputationFactors = [
@@ -106,8 +107,7 @@ const GuideTab = () => {
   const { user, authenticated } = usePrivy();
   const accountAddress = user?.wallet?.address;
   const { data: accountData, loading: isLoadingAccount } = useGetAccount(accountAddress || "");
-  
-  const [activeSection, setActiveSection] = useState<string>("overview");
+  const { startTour, restartTour } = useTour();
 
   const ReputationScoreCard = () => (
     <div className="bg-gradient-to-br from-accent-500/10 to-accent-600/5 border border-accent-500/20 rounded-lg p-[1.5rem] sm:p-[2.4rem] text-center">
@@ -150,11 +150,10 @@ const GuideTab = () => {
           <div className="flex-1">
             <div className="flex flex-col sm:flex-row sm:items-center gap-[0.5rem] sm:gap-[1rem] mb-[0.4rem]">
               <h4 className="font-medium text-[1.2rem] sm:text-[1.4rem] text-white">{factor.title}</h4>
-              <span className={`text-[0.8rem] sm:text-[0.9rem] px-[0.5rem] sm:px-[0.6rem] py-[0.2rem] rounded-sm font-medium border w-fit ${
-                factor.impact === "Critical" ? "bg-red-500/10 border-red-500/30 text-red-400" :
+              <span className={`text-[0.8rem] sm:text-[0.9rem] px-[0.5rem] sm:px-[0.6rem] py-[0.2rem] rounded-sm font-medium border w-fit ${factor.impact === "Critical" ? "bg-red-500/10 border-red-500/30 text-red-400" :
                 factor.impact === "High" ? "bg-orange-500/10 border-orange-500/30 text-orange-400" :
-                "bg-blue-500/10 border-blue-500/30 text-blue-400"
-              }`}>
+                  "bg-blue-500/10 border-blue-500/30 text-blue-400"
+                }`}>
                 {factor.impact}
               </span>
             </div>
@@ -166,32 +165,7 @@ const GuideTab = () => {
     </div>
   );
 
-  const JourneyCard = ({ step }: { step: typeof JourneySteps[0] }) => (
-    <div className="bg-white/5 border border-white/10 rounded-xl p-[1.5rem] sm:p-[2.4rem] text-center hover:bg-white/10 transition-all">
-      <div className="flex flex-col items-center gap-[1.2rem] sm:gap-[1.6rem]">
-        <div className="relative">
-          <div className="w-[4.5rem] h-[4.5rem] sm:w-[6rem] sm:h-[6rem] rounded-full bg-gradient-to-br from-white/10 to-white/5 border border-white/20 flex items-center justify-center">
-            {step.icon}
-          </div>
-          <div className="absolute -top-2 -right-2 w-[2rem] h-[2rem] sm:w-[2.4rem] sm:h-[2.4rem] bg-accent-500 rounded-full flex items-center justify-center">
-            <span className="text-black font-bold text-[1rem] sm:text-[1.2rem]">{step.step}</span>
-          </div>
-        </div>
-        <div>
-          <h4 className="font-bold text-[1.4rem] sm:text-[1.8rem] text-white mb-[0.6rem] sm:mb-[0.8rem]">{step.title}</h4>
-          <p className="text-white/70 text-[1rem] sm:text-[1.2rem] mb-[1.2rem] sm:mb-[1.6rem] leading-relaxed">{step.description}</p>
-          <HoverButton 
-            variant="outline" 
-            size="sm"
-            className="border-accent-500/50 text-accent-500 hover:bg-accent-500 hover:text-black text-[0.9rem] sm:text-[1rem]"
-          >
-            {step.action}
-            <ChevronRight className="w-[1.4rem] h-[1.4rem] sm:w-[1.6rem] sm:h-[1.6rem]" />
-          </HoverButton>
-        </div>
-      </div>
-    </div>
-  );
+
 
   return (
     <div className="w-full max-w-[960px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -207,12 +181,12 @@ const GuideTab = () => {
               CULT Reputation System
             </h3>
             <p className="text-[1.2rem] sm:text-[1.5rem] text-white/60 max-w-[700px] mx-auto leading-relaxed mb-[1.5rem] sm:mb-[2.4rem] font-light">
-              A sophisticated analysis platform that evaluates trading behavior to identify and reward strategic long-term participants. 
+              A sophisticated analysis platform that evaluates trading behavior to identify and reward strategic long-term participants.
               Reputation scores determine eligibility for exclusive benefits and future token allocations.
             </p>
             <div className="bg-white/[0.02] border border-white/[0.06] rounded p-[1.2rem] sm:p-[2rem] max-w-[600px] mx-auto">
               <p className="text-[1.1rem] sm:text-[1.3rem] text-white/50 font-light leading-relaxed">
-                <span className="text-white/70 font-normal">Experimental Phase:</span> This initial deployment focuses on algorithm refinement 
+                <span className="text-white/70 font-normal">Experimental Phase:</span> This initial deployment focuses on algorithm refinement
                 and community building ahead of the full platform launch.
               </p>
             </div>
@@ -229,7 +203,7 @@ const GuideTab = () => {
               Follow these steps to participate in the reputation system and qualify for future airdrops
             </p>
           </div>
-          
+
           <div className="space-y-[1rem] sm:space-y-[1.2rem]">
             {JourneySteps.map((step, index) => (
               <div key={index} className="bg-white/5 border border-white/10 rounded-lg p-[1.2rem] sm:p-[1.6rem]">
@@ -259,11 +233,11 @@ const GuideTab = () => {
               Reputation Scoring Framework
             </h3>
             <p className="text-[1.1rem] sm:text-[1.4rem] text-white/50 max-w-[650px] mx-auto font-light leading-relaxed px-4">
-              Our proprietary analysis engine evaluates trading behavior across multiple dimensions. 
+              Our proprietary analysis engine evaluates trading behavior across multiple dimensions.
               The following factors contribute to your overall reputation score:
             </p>
           </div>
-          
+
           <div className="grid grid-cols-1 gap-[1.2rem] sm:gap-[1.6rem]">
             {ReputationFactors.map((factor, index) => (
               <FactorCard key={index} factor={factor} index={index} />
@@ -276,8 +250,8 @@ const GuideTab = () => {
               <h4 className="text-[1.4rem] sm:text-[1.7rem] font-medium text-white">Continuous Analysis</h4>
             </div>
             <p className="text-white/60 text-[1.1rem] sm:text-[1.4rem] leading-relaxed font-light">
-              The reputation engine processes transaction data in real-time, applying sophisticated algorithms to identify 
-              patterns that distinguish strategic long-term participants from short-term opportunistic behavior. 
+              The reputation engine processes transaction data in real-time, applying sophisticated algorithms to identify
+              patterns that distinguish strategic long-term participants from short-term opportunistic behavior.
               All scoring is automated and objective, based on verifiable on-chain activity.
             </p>
           </div>
@@ -304,7 +278,7 @@ const GuideTab = () => {
                   </div>
                 ))}
               </div>
-              
+
               <div className="bg-white/5 rounded-lg p-[1.2rem] sm:p-[1.6rem] border border-white/10">
                 <h5 className="text-[1.3rem] sm:text-[1.5rem] font-semibold text-white mb-[0.8rem] sm:mb-[1rem]">Current Objective</h5>
                 <p className="text-white/60 text-[1rem] sm:text-[1.2rem] mb-[1.2rem] sm:mb-[1.5rem] leading-relaxed">
@@ -320,6 +294,33 @@ const GuideTab = () => {
           </div>
         </section>
 
+        {/* Platform Tour */}
+        <section className="text-center bg-gradient-to-br from-accent-500/10 to-accent-600/5 border border-accent-500/20 rounded-lg p-[1.5rem] sm:p-[2rem] relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-accent-500/5 to-transparent"></div>
+          <div className="relative">
+            <div className="w-[4rem] h-[4rem] bg-gradient-to-br from-accent-500 to-accent-600 rounded-full flex items-center justify-center mx-auto mb-[1.2rem]">
+              <span className="text-black text-[1.5rem]">🎯</span>
+            </div>
+            <h3 className="text-[1.5rem] sm:text-[1.8rem] font-semibold text-white mb-[0.8rem] sm:mb-[1rem]">
+              Take the Platform Tour
+            </h3>
+            <p className="text-[1.1rem] sm:text-[1.3rem] text-white/70 mb-[1.2rem] sm:mb-[1.5rem] max-w-[500px] mx-auto px-4 leading-relaxed">
+              New to CULT? Take our interactive tour to learn how the platform works and how to build your reputation.
+            </p>
+            <div className="flex items-center justify-center gap-[0.5rem] mb-[1.5rem] text-[0.875rem] text-white/60">
+              <div className="w-[0.375rem] h-[0.375rem] bg-accent-500 rounded-full"></div>
+              <span>8 steps • 2 minutes</span>
+            </div>
+            <HoverButton 
+              onClick={restartTour}
+              className="bg-accent-500 hover:bg-accent-600 text-black font-medium"
+              size="default"
+            >
+              Start Platform Tour
+            </HoverButton>
+          </div>
+        </section>
+
         {/* Call to Action */}
         <section className="text-center bg-white/5 rounded-lg p-[1.5rem] sm:p-[2rem] border border-white/10">
           <h3 className="text-[1.5rem] sm:text-[1.8rem] font-semibold text-white mb-[0.8rem] sm:mb-[1rem]">
@@ -329,7 +330,7 @@ const GuideTab = () => {
             Begin building your reputation by making strategic token investments and maintaining long-term positions.
           </p>
           <div className="flex flex-col gap-[1rem] sm:flex-row sm:gap-[1.2rem] justify-center">
-            <Link href="/tokens" className="w-full sm:w-auto">
+            <Link href="/" className="w-full sm:w-auto">
               <HoverButton className="w-full sm:w-auto">
                 View Tokens
               </HoverButton>

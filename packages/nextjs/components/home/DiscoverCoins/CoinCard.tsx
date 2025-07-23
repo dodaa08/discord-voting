@@ -54,6 +54,8 @@ const CoinCard = ({
         className,
       )}
       ref={containerRef}
+      data-tour="token-card"
+      data-stage={stage}
     >
       <div className="absolute h-full w-full bg-primary-radial z-[-1] rounded-sm"></div>
 
@@ -101,7 +103,7 @@ const CoinCard = ({
           </div>
 
           {/* Token Phase Progress Indicator */}
-          <div className="flex flex-col gap-[0.4rem] pt-[0.4rem] border-t border-white/10">
+          <div className="flex flex-col gap-[0.4rem] pt-[0.4rem] border-t border-white/10" data-tour="phase-indicator">
             <div className="text-[0.9rem] text-white/70 font-medium">Token Phase</div>
             <div className="flex items-center gap-[0.8rem]">
               {/* Pre-buy Phase */}
@@ -160,7 +162,7 @@ const CoinCard = ({
           </div>
         </div>
 
-        <div className="gap-[0.8rem] grid grid-cols-[repeat(3,auto)] justify-end">
+        <div className="gap-[0.8rem] grid grid-cols-[repeat(3,auto)] justify-end" data-tour="card-buttons">
           {/* Chart Button - Always visible, disabled in pre-buy stage */}
           {stage === "Prebuy" ? (
             <Tooltip>

@@ -40,8 +40,8 @@ const SectionHeader = ({ icon, children }: { icon: React.ReactNode; children: Re
 );
 
 // Component for "Show all" buttons
-const ShowAllButton = ({ children, href }: { children: React.ReactNode; href: string }) => (
-  <Link className="font-mono text-accent-500 hover:underline cursor-pointer transition-all duration-200" href={href}>
+const ShowAllButton = ({ children, href, ...props }: { children: React.ReactNode; href: string; [key: string]: any }) => (
+  <Link className="font-mono text-accent-500 hover:underline cursor-pointer transition-all duration-200" href={href} {...props}>
     {children}
   </Link>
 );
@@ -107,7 +107,7 @@ const LeaderboardsPreviewSection = () => (
         <LeaderboardPosition key={user.address + index} user={user} isWinner={user.rank === 1} />
       ))}
     </div>
-    <ShowAllButton href="/leaderboards">[Show all leaderboards]</ShowAllButton>
+    <ShowAllButton href="/leaderboards" data-tour="leaderboard-link">[Show all leaderboards]</ShowAllButton>
   </div>
 );
 

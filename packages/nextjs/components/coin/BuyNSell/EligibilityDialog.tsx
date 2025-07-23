@@ -132,7 +132,7 @@ const EligibilityDialog = ({
       {/* First Dialog - Eligibility Check */}
       <Dialog open={isFirstDialogOpen} onOpenChange={handleFirstDialogOpen}>
         <DialogTrigger asChild>
-          <HoverButton className={className} size="sm">
+          <HoverButton className={className} size="sm" data-tour="check-eligibility">
             <div>Prebuy</div>
           </HoverButton>
         </DialogTrigger>
