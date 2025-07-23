@@ -7,7 +7,7 @@ const UpcomingToken = ({ className }: { className?: string }) => {
   return (
     <article
       className={cn(
-        "bg-primary-400 max-w-[422px] mx-auto sm:max-w-none relative rounded-sm p-[1.2rem] w-[20rem] sm:w-[28rem] border border-white/10",
+        "bg-primary-400 max-w-[422px] sm:max-w-none relative rounded-sm p-[1.2rem] w-[20rem] sm:w-[28rem] border border-white/10",
         className,
       )}
     >
@@ -15,15 +15,15 @@ const UpcomingToken = ({ className }: { className?: string }) => {
       <div className="flex flex-col gap-[0.8rem]">
         <div className="grid grid-rows-[auto_auto] gap-[0.8rem]">
           <Image
-            src="/diamondHands.png"
-            alt=""
+            src="/gmonad.jpeg"
+            alt="GMonad Token"
             width={280}
             height={280}
-            className="rounded-sm border h-full border-white/10 w-full"
+            className="rounded-sm border h-full border-white/10 w-full object-cover"
           />
           <div className="flex items-start gap-[0.8rem] flex-col w-full">
             <div className="flex items-center justify-between w-full">
-              <h3 className="font-bold text-accent-500">Pixel Panther</h3>
+              <h3 className="font-bold text-accent-500">GMonad</h3>
               <div className="font-mono uppercase text-[1rem] rounded-full bg-white/5 px-[0.8rem] p-[0.4rem] border border-white/10 flex gap-[0.6rem] leading-none items-center">
                 <ZapIcon className="w-[0.8rem] text-yellow-400" />
                 <p>Upcoming</p>
@@ -32,17 +32,17 @@ const UpcomingToken = ({ className }: { className?: string }) => {
             <div className="bg-white/5 border border-white/10 text-[1rem] sm:text-[1.2rem] font-mono w-full  p-[0.8rem] leading-tight rounded-xs flex gap-[1.2rem]">
               <div>
                 <p className="text-white/60">Time Left:</p>
-                <p>10D</p>
+                <p>TBA</p>
               </div>
               <div>
                 <p className="text-white/60">Date of launch:</p>
-                <p>7/7/2025</p>
+                <p>Coming Soon</p>
               </div>
             </div>
           </div>
         </div>
         <p className="col-span-2 text-[1rem] sm:text-[1.2rem] text-white/60">
-          At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium.At vero eos et accusamus
+          The next generation token launching on the CULT platform. Stay tuned for more details and early access opportunities.
         </p>
       </div>
     </article>

@@ -207,6 +207,14 @@ html {
   }
 }
 
+/* Slow down Tailwind's pulse and ping animations for status dots */
+.animate-pulse {
+  animation-duration: 2.5s !important;
+}
+.animate-ping {
+  animation-duration: 2.5s !important;
+}
+
 @media only screen and (max-width: 768px) {
   :root {
     --container-py: 1.6rem;

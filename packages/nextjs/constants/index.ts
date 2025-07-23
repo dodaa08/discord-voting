@@ -8,8 +8,8 @@ export const tokens: CultToken[] = [
   {
     // Basic token info - essential for identification
     id: "0x83F6Ce3325e85f3A695FeE6Ec9e63c4C6111D5ba",
-    name: "CLAWNAD",
-    symbol: "CLAWNAD",
+    name: "CULT TRADE",
+    symbol: "CULT",
     tokenCreator: "0xb6bbEEd123DC28472FAB2E99D412e697E5A41d4B",
 
     // Contract addresses - needed for functionality
@@ -27,7 +27,7 @@ export const tokens: CultToken[] = [
     blockTimestamp: "2025-05-18T20:04:40Z",
 
     // Visual elements
-    imageUrl: "/diamondHands.png",
+    imageUrl: "/cultLogo.jpg",
     description: "The CLAWNAD token represents the diamond hand community on CULT.",
   },
   {
