@@ -1,9 +1,8 @@
 import { useRef, useState } from "react";
 import { NetworkOptions } from "./NetworkOptions";
-
+import { useLogout } from "@account-kit/react";
 import { getAddress } from "viem";
 import { Address } from "viem";
-import { useLogout } from "@account-kit/react";
 import {
   ArrowLeftOnRectangleIcon,
   ArrowTopRightOnSquareIcon,
@@ -16,7 +15,6 @@ import {
 import { BlockieAvatar, isENS } from "~~/components/scaffold-eth";
 import { useOutsideClick } from "~~/hooks/scaffold-eth";
 import { getTargetNetworks } from "~~/utils/scaffold-eth";
-
 
 type AddressInfoDropdownProps = {
   address: Address;
@@ -31,8 +29,7 @@ export const AddressInfoDropdown = ({
   displayName,
   blockExplorerAddressLink,
 }: AddressInfoDropdownProps) => {
-
-  const { logout } = useLogout(); 
+  const { logout } = useLogout();
   const checkSumAddress = getAddress(address);
   const [selectingNetwork, setSelectingNetwork] = useState(false);
   const dropdownRef = useRef<HTMLDetailsElement>(null);

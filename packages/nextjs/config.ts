@@ -1,10 +1,6 @@
-import {
-  AlchemyAccountsUIConfig,
-  cookieStorage,
-  createConfig,
-} from "@account-kit/react";
-import { monadChain, alchemyTransport } from "~~/services/web3/alchemyTransport";
+import { AlchemyAccountsUIConfig, cookieStorage, createConfig } from "@account-kit/react";
 import { QueryClient } from "@tanstack/react-query";
+import { alchemyTransport, monadChain } from "~~/services/web3/alchemyTransport";
 
 const uiConfig: AlchemyAccountsUIConfig = {
   illustrationStyle: "linear",
@@ -25,7 +21,6 @@ const uiConfig: AlchemyAccountsUIConfig = {
   },
 };
 
-
 export const config = createConfig(
   {
     transport: alchemyTransport,
@@ -37,8 +32,7 @@ export const config = createConfig(
     },
     storage: cookieStorage,
   },
-  uiConfig
+  uiConfig,
 );
 
 export const queryClient = new QueryClient();
-

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -24,16 +24,16 @@ const Navigation = () => {
     const tourState = localStorage.getItem("cult-tour-state");
     const welcomeBannerSeen = localStorage.getItem("cult-welcome-banner-seen");
     const isOnPlatformPage = pathname.startsWith("/") && !pathname.includes("/onboarding");
-    
+
     if (hasCompletedOnboarding && isOnPlatformPage && !tourState && welcomeBannerSeen) {
       // User completed onboarding, dismissed welcome banner but hasn't taken platform tour
       setShowTourHint(true);
-      
+
       // Hide hint after 15 seconds
       const timer = setTimeout(() => {
         setShowTourHint(false);
       }, 15000);
-      
+
       return () => clearTimeout(timer);
     }
   }, [pathname]);
@@ -44,7 +44,7 @@ const Navigation = () => {
         {navItems.map(({ href, label }) => {
           const active = isActive(href);
           const isGuide = href === "/guide";
-          
+
           return (
             <Link
               key={href}

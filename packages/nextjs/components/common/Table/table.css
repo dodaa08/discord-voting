@@ -10,6 +10,7 @@ tbody tr:hover {
   background-color: rgba(39, 37, 54, 0.3);
 }
 
-th, td {
+th,
+td {
   white-space: nowrap;
 }

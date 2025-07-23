@@ -87,7 +87,9 @@
 }
 
 html {
-  font-size: calc((clamp(var(--min-size-container), 100vw, var(--max-size-container)) / var(--size-container)) * var(--size-unit));
+  font-size: calc(
+    (clamp(var(--min-size-container), 100vw, var(--max-size-container)) / var(--size-container)) * var(--size-unit)
+  );
   overflow-x: hidden;
 }
 

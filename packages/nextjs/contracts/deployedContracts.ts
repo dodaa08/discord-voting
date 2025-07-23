@@ -4,13 +4,13 @@
  */
 import AirdropContractAbi from "../../hardhat/constants/abis/AirdropContract.json";
 import BondingCurveAbi from "../../hardhat/constants/abis/BondingCurve.json";
-import { CultContractABI } from "~~/constants/abis";
-import { CultFactoryABI } from "~~/constants/abis";
-import {AirdropContractABI} from "~~/constants/abis";
-import {CultRewardsABI} from "~~/constants/abis";
 import Quoter from "@uniswap/v3-periphery/artifacts/contracts/lens/Quoter.sol/Quoter.json";
 import Quoter2Abi from "@uniswap/v3-periphery/artifacts/contracts/lens/QuoterV2.sol/QuoterV2.json";
 import { Abi } from "viem";
+import { CultContractABI } from "~~/constants/abis";
+import { CultFactoryABI } from "~~/constants/abis";
+import { AirdropContractABI } from "~~/constants/abis";
+import { CultRewardsABI } from "~~/constants/abis";
 import { GenericContractsDeclaration } from "~~/utils/scaffold-eth/contract";
 
 const deployedContracts = {

@@ -9,8 +9,8 @@ export const tourSteps: Step[] = [
           Welcome to <span className="text-accent-500">CULT</span>!
         </h3>
         <p className="text-[1rem] text-white/80 mb-[1.2rem] leading-relaxed">
-          CULT rewards diamond hands holders with exclusive early access to new tokens.
-          Let's show you how everything works!
+          CULT rewards diamond hands holders with exclusive early access to new tokens. Let's show you how everything
+          works!
         </p>
         <div className="flex items-center gap-[0.5rem] text-[0.875rem] text-white/60">
           <div className="w-[0.375rem] h-[0.375rem] bg-accent-500 rounded-full"></div>
@@ -25,11 +25,10 @@ export const tourSteps: Step[] = [
     target: ".check-eligibility-button",
     content: (
       <div>
-        <h3 className="text-[1.4rem] font-semibold text-white mb-[1rem] leading-tight">
-          Check Your Status
-        </h3>
+        <h3 className="text-[1.4rem] font-semibold text-white mb-[1rem] leading-tight">Check Your Status</h3>
         <p className="text-[1rem] text-white/80 mb-[1rem] leading-relaxed">
-          Click the "Prebuy" button on any token card to check if you're a diamond hands holder and eligible for pre-buy access.
+          Click the "Prebuy" button on any token card to check if you're a diamond hands holder and eligible for pre-buy
+          access.
         </p>
         <div className="bg-white/[0.02] border border-white/[0.08] rounded-md p-[0.75rem]">
           <p className="text-[0.875rem] text-white/60 leading-relaxed">
@@ -45,9 +44,7 @@ export const tourSteps: Step[] = [
     target: ".token-card:first-child",
     content: (
       <div>
-        <h3 className="text-[1.4rem] font-semibold text-white mb-[1rem] leading-tight">
-          Token Cards
-        </h3>
+        <h3 className="text-[1.4rem] font-semibold text-white mb-[1rem] leading-tight">Token Cards</h3>
         <p className="text-[1rem] text-white/80 mb-[1.2rem] leading-relaxed">
           Each token shows its current phase and relevant information.
         </p>
@@ -73,9 +70,7 @@ export const tourSteps: Step[] = [
     target: ".token-phase-indicator",
     content: (
       <div>
-        <h3 className="text-[1.4rem] font-semibold text-white mb-[1rem] leading-tight">
-          Token Phases
-        </h3>
+        <h3 className="text-[1.4rem] font-semibold text-white mb-[1rem] leading-tight">Token Phases</h3>
         <p className="text-[1rem] text-white/80 mb-[1.2rem] leading-relaxed">
           Tokens have two distinct phases with different information available:
         </p>
@@ -112,9 +107,7 @@ export const tourSteps: Step[] = [
     target: ".token-stage-buttons",
     content: (
       <div>
-        <h3 className="text-[1.4rem] font-semibold text-white mb-[1rem] leading-tight">
-          Token Actions
-        </h3>
+        <h3 className="text-[1.4rem] font-semibold text-white mb-[1rem] leading-tight">Token Actions</h3>
         <p className="text-[1rem] text-white/80 mb-[1.2rem] leading-relaxed">
           Each token has different available actions based on its current phase:
         </p>
@@ -148,12 +141,10 @@ export const tourSteps: Step[] = [
     target: ".leaderboard-link",
     content: (
       <div>
-        <h3 className="text-[1.4rem] font-semibold text-white mb-[1rem] leading-tight">
-          Reputation System
-        </h3>
+        <h3 className="text-[1.4rem] font-semibold text-white mb-[1rem] leading-tight">Reputation System</h3>
         <p className="text-[1rem] text-white/80 mb-[1.2rem] leading-relaxed">
-          Check the leaderboards to see top traders and your current rank.
-          Higher reputation = better access to future pre-buys!
+          Check the leaderboards to see top traders and your current rank. Higher reputation = better access to future
+          pre-buys!
         </p>
         <div className="bg-gradient-to-r from-accent-500/10 to-accent-600/5 border border-accent-500/20 rounded-md p-[0.75rem]">
           <div className="flex items-center gap-[0.5rem] mb-[0.5rem]">
@@ -178,9 +169,7 @@ export const tourSteps: Step[] = [
           <div className="w-[3rem] h-[3rem] bg-gradient-to-br from-accent-500 to-accent-600 rounded-full flex items-center justify-center mx-auto mb-[1rem]">
             <span className="text-black text-[1.5rem]">🎉</span>
           </div>
-          <h3 className="text-[1.4rem] font-semibold text-white mb-[0.5rem] leading-tight">
-            You're All Set!
-          </h3>
+          <h3 className="text-[1.4rem] font-semibold text-white mb-[0.5rem] leading-tight">You're All Set!</h3>
         </div>
         <p className="text-[1rem] text-white/80 mb-[1.2rem] leading-relaxed text-center">
           Now you understand how CULT works:
@@ -229,7 +218,8 @@ export const tourStyles = {
     fontSize: "1rem",
     fontFamily: "var(--font-manrope-sans), sans-serif",
     padding: "0",
-    boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.05)",
+    boxShadow:
+      "0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.05)",
     maxWidth: "380px",
     minHeight: "auto",
   },

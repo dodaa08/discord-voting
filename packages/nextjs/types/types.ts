@@ -52,7 +52,7 @@ export type CultToken = {
   blockTimestamp: string;
   imageUrl?: string;
   description?: string;
-  
+
   // Optional fields (not currently used in UI)
   bondingCurvePercentage?: number;
   buyTxCount24h?: number;

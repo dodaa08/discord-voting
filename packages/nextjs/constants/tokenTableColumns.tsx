@@ -52,7 +52,7 @@ export function getColumns({ type = "tokens" }: { type?: "tokens" | "airdroppedT
       renderer: (value: string | number) => <h6 className="font-semibold">{formatWeiValues(value)}</h6>,
     });
   }
-//TODO: add poolAddress and isGraduated to the dialog
+  //TODO: add poolAddress and isGraduated to the dialog
   columns.push({
     title: "Actions",
     accessor: (rowData: TableValueInterface) => rowData[ID],
@@ -61,17 +61,17 @@ export function getColumns({ type = "tokens" }: { type?: "tokens" | "airdroppedT
       <div className="flex items-center justify-end gap-[0.8rem]">
         {type !== "airdroppedTokens" && (
           <>
-            <EligibilityDialog 
-              tradeType={TradeOptions.BUY} 
-              tokenAddress={value} 
-              isGraduated={false} 
+            <EligibilityDialog
+              tradeType={TradeOptions.BUY}
+              tokenAddress={value}
+              isGraduated={false}
               poolAddress={""}
               className={undefined}
             />
-            <EligibilityDialog 
-              tradeType={TradeOptions.SELL} 
-              tokenAddress={value} 
-              isGraduated={false} 
+            <EligibilityDialog
+              tradeType={TradeOptions.SELL}
+              tokenAddress={value}
+              isGraduated={false}
               poolAddress={""}
               className={undefined}
             />

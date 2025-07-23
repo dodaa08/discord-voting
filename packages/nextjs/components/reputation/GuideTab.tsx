@@ -2,57 +2,70 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Check, Target, Trophy, Zap, Shield, TrendingUp, Clock, DollarSign, Users, Gem, Award, ChevronRight } from "lucide-react";
-import { usePrivy } from "@privy-io/react-auth";
 import HoverButton from "../common/HoverButton";
-import { useGetAccount } from "~~/hooks/api-hooks";
 import { Spinner } from "../common/Spinner";
 import { useTour } from "../onboarding/TourContext";
+import { usePrivy } from "@privy-io/react-auth";
+import {
+  Award,
+  Check,
+  ChevronRight,
+  Clock,
+  DollarSign,
+  Gem,
+  Shield,
+  Target,
+  TrendingUp,
+  Trophy,
+  Users,
+  Zap,
+} from "lucide-react";
+import { useGetAccount } from "~~/hooks/api-hooks";
 
 // Factor cards for reputation system
 const ReputationFactors = [
   {
     icon: <Clock className="w-[1.8rem] h-[1.8rem] text-white/70" />,
     title: "Early Entry",
-    description: "Entry timing relative to token launch and holder count",
-    impact: "High",
-    tip: "First 100 holders receive maximum scoring weight"
+    description: "How early you bought into a token after it launched. Earlier entries (especially among the first 1000 buyers) earn higher scores.",
+    impact: "Medium",
+    tip: "First 100 holders receive maximum scoring weight",
   },
   {
     icon: <Shield className="w-[1.8rem] h-[1.8rem] text-white/70" />,
     title: "Hold Duration",
-    description: "Length of time maintaining token positions",
-    impact: "Critical",
-    tip: "Extended holding periods compound reputation scores"
+    description: "How long you keep holding a token after your first buy. Longer holding periods boost your reputation significantly.",
+    impact: "High",
+    tip: "Extended holding periods compound reputation scores",
   },
   {
     icon: <Target className="w-[1.8rem] h-[1.8rem] text-white/70" />,
     title: "Trading Behavior",
-    description: "Analysis of transaction patterns and frequency",
-    impact: "Medium",
-    tip: "Consistent, organic patterns outperform automated strategies"
+    description: "Looks at how often and how naturally you trade. Genuine, consistent activity scores better than bot-like or erratic trades.",
+    impact: "High",
+    tip: "Consistent, organic patterns outperform automated strategies",
   },
   {
     icon: <TrendingUp className="w-[1.8rem] h-[1.8rem] text-white/70" />,
     title: "Volume Commitment",
-    description: "Total trading volume and position sizing",
-    impact: "High",
-    tip: "Substantial positions demonstrate ecosystem commitment"
+    description: "Based on total trading volume and size of your positions. Only meaningful and organic volumes count; spammy or inflated trades are ignored.",
+    impact: "Low",
+    tip: "Substantial positions demonstrate ecosystem commitment",
   },
   {
     icon: <DollarSign className="w-[1.8rem] h-[1.8rem] text-white/70" />,
     title: "Exit Strategy",
-    description: "Sell timing and percentage of holdings liquidated",
+    description: "When and how you sell your tokens. Slow, steady exits score better than sudden full dumps.",
     impact: "Medium",
-    tip: "Gradual position management preferred over full exits"
+    tip: "Gradual position management preferred over full exits",
   },
   {
     icon: <Gem className="w-[1.8rem] h-[1.8rem] text-white/70" />,
-    title: "Portfolio Composition",
-    description: "Diversification and allocation strategy analysis",
-    impact: "High",
-    tip: "Balanced exposure with concentrated conviction positions"
-  }
+    title: "Token Weightage",
+    description: "How your portfolio is spread across tokens. Higher weight is given to quality tokens with larger market caps and stronger fundamentals.",
+    impact: "Medium",
+    tip: "Balanced exposure with concentrated conviction positions",
+  },
 ];
 
 // Journey steps
@@ -60,47 +73,46 @@ const JourneySteps = [
   {
     step: 1,
     title: "Connect Your Wallet",
-    description: "Connect your wallet to start participating in the reputation system",
+    description: "Link your wallet to view and start tracking your reputation score based on the trades you make on tokens launched through cult.trade",
     icon: <Users className="w-[3rem] h-[3rem] text-accent-500" />,
-    action: "Get Started"
+    action: "Get Started",
   },
   {
     step: 2,
-    title: "Buy and Hold",
-    description: "Purchase tokens early and maintain long-term positions",
+    title: "Buy & HODL",
+    description: "Buy early, hold long, make smart trades, and show you're in it for the long run.",
     icon: <Shield className="w-[3rem] h-[3rem] text-blue-500" />,
-    action: "Start Trading"
+    action: "Start Trading",
   },
   {
     step: 3,
     title: "Build Reputation",
-    description: "Your trading behavior is continuously analyzed to build your reputation score",
+    description: "Your trading activity is analyzed using multiple factors to grow your score over time.",
     icon: <Zap className="w-[3rem] h-[3rem] text-purple-500" />,
-    action: "Learn More"
+    action: "Learn More",
   },
   {
     step: 4,
     title: "Climb the Leaderboard",
-    description: "Watch your reputation grow as you climb the global rankings",
+    description: "The higher your score, the better your rank - stand out as a top CULT member",
     icon: <Trophy className="w-[3rem] h-[3rem] text-gold-500" />,
-    action: "View Rankings"
+    action: "View Rankings",
   },
   {
     step: 5,
-    title: "Earn Airdrops for Upcoming Tokens",
-    description: "Top 5000 reputation holders receive airdrops for new token launches",
+    title: "Get Early Access to New Tokens",
+    description: "The top 1,000 reputation holders get priority access to new launches through pre-buys or airdrops.",
     icon: <Award className="w-[3rem] h-[3rem] text-green-500" />,
-    action: "Check Eligibility"
-  }
+    action: "Check Eligibility",
+  },
 ];
 
 // Diamond hands benefits
 const DiamondHandsBenefits = [
-  "Higher reputation multipliers for future trades",
-  "Airdrop eligibility for Diamond Hand list addresses",
-  "Recognition in Hall of Fame",
-  "Rewards and community privileges",
-  "Enhanced portfolio tracking and analytics upon CULT platform launch"
+  "Early access to new launches (via pre-buys or airdrops)",
+  "Recognition in the Hall of Fame",
+  "Exclusive rewards and community perks",
+  "Advanced portfolio tracking and insights when CULT V2 goes live",
 ];
 
 const GuideTab = () => {
@@ -116,7 +128,9 @@ const GuideTab = () => {
           <Trophy className="w-[2.5rem] h-[2.5rem] sm:w-[3rem] sm:h-[3rem] text-black" />
         </div>
         <div>
-          <h3 className="text-[1.4rem] sm:text-[1.8rem] font-semibold text-white mb-[0.6rem] sm:mb-[0.8rem]">Your Reputation Score</h3>
+          <h3 className="text-[1.4rem] sm:text-[1.8rem] font-semibold text-white mb-[0.6rem] sm:mb-[0.8rem]">
+            Your Reputation Score
+          </h3>
           {authenticated && accountAddress ? (
             <div className="flex flex-col items-center gap-[0.6rem] sm:gap-[0.8rem]">
               {isLoadingAccount ? (
@@ -126,11 +140,13 @@ const GuideTab = () => {
                   {(accountData?.reputation ?? 0).toLocaleString()}
                 </p>
               )}
-              <p className="text-white/70 text-[1rem] sm:text-[1.2rem]">Target: Top 5,000 for airdrop eligibility</p>
+              <p className="text-white/70 text-[1rem] sm:text-[1.2rem]">Note: Only the Top 1,000 are eligible for early access.</p>
             </div>
           ) : (
             <div className="text-white/70">
-              <p className="mb-[1.2rem] sm:mb-[1.6rem] text-[1rem] sm:text-[1.2rem]">Connect your wallet to see your reputation score</p>
+              <p className="mb-[1.2rem] sm:mb-[1.6rem] text-[1rem] sm:text-[1.2rem]">
+                Connect your wallet to see your reputation score
+              </p>
               <HoverButton>Connect Wallet</HoverButton>
             </div>
           )}
@@ -139,7 +155,7 @@ const GuideTab = () => {
     </div>
   );
 
-  const FactorCard = ({ factor, index }: { factor: typeof ReputationFactors[0], index: number }) => (
+  const FactorCard = ({ factor, index }: { factor: (typeof ReputationFactors)[0]; index: number }) => (
     <div className="bg-white/[0.02] border border-white/[0.08] rounded-lg p-[1.2rem] sm:p-[2rem] hover:bg-white/[0.04] transition-all duration-200 relative">
       <div className="absolute -left-2 sm:-left-3 top-4 sm:top-6 w-5 h-5 sm:w-6 sm:h-6 bg-accent-500 rounded-full flex items-center justify-center text-black text-xs sm:text-sm font-bold">
         {index + 1}
@@ -150,22 +166,27 @@ const GuideTab = () => {
           <div className="flex-1">
             <div className="flex flex-col sm:flex-row sm:items-center gap-[0.5rem] sm:gap-[1rem] mb-[0.4rem]">
               <h4 className="font-medium text-[1.2rem] sm:text-[1.4rem] text-white">{factor.title}</h4>
-              <span className={`text-[0.8rem] sm:text-[0.9rem] px-[0.5rem] sm:px-[0.6rem] py-[0.2rem] rounded-sm font-medium border w-fit ${factor.impact === "Critical" ? "bg-red-500/10 border-red-500/30 text-red-400" :
-                factor.impact === "High" ? "bg-orange-500/10 border-orange-500/30 text-orange-400" :
-                  "bg-blue-500/10 border-blue-500/30 text-blue-400"
-                }`}>
+              <span
+                className={`text-[0.8rem] sm:text-[0.9rem] px-[0.5rem] sm:px-[0.6rem] py-[0.2rem] rounded-sm font-medium border w-fit ${
+                  factor.impact === "Critical"
+                    ? "bg-red-500/10 border-red-500/30 text-red-400"
+                    : factor.impact === "High"
+                      ? "bg-orange-500/10 border-orange-500/30 text-orange-400"
+                      : "bg-blue-500/10 border-blue-500/30 text-blue-400"
+                }`}
+              >
                 {factor.impact}
               </span>
             </div>
-            <p className="text-white/60 text-[1rem] sm:text-[1.2rem] mb-[0.6rem] sm:mb-[0.8rem] leading-relaxed">{factor.description}</p>
+            <p className="text-white/60 text-[1rem] sm:text-[1.2rem] mb-[0.6rem] sm:mb-[0.8rem] leading-relaxed">
+              {factor.description}
+            </p>
             <p className="text-white/50 text-[0.9rem] sm:text-[1.1rem] italic leading-relaxed">{factor.tip}</p>
           </div>
         </div>
       </div>
     </div>
   );
-
-
 
   return (
     <div className="w-full max-w-[960px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -181,13 +202,11 @@ const GuideTab = () => {
               CULT Reputation System
             </h3>
             <p className="text-[1.2rem] sm:text-[1.5rem] text-white/60 max-w-[700px] mx-auto leading-relaxed mb-[1.5rem] sm:mb-[2.4rem] font-light">
-              A sophisticated analysis platform that evaluates trading behavior to identify and reward strategic long-term participants.
-              Reputation scores determine eligibility for exclusive benefits and future token allocations.
+              A smart system that tracks on-chain trading behavior to reward long-term, loyal users. Your reputation score decides if you're eligible for special perks and early access to future token drops.
             </p>
             <div className="bg-white/[0.02] border border-white/[0.06] rounded p-[1.2rem] sm:p-[2rem] max-w-[600px] mx-auto">
               <p className="text-[1.1rem] sm:text-[1.3rem] text-white/50 font-light leading-relaxed">
-                <span className="text-white/70 font-normal">Experimental Phase:</span> This initial deployment focuses on algorithm refinement
-                and community building ahead of the full platform launch.
+                <span className="text-white/70 font-normal">Experimental Phase:</span> This early version is focused on testing the algorithm and growing the community before the full launch.
               </p>
             </div>
           </div>
@@ -200,7 +219,7 @@ const GuideTab = () => {
               How to Get Started
             </h3>
             <p className="text-[1.1rem] sm:text-[1.3rem] text-white/60 max-w-[600px] mx-auto px-4">
-              Follow these steps to participate in the reputation system and qualify for future airdrops
+              Follow these steps to join the CULT reputation system and qualify for early access to tokens launching on our platform:
             </p>
           </div>
 
@@ -212,7 +231,9 @@ const GuideTab = () => {
                     <span className="text-accent-500 font-bold text-[1rem] sm:text-[1.2rem]">{step.step}</span>
                   </div>
                   <div className="flex-1">
-                    <h4 className="font-semibold text-[1.2rem] sm:text-[1.4rem] text-white mb-[0.4rem]">{step.title}</h4>
+                    <h4 className="font-semibold text-[1.2rem] sm:text-[1.4rem] text-white mb-[0.4rem]">
+                      {step.title}
+                    </h4>
                     <p className="text-white/60 text-[1rem] sm:text-[1.2rem] leading-relaxed">{step.description}</p>
                   </div>
                 </div>
@@ -233,8 +254,8 @@ const GuideTab = () => {
               Reputation Scoring Framework
             </h3>
             <p className="text-[1.1rem] sm:text-[1.4rem] text-white/50 max-w-[650px] mx-auto font-light leading-relaxed px-4">
-              Our proprietary analysis engine evaluates trading behavior across multiple dimensions.
-              The following factors contribute to your overall reputation score:
+              Our proprietary analysis engine evaluates trading behavior across multiple dimensions. The following
+              factors contribute to your overall reputation score:
             </p>
           </div>
 
@@ -250,9 +271,7 @@ const GuideTab = () => {
               <h4 className="text-[1.4rem] sm:text-[1.7rem] font-medium text-white">Continuous Analysis</h4>
             </div>
             <p className="text-white/60 text-[1.1rem] sm:text-[1.4rem] leading-relaxed font-light">
-              The reputation engine processes transaction data in real-time, applying sophisticated algorithms to identify
-              patterns that distinguish strategic long-term participants from short-term opportunistic behavior.
-              All scoring is automated and objective, based on verifiable on-chain activity.
+              The reputation system tracks your trades in real-time using smart algorithms to spot long-term loyal users vs. short-term opportunists. All scoring is automatic, fair, and based only on real on-chain activity.
             </p>
           </div>
         </section>
@@ -261,10 +280,10 @@ const GuideTab = () => {
         <section className="space-y-[1.5rem] sm:space-y-[2rem]">
           <div className="text-center">
             <h3 className="text-[1.6rem] sm:text-[2rem] font-semibold text-white mb-[1rem] sm:mb-[1.2rem]">
-              Diamond Hands List (Top 5000 Users)
+              Diamond Hands List (Top 1000 Users)
             </h3>
             <p className="text-[1.1rem] sm:text-[1.3rem] text-white/60 max-w-[600px] mx-auto px-4">
-              Users ranked in the top 5000 by reputation score qualify for the following benefits
+              The top 1000 users by reputation score unlock special benefits:
             </p>
           </div>
 
@@ -280,13 +299,15 @@ const GuideTab = () => {
               </div>
 
               <div className="bg-white/5 rounded-lg p-[1.2rem] sm:p-[1.6rem] border border-white/10">
-                <h5 className="text-[1.3rem] sm:text-[1.5rem] font-semibold text-white mb-[0.8rem] sm:mb-[1rem]">Current Objective</h5>
+                <h5 className="text-[1.3rem] sm:text-[1.5rem] font-semibold text-white mb-[0.8rem] sm:mb-[1rem]">
+                  Current Objective
+                </h5>
                 <p className="text-white/60 text-[1rem] sm:text-[1.2rem] mb-[1.2rem] sm:mb-[1.5rem] leading-relaxed">
-                  Maintain strategic long-term positions and avoid short-term trading patterns to maximize your reputation score.
+                  Hold strong positions, avoid short-term flips, and keep building your reputation.
                 </p>
                 <Link href="/leaderboards">
                   <HoverButton size="sm" className="w-full">
-                    View Leaderboards
+                    VIEW LEADERBOARD
                   </HoverButton>
                 </Link>
               </div>
@@ -294,7 +315,7 @@ const GuideTab = () => {
           </div>
         </section>
 
-        {/* Platform Tour */}
+        {/* Platform Tour
         <section className="text-center bg-gradient-to-br from-accent-500/10 to-accent-600/5 border border-accent-500/20 rounded-lg p-[1.5rem] sm:p-[2rem] relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-accent-500/5 to-transparent"></div>
           <div className="relative">
@@ -311,7 +332,7 @@ const GuideTab = () => {
               <div className="w-[0.375rem] h-[0.375rem] bg-accent-500 rounded-full"></div>
               <span>8 steps • 2 minutes</span>
             </div>
-            <HoverButton 
+            <HoverButton
               onClick={restartTour}
               className="bg-accent-500 hover:bg-accent-600 text-black font-medium"
               size="default"
@@ -319,7 +340,7 @@ const GuideTab = () => {
               Start Platform Tour
             </HoverButton>
           </div>
-        </section>
+        </section> */}
 
         {/* Call to Action */}
         <section className="text-center bg-white/5 rounded-lg p-[1.5rem] sm:p-[2rem] border border-white/10">
@@ -327,17 +348,15 @@ const GuideTab = () => {
             Getting Started
           </h3>
           <p className="text-[1.1rem] sm:text-[1.3rem] text-white/60 mb-[1.2rem] sm:mb-[1.5rem] max-w-[500px] mx-auto px-4">
-            Begin building your reputation by making strategic token investments and maintaining long-term positions.
+            Start building your rep by investing in tokens early and holding long-term.
           </p>
           <div className="flex flex-col gap-[1rem] sm:flex-row sm:gap-[1.2rem] justify-center">
             <Link href="/" className="w-full sm:w-auto">
-              <HoverButton className="w-full sm:w-auto">
-                View Tokens
-              </HoverButton>
+              <HoverButton className="w-full sm:w-auto">VIEW TOKENS</HoverButton>
             </Link>
             <Link href="/leaderboards" className="w-full sm:w-auto">
               <HoverButton variant="outline" className="w-full sm:w-auto">
-                View Rankings
+                VIEW RANKINGS
               </HoverButton>
             </Link>
           </div>
@@ -347,4 +366,4 @@ const GuideTab = () => {
   );
 };
 
-export default GuideTab; 
+export default GuideTab;

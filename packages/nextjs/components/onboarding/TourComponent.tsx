@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useEffect } from "react";
-import Joyride, { CallBackProps, STATUS, EVENTS } from "react-joyride";
 import { useTour } from "./TourContext";
 import { tourSteps, tourStyles } from "./TourSteps";
+import Joyride, { CallBackProps, EVENTS, STATUS } from "react-joyride";
 
 const TourComponent: React.FC = () => {
   const { tourState, setTourStep, completeTour, skipTour } = useTour();
@@ -53,8 +53,8 @@ const TourComponent: React.FC = () => {
             const buttons = card.querySelector('[data-tour="card-buttons"]');
             if (buttons) {
               // Check if it's prebuy or live stage
-              const stage = card.getAttribute('data-stage');
-              if (stage === 'Prebuy') {
+              const stage = card.getAttribute("data-stage");
+              if (stage === "Prebuy") {
                 buttons.classList.add("prebuy-stage-buttons");
               } else {
                 buttons.classList.add("live-stage-buttons");
@@ -77,9 +77,20 @@ const TourComponent: React.FC = () => {
 
     return () => {
       // Cleanup classes when tour ends
-      document.querySelectorAll('.check-eligibility-button, .token-card, .token-phase-indicator, .prebuy-stage-buttons, .live-stage-buttons, .token-stage-buttons, .leaderboard-link')
+      document
+        .querySelectorAll(
+          ".check-eligibility-button, .token-card, .token-phase-indicator, .prebuy-stage-buttons, .live-stage-buttons, .token-stage-buttons, .leaderboard-link",
+        )
         .forEach(el => {
-          el.classList.remove('check-eligibility-button', 'token-card', 'token-phase-indicator', 'prebuy-stage-buttons', 'live-stage-buttons', 'token-stage-buttons', 'leaderboard-link');
+          el.classList.remove(
+            "check-eligibility-button",
+            "token-card",
+            "token-phase-indicator",
+            "prebuy-stage-buttons",
+            "live-stage-buttons",
+            "token-stage-buttons",
+            "leaderboard-link",
+          );
         });
     };
   }, [tourState.isActive]);

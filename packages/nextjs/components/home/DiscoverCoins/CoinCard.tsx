@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState, useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import CoinHeader from "../CoinHeader";
 import TradeInfo from "~~/components/coin/BuyNSell";
@@ -15,15 +15,7 @@ import { CultToken, TokenMetadata, TradeOptions } from "~~/types/types";
 
 const MINIMUM_MARKETCAP_USD = 100000;
 
-const CoinCard = ({
-  className,
-  stage,
-  token,
-}: {
-  className?: string;
-  stage: "Prebuy" | "Live";
-  token: CultToken;
-}) => {
+const CoinCard = ({ className, stage, token }: { className?: string; stage: "Prebuy" | "Live"; token: CultToken }) => {
   const containerRef = useRef<HTMLElement>(null);
   const { setTokenAddress, setMetadata } = useTokenStore();
 
@@ -128,25 +120,31 @@ const CoinCard = ({
               className={cn(
                 "group absolute top-[0.8rem] right-[0.8rem] rounded-full uppercase leading-none sm:text-[1.4rem] px-[0.8rem] border py-[0.4rem] font-semibold font-mono tracking-wider text-sm flex items-center gap-2 transition-all duration-200 cursor-pointer shadow-lg backdrop-blur-sm",
                 "hover:scale-105 hover:shadow-xl active:scale-95 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-transparent",
-                isPreBuyPhase && "bg-gradient-to-br from-yellow-400 to-yellow-500 hover:from-yellow-300 hover:to-yellow-400 text-black border-yellow-300 shadow-yellow-500/30 hover:shadow-yellow-400/50 focus:ring-yellow-400",
-                isLivePhase && "bg-gradient-to-br from-green-800 to-green-900 hover:from-green-700 hover:to-green-800 text-green-300 border-green-400 shadow-green-500/30 hover:shadow-green-400/50 focus:ring-green-400",
+                isPreBuyPhase &&
+                  "bg-gradient-to-br from-yellow-400 to-yellow-500 hover:from-yellow-300 hover:to-yellow-400 text-black border-yellow-300 shadow-yellow-500/30 hover:shadow-yellow-400/50 focus:ring-yellow-400",
+                isLivePhase &&
+                  "bg-gradient-to-br from-green-800 to-green-900 hover:from-green-700 hover:to-green-800 text-green-300 border-green-400 shadow-green-500/30 hover:shadow-green-400/50 focus:ring-green-400",
               )}
               title={isPreBuyPhase ? "Pre-buy Phase - Diamond Hands Only" : "Live Trading - Open to Everyone"}
               aria-label={`Token is in ${isPreBuyPhase ? "pre-buy" : "live trading"} phase`}
             >
               {/* Background texture overlay */}
-              <div className={cn(
-                "absolute inset-0 rounded-full opacity-20",
-                isPreBuyPhase && "bg-gradient-to-br from-white/30 to-transparent",
-                isLivePhase && "bg-gradient-to-br from-white/20 to-transparent"
-              )}></div>
+              <div
+                className={cn(
+                  "absolute inset-0 rounded-full opacity-20",
+                  isPreBuyPhase && "bg-gradient-to-br from-white/30 to-transparent",
+                  isLivePhase && "bg-gradient-to-br from-white/20 to-transparent",
+                )}
+              ></div>
 
               {/* Subtle dot pattern texture */}
-              <div className={cn(
-                "absolute inset-0 rounded-full opacity-10",
-                "bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.3)_1px,transparent_0)]",
-                "bg-[length:8px_8px]"
-              )}></div>
+              <div
+                className={cn(
+                  "absolute inset-0 rounded-full opacity-10",
+                  "bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.3)_1px,transparent_0)]",
+                  "bg-[length:8px_8px]",
+                )}
+              ></div>
 
               {/* Content */}
               <div className="relative flex items-center gap-2">
@@ -163,11 +161,13 @@ const CoinCard = ({
               <div className="absolute inset-0 rounded-full shadow-inner opacity-30"></div>
 
               {/* Hover glow effect */}
-              <div className={cn(
-                "absolute inset-0 rounded-full opacity-0 transition-opacity duration-200 group-hover:opacity-100",
-                isPreBuyPhase && "shadow-[0_0_20px_rgba(255,235,59,0.4)]",
-                isLivePhase && "shadow-[0_0_20px_rgba(76,175,80,0.4)]"
-              )}></div>
+              <div
+                className={cn(
+                  "absolute inset-0 rounded-full opacity-0 transition-opacity duration-200 group-hover:opacity-100",
+                  isPreBuyPhase && "shadow-[0_0_20px_rgba(255,235,59,0.4)]",
+                  isLivePhase && "shadow-[0_0_20px_rgba(76,175,80,0.4)]",
+                )}
+              ></div>
             </button>
           </div>
           <CoinHeader
@@ -223,24 +223,35 @@ const CoinCard = ({
               <div className="flex justify-end">
                 <div className="flex items-center gap-1 text-[0.7rem] text-green-400 font-mono bg-green-400/10 px-2 py-0.5 rounded-full border border-green-400/20">
                   <div className="w-1 h-1 bg-green-400 rounded-full animate-pulse"></div>
-                  <span>Goes Live In {timeRemaining.hours}h {timeRemaining.minutes}m</span>
+                  <span>
+                    Goes Live In {timeRemaining.hours}h {timeRemaining.minutes}m
+                  </span>
                 </div>
               </div>
             )}
 
             <div className="flex items-center gap-[0.8rem]">
               {/* Pre-buy Phase */}
-              <div className="flex items-center gap-[0.4rem] cursor-help" title="Early Access Phase - Exclusive to diamond hands holders">
-                <div className={cn(
-                  "w-3 h-3 rounded-full border-2 transition-all duration-300",
-                  isPreBuyPhase
-                    ? "bg-yellow-500 border-yellow-400 animate-pulse shadow-sm shadow-yellow-400/50"
-                    : "bg-yellow-500 border-yellow-400"
-                )}></div>
-                <span className={cn(
-                  "text-[0.8rem] font-medium transition-colors duration-300",
-                  isPreBuyPhase ? "text-yellow-400" : "text-white/50"
-                )}>Pre-buy</span>
+              <div
+                className="flex items-center gap-[0.4rem] cursor-help"
+                title="Early Access Phase - Exclusive to diamond hands holders"
+              >
+                <div
+                  className={cn(
+                    "w-3 h-3 rounded-full border-2 transition-all duration-300",
+                    isPreBuyPhase
+                      ? "bg-yellow-500 border-yellow-400 animate-pulse shadow-sm shadow-yellow-400/50"
+                      : "bg-yellow-500 border-yellow-400",
+                  )}
+                ></div>
+                <span
+                  className={cn(
+                    "text-[0.8rem] font-medium transition-colors duration-300",
+                    isPreBuyPhase ? "text-yellow-400" : "text-white/50",
+                  )}
+                >
+                  Pre-buy
+                </span>
               </div>
 
               {/* Progress Bar Container */}
@@ -253,7 +264,7 @@ const CoinCard = ({
                       "h-full transition-all duration-1000 ease-out rounded-full",
                       isLivePhase
                         ? "bg-gradient-to-r from-yellow-400 via-green-400 to-green-500"
-                        : "bg-gradient-to-r from-yellow-400 to-yellow-500"
+                        : "bg-gradient-to-r from-yellow-400 to-yellow-500",
                     )}
                     style={{ width: `${progressPercentage}%` }}
                   />
@@ -263,7 +274,7 @@ const CoinCard = ({
                       className="absolute top-0 h-full w-8 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-pulse"
                       style={{
                         left: `${Math.max(0, progressPercentage - 15)}%`,
-                        opacity: progressPercentage > 10 ? 1 : 0
+                        opacity: progressPercentage > 10 ? 1 : 0,
                       }}
                     />
                   )}
@@ -271,17 +282,26 @@ const CoinCard = ({
               </div>
 
               {/* Live Trading Phase - aligned with Pre-buy */}
-              <div className="flex items-center gap-[0.4rem] cursor-help" title="Public Trading Phase - Open to everyone">
-                <div className={cn(
-                  "w-3 h-3 rounded-full border-2 transition-all duration-300",
-                  isLivePhase
-                    ? "bg-green-400 border-green-300 animate-pulse shadow-sm shadow-green-400/50"
-                    : "bg-transparent border-white/30"
-                )}></div>
-                <span className={cn(
-                  "text-[0.8rem] font-medium transition-colors duration-300",
-                  isLivePhase ? "text-green-400" : "text-white/50"
-                )}>Live Trading</span>
+              <div
+                className="flex items-center gap-[0.4rem] cursor-help"
+                title="Public Trading Phase - Open to everyone"
+              >
+                <div
+                  className={cn(
+                    "w-3 h-3 rounded-full border-2 transition-all duration-300",
+                    isLivePhase
+                      ? "bg-green-400 border-green-300 animate-pulse shadow-sm shadow-green-400/50"
+                      : "bg-transparent border-white/30",
+                  )}
+                ></div>
+                <span
+                  className={cn(
+                    "text-[0.8rem] font-medium transition-colors duration-300",
+                    isLivePhase ? "text-green-400" : "text-white/50",
+                  )}
+                >
+                  Live Trading
+                </span>
               </div>
             </div>
           </div>

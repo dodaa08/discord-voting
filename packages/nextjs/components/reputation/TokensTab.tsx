@@ -3,7 +3,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "../common/Tabs";
 import CoinCard from "../home/DiscoverCoins/CoinCard";
 import UpcomingToken from "./UpcomingToken";
 import { tokens } from "~~/constants";
-import { StarIcon, ZapIcon, TrophyOutlineIcon } from "~~/icons/symbols";
+import { StarIcon, TrophyOutlineIcon, ZapIcon } from "~~/icons/symbols";
 
 const TokensTab = () => {
   // Filter tokens by their status
@@ -38,16 +38,12 @@ const TokensTab = () => {
           </TabsTrigger>
         </TabsList>
       </aside>
-      
+
       <TabsContent value="upcoming">
         <div className="space-y-[2.4rem]">
           <div className="flex items-center justify-between">
-            <h2 className="text-[1.8rem] sm:text-[2.4rem] font-bold text-white">
-              Upcoming Tokens
-            </h2>
-            <span className="text-white/60 text-[1rem]">
-              {[...new Array(8)].length} tokens
-            </span>
+            <h2 className="text-[1.8rem] sm:text-[2.4rem] font-bold text-white">Upcoming Tokens</h2>
+            <span className="text-white/60 text-[1rem]">{[...new Array(8)].length} tokens</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[1.6rem]">
             {[...new Array(8)].map((_, i) => (
@@ -56,16 +52,12 @@ const TokensTab = () => {
           </div>
         </div>
       </TabsContent>
-      
+
       <TabsContent value="prebuy">
         <div className="space-y-[2.4rem]">
           <div className="flex items-center justify-between">
-            <h2 className="text-[1.8rem] sm:text-[2.4rem] font-bold text-white">
-              Pre-buy Phase
-            </h2>
-            <span className="text-white/60 text-[1rem]">
-              {prebuyTokens.length} tokens
-            </span>
+            <h2 className="text-[1.8rem] sm:text-[2.4rem] font-bold text-white">Pre-buy Phase</h2>
+            <span className="text-white/60 text-[1rem]">{prebuyTokens.length} tokens</span>
           </div>
           <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-[1.5rem] mb-[2rem]">
             <p className="text-yellow-400 font-medium mb-[0.5rem]">Diamond Hands Only</p>
@@ -75,13 +67,7 @@ const TokensTab = () => {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[1.6rem]">
             {prebuyTokens.map(token => (
-              <CoinCard 
-                className="mx-auto" 
-                key={token.id} 
-                token={token} 
-                rank={0} 
-                stage="Prebuy" 
-              />
+              <CoinCard className="mx-auto" key={token.id} token={token} rank={0} stage="Prebuy" />
             ))}
           </div>
           {prebuyTokens.length === 0 && (
@@ -91,16 +77,12 @@ const TokensTab = () => {
           )}
         </div>
       </TabsContent>
-      
+
       <TabsContent value="graduated">
         <div className="space-y-[2.4rem]">
           <div className="flex items-center justify-between">
-            <h2 className="text-[1.8rem] sm:text-[2.4rem] font-bold text-white">
-              Live Trading
-            </h2>
-            <span className="text-white/60 text-[1rem]">
-              {graduatedTokens.length} tokens
-            </span>
+            <h2 className="text-[1.8rem] sm:text-[2.4rem] font-bold text-white">Live Trading</h2>
+            <span className="text-white/60 text-[1rem]">{graduatedTokens.length} tokens</span>
           </div>
           <div className="bg-green-500/10 border border-green-500/20 rounded-lg p-[1.5rem] mb-[2rem]">
             <p className="text-green-400 font-medium mb-[0.5rem]">Open Trading</p>
@@ -110,13 +92,7 @@ const TokensTab = () => {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[1.6rem]">
             {graduatedTokens.map(token => (
-              <CoinCard 
-                className="mx-auto" 
-                key={token.id} 
-                token={token} 
-                rank={0} 
-                stage="Live" 
-              />
+              <CoinCard className="mx-auto" key={token.id} token={token} rank={0} stage="Live" />
             ))}
           </div>
           {graduatedTokens.length === 0 && (

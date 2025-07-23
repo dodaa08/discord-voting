@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import React, { ReactNode, createContext, useContext, useEffect, useState } from "react";
 
 interface TourState {
   isActive: boolean;
@@ -44,10 +44,11 @@ export const TourProvider: React.FC<TourProviderProps> = ({ children }) => {
   useEffect(() => {
     const savedTourState = localStorage.getItem("cult-tour-state");
     const hasCompletedOnboarding = document.cookie.includes("hasSeenOnboarding=true");
-    const isOnPlatformPage = typeof window !== 'undefined' && 
-      window.location.pathname.startsWith("/") && 
+    const isOnPlatformPage =
+      typeof window !== "undefined" &&
+      window.location.pathname.startsWith("/") &&
       !window.location.pathname.includes("/onboarding");
-    
+
     if (savedTourState) {
       const parsed = JSON.parse(savedTourState);
       setTourState(prev => ({
@@ -69,22 +70,24 @@ export const TourProvider: React.FC<TourProviderProps> = ({ children }) => {
   useEffect(() => {
     const hasCompletedOnboarding = document.cookie.includes("hasSeenOnboarding=true");
     const hasSeenWelcome = localStorage.getItem("cult-welcome-banner-seen");
-    const isOnPlatformPage = typeof window !== 'undefined' && 
-      window.location.pathname.startsWith("/") && 
+    const isOnPlatformPage =
+      typeof window !== "undefined" &&
+      window.location.pathname.startsWith("/") &&
       !window.location.pathname.includes("/onboarding");
-    
+
     // Only auto-start if:
     // 1. User completed the 3-screen onboarding
     // 2. They're on a platform page (not onboarding)
     // 3. It's their first visit to the platform
     // 4. They haven't completed the tour
     // 5. They haven't seen the welcome banner (fallback)
-    if (hasCompletedOnboarding && 
-        isOnPlatformPage && 
-        tourState.isFirstVisit && 
-        !tourState.hasCompletedTour && 
-        !hasSeenWelcome) {
-      
+    if (
+      hasCompletedOnboarding &&
+      isOnPlatformPage &&
+      tourState.isFirstVisit &&
+      !tourState.hasCompletedTour &&
+      !hasSeenWelcome
+    ) {
       // Longer delay to let welcome banner show first
       const timer = setTimeout(() => {
         // Double-check they haven't dismissed the banner or started tour manually
@@ -100,10 +103,13 @@ export const TourProvider: React.FC<TourProviderProps> = ({ children }) => {
 
   const saveTourState = (newState: Partial<TourState>) => {
     const updatedState = { ...tourState, ...newState };
-    localStorage.setItem("cult-tour-state", JSON.stringify({
-      hasCompletedTour: updatedState.hasCompletedTour,
-      isFirstVisit: updatedState.isFirstVisit,
-    }));
+    localStorage.setItem(
+      "cult-tour-state",
+      JSON.stringify({
+        hasCompletedTour: updatedState.hasCompletedTour,
+        isFirstVisit: updatedState.isFirstVisit,
+      }),
+    );
     setTourState(updatedState);
   };
 
@@ -123,7 +129,7 @@ export const TourProvider: React.FC<TourProviderProps> = ({ children }) => {
       hasCompletedTour: true, // Mark as completed even if skipped
       isFirstVisit: false,
     });
-    
+
     // Also mark welcome banner as seen if user skips tour
     localStorage.setItem("cult-welcome-banner-seen", "true");
   };
@@ -151,7 +157,7 @@ export const TourProvider: React.FC<TourProviderProps> = ({ children }) => {
       hasCompletedTour: true,
       isFirstVisit: false,
     });
-    
+
     // Also mark welcome banner as seen if user completes tour
     localStorage.setItem("cult-welcome-banner-seen", "true");
   };

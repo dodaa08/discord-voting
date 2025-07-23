@@ -56,13 +56,15 @@ export const PrivyLoginButton = () => {
                     <span className="text-white font-semibold text-[0.9rem] sm:text-[1.1rem]">{monadBalance}</span>
                   </div>
                 </div>
-                
+
                 {/* Address Section */}
                 <div className="flex items-center gap-2 pl-2 sm:pl-3 border-l border-white/10">
                   <div className="bg-white/[0.05] rounded-lg px-2 py-1">
                     <span className="text-white/90 text-[0.8rem] sm:text-[0.9rem] font-mono">
                       <span className="hidden sm:inline">{truncated}</span>
-                      <span className="sm:hidden">{address ? `${address.slice(0, 4)}...${address.slice(-2)}` : "No wallet"}</span>
+                      <span className="sm:hidden">
+                        {address ? `${address.slice(0, 4)}...${address.slice(-2)}` : "No wallet"}
+                      </span>
                     </span>
                   </div>
                   <ChevronDown className="w-4 h-4 text-white/60 group-data-[state=open]:rotate-180 transition-transform duration-200" />
@@ -104,10 +106,10 @@ export const PrivyLoginButton = () => {
           {/* Action Buttons */}
           <div className="space-y-3">
             {chainId !== 10143 && (
-              <HoverButton 
-                className="w-full py-[0.9rem] bg-accent-500/10 hover:bg-accent-500/20 border border-accent-500/30 text-accent-400 hover:text-accent-300 rounded-lg font-medium" 
-                variant="outline" 
-                size="sm" 
+              <HoverButton
+                className="w-full py-[0.9rem] bg-accent-500/10 hover:bg-accent-500/20 border border-accent-500/30 text-accent-400 hover:text-accent-300 rounded-lg font-medium"
+                variant="outline"
+                size="sm"
                 handleOnClick={handleSwitchChain}
               >
                 <div className="flex items-center justify-center gap-[0.8rem]">
@@ -115,10 +117,10 @@ export const PrivyLoginButton = () => {
                 </div>
               </HoverButton>
             )}
-            
+
             {/* Divider */}
             <div className="border-t border-white/[0.05] my-3"></div>
-            
+
             {/* Disconnect Button - More subtle design */}
             <button
               onClick={handleDisconnect}

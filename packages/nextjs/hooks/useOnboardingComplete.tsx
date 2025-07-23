@@ -10,9 +10,13 @@ export const useOnboardingComplete = () => {
   useEffect(() => {
     // Check if user just completed onboarding and is now on platform
     const hasCompletedOnboarding = document.cookie.includes("hasSeenOnboarding=true");
-    const isOnPlatformPage = pathname === "/" || pathname.startsWith("/tokens") || pathname.startsWith("/leaderboards") || pathname.startsWith("/guide");
+    const isOnPlatformPage =
+      pathname === "/" ||
+      pathname.startsWith("/tokens") ||
+      pathname.startsWith("/leaderboards") ||
+      pathname.startsWith("/guide");
     const hasSeenPlatformWelcome = localStorage.getItem("cult-platform-welcome-shown");
-    
+
     // If user completed onboarding, is on platform, but hasn't seen platform welcome
     if (hasCompletedOnboarding && isOnPlatformPage && !hasSeenPlatformWelcome) {
       setJustCompletedOnboarding(true);

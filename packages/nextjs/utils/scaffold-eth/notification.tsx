@@ -1,4 +1,5 @@
 "use client";
+
 import React from "react";
 import { ToastPosition, toast } from "react-hot-toast";
 import { XMarkIcon } from "@heroicons/react/20/solid";
@@ -56,24 +57,24 @@ const Notification = ({
   let adjustedDuration = duration;
   if (status === "error") adjustedDuration = Math.max(duration, 5000);
   if (status === "success") adjustedDuration = Math.max(duration, 4000);
-  
+
   // Determine border color based on status
   let borderColor = "border-white/10";
   let bgColor = "bg-primary-800";
-  
+
   if (status === "error") {
     borderColor = "border-red-500/50";
     bgColor = "bg-primary-800";
   }
-  
+
   if (status === "success") {
     borderColor = "border-accent-500/50";
     bgColor = "bg-primary-800";
   }
-  
+
   // Determine if this is a transaction cancellation
   const isCancellation = typeof content === "string" && content.includes("cancelled");
-  
+
   return toast.custom(
     t => (
       <div
@@ -85,16 +86,20 @@ const Notification = ({
         }`}
       >
         <div className="leading-[0] self-center">
-          {icon ? icon : 
-            status === "error" && isCancellation ? 
-              <XMarkIcon className="w-7 text-white/80" /> : 
-              ENUM_STATUSES[status]
-          }
+          {icon ? (
+            icon
+          ) : status === "error" && isCancellation ? (
+            <XMarkIcon className="w-7 text-white/80" />
+          ) : (
+            ENUM_STATUSES[status]
+          )}
         </div>
-        <div className={`overflow-x-hidden break-words whitespace-pre-line ${icon ? "mt-1" : ""} 
+        <div
+          className={`overflow-x-hidden break-words whitespace-pre-line ${icon ? "mt-1" : ""} 
           ${status === "error" ? "text-[1.4rem] font-medium" : ""}
           ${status === "success" ? "text-[1.4rem]" : ""}
-        `}>
+        `}
+        >
           {content}
         </div>
 

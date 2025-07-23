@@ -1,16 +1,16 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import AddTokenButton from "~~/components/common/AddTokenButton";
+import { Spinner } from "~~/components/common/Spinner";
 import CoinCard from "~~/components/home/DiscoverCoins/CoinCard";
 import UpcomingMarquee from "~~/components/reputation/UpcomingMarquee";
 import { BlockieAvatar } from "~~/components/scaffold-eth";
-import { Spinner } from "~~/components/common/Spinner";
 import { tokens } from "~~/constants";
 import { getLeaderboardData } from "~~/hooks/api-hooks";
-import { shortenAddress } from "~~/utils/addressShort";
 import { StarIcon, TrophyOutlineIcon, ZapIcon } from "~~/icons/symbols";
+import { shortenAddress } from "~~/utils/addressShort";
 
 // Leaderboard data interface
 interface LeaderboardUser {
@@ -29,8 +29,20 @@ const SectionHeader = ({ icon, children }: { icon: React.ReactNode; children: Re
 );
 
 // Component for "Show all" buttons
-const ShowAllButton = ({ children, href, ...props }: { children: React.ReactNode; href: string; [key: string]: any }) => (
-  <Link className="font-mono text-accent-500 hover:underline cursor-pointer transition-all duration-200" href={href} {...props}>
+const ShowAllButton = ({
+  children,
+  href,
+  ...props
+}: {
+  children: React.ReactNode;
+  href: string;
+  [key: string]: any;
+}) => (
+  <Link
+    className="font-mono text-accent-500 hover:underline cursor-pointer transition-all duration-200"
+    href={href}
+    {...props}
+  >
     {children}
   </Link>
 );
@@ -68,7 +80,9 @@ const LeaderboardPosition = ({ user, rank }: { user: LeaderboardUser; rank: numb
   };
 
   return (
-    <div className={`flex flex-col items-center gap-[1.6rem] group hover:scale-105 transition-transform duration-200 ${getPodiumHeight(rank)}`}>
+    <div
+      className={`flex flex-col items-center gap-[1.6rem] group hover:scale-105 transition-transform duration-200 ${getPodiumHeight(rank)}`}
+    >
       <div className="relative">
         <BlockieAvatar size={getAvatarSize(rank)} address={user.id} />
       </div>
@@ -77,13 +91,13 @@ const LeaderboardPosition = ({ user, rank }: { user: LeaderboardUser; rank: numb
       </div>
       <div className="flex flex-col gap-[0.8rem] items-center">
         <div className="text-center">
-          <p className={`font-bold text-accent-500 ${rank === 1 ? 'text-[2.4rem]' : 'text-[2rem]'}`}>
+          <p className={`font-bold text-accent-500 ${rank === 1 ? "text-[2.4rem]" : "text-[2rem]"}`}>
             {parseFloat(user.reputation).toLocaleString()}
           </p>
           <p className="text-white/60 text-sm">Reputation</p>
         </div>
         <div
-          className={`${rank === 1 ? 'w-[4.5rem] h-[4.5rem]' : 'w-[4rem] h-[4rem]'} rounded-full grid place-content-center font-bold text-lg ${getRankBadgeStyle(rank)}`}
+          className={`${rank === 1 ? "w-[4.5rem] h-[4.5rem]" : "w-[4rem] h-[4rem]"} rounded-full grid place-content-center font-bold text-lg ${getRankBadgeStyle(rank)}`}
         >
           {rank}
         </div>
@@ -101,7 +115,13 @@ const FeaturedTokensSection = () => (
     </SectionHeader>
     <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-[1.6rem] mx-auto w-fit">
       {tokens.map((token, i) => (
-        <CoinCard stage={token.isGraduated ? "Live" : "Prebuy"} key={token.id} token={token} rank={i + 1} className={`z-${tokens.length - i}`} />
+        <CoinCard
+          stage={token.isGraduated ? "Live" : "Prebuy"}
+          key={token.id}
+          token={token}
+          rank={i + 1}
+          className={`z-${tokens.length - i}`}
+        />
       ))}
     </div>
     <div className="flex justify-end">
@@ -155,7 +175,7 @@ const LeaderboardsPreviewSection = () => {
       <SectionHeader icon={<TrophyOutlineIcon />}>
         <span>Leaderboards</span>
       </SectionHeader>
-      
+
       {loading ? (
         <div className="flex items-center justify-center py-[4rem]">
           <Spinner className="w-8 h-8" />
@@ -164,30 +184,32 @@ const LeaderboardsPreviewSection = () => {
         <div className="flex items-end gap-[3.2rem] justify-center flex-wrap">
           {/* Olympic podium order: 2nd, 1st, 3rd */}
           {topUsers.find(user => user.rank === 2) && (
-            <LeaderboardPosition 
-              key={topUsers.find(user => user.rank === 2)!.id} 
-              user={topUsers.find(user => user.rank === 2)!} 
-              rank={2} 
+            <LeaderboardPosition
+              key={topUsers.find(user => user.rank === 2)!.id}
+              user={topUsers.find(user => user.rank === 2)!}
+              rank={2}
             />
           )}
           {topUsers.find(user => user.rank === 1) && (
-            <LeaderboardPosition 
-              key={topUsers.find(user => user.rank === 1)!.id} 
-              user={topUsers.find(user => user.rank === 1)!} 
-              rank={1} 
+            <LeaderboardPosition
+              key={topUsers.find(user => user.rank === 1)!.id}
+              user={topUsers.find(user => user.rank === 1)!}
+              rank={1}
             />
           )}
           {topUsers.find(user => user.rank === 3) && (
-            <LeaderboardPosition 
-              key={topUsers.find(user => user.rank === 3)!.id} 
-              user={topUsers.find(user => user.rank === 3)!} 
-              rank={3} 
+            <LeaderboardPosition
+              key={topUsers.find(user => user.rank === 3)!.id}
+              user={topUsers.find(user => user.rank === 3)!}
+              rank={3}
             />
           )}
         </div>
       )}
-      
-      <ShowAllButton href="/leaderboards" data-tour="leaderboard-link">[Show all leaderboards]</ShowAllButton>
+
+      <ShowAllButton href="/leaderboards" data-tour="leaderboard-link">
+        [Show all leaderboards]
+      </ShowAllButton>
     </div>
   );
 };

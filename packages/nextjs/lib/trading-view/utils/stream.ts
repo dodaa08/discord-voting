@@ -1,12 +1,6 @@
 export const getNextBarTime = (resolution: string, time: number) => {
   const date = new Date(time);
-  const utcDate = new Date(
-    date.getFullYear(),
-    date.getMonth(),
-    date.getDate(),
-    date.getHours(),
-    date.getMinutes()
-  );
+  const utcDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes());
 
   switch (resolution) {
     case "1":

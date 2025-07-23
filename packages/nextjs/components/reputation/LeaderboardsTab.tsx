@@ -26,8 +26,6 @@ interface LeaderboardEntry extends TableValueInterface {
   position: number;
 }
 
-
-
 const POSITION_COLUMN: TableColumnInterface = {
   title: "#",
   accessor: (rowData: TableValueInterface) => rowData[ColumnType.POSITION],
@@ -87,7 +85,17 @@ const columns = [POSITION_COLUMN, HOLDER_COLUMN, PERCENTAGE_COLUMN];
 const ITEMS_PER_PAGE = 10;
 
 // Custom notification content for search results
-const SearchResultNotification = ({ address, rank, score, isOutsideTop100 }: { address: string; rank: number; score: string; isOutsideTop100?: boolean }) => {
+const SearchResultNotification = ({
+  address,
+  rank,
+  score,
+  isOutsideTop100,
+}: {
+  address: string;
+  rank: number;
+  score: string;
+  isOutsideTop100?: boolean;
+}) => {
   return (
     <div className="flex flex-col ml-1">
       <p className="text-[1.4rem] font-bold mb-1">Search Result</p>
@@ -96,11 +104,7 @@ const SearchResultNotification = ({ address, rank, score, isOutsideTop100 }: { a
         <span className="font-semibold">Rank:</span> #{rank} &nbsp;|&nbsp;
         <span className="font-semibold">Score:</span> {score}
       </p>
-      {isOutsideTop100 && (
-        <p className="text-[1rem] text-yellow-400 mt-1">
-          * This user is ranked outside the top 100
-        </p>
-      )}
+      {isOutsideTop100 && <p className="text-[1rem] text-yellow-400 mt-1">* This user is ranked outside the top 100</p>}
     </div>
   );
 };
@@ -328,8 +332,6 @@ const LeaderboardsTab = () => {
             )}
           </button>
         </form>
-
-
       </div>
 
       {/* User's Rank */}
@@ -368,9 +370,8 @@ const LeaderboardsTab = () => {
         <div className="tabs-wrapper">
           {/* Refresh timer - blends with table */}
           <div className="text-right mb-[0.8rem] text-white/50 text-[0.8rem] font-mono">
-            Refreshes in {String(timeUntilRefresh.hours).padStart(2, '0')}:
-            {String(timeUntilRefresh.minutes).padStart(2, '0')}:
-            {String(timeUntilRefresh.seconds).padStart(2, '0')}
+            Refreshes in {String(timeUntilRefresh.hours).padStart(2, "0")}:
+            {String(timeUntilRefresh.minutes).padStart(2, "0")}:{String(timeUntilRefresh.seconds).padStart(2, "0")}
           </div>
 
           <Table values={paginatedData} columns={columns} highlightedRowId={searchResult?.id} />

@@ -1,18 +1,18 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Dialog, DialogContent, DialogTrigger } from "~~/components/common/Dialog";
-import HoverButton from "~~/components/common/HoverButton";
-import { Spinner } from "~~/components/common/Spinner";
+import AirdropClaimDialog from "./AirdropClaimDialog";
 import { usePrivy } from "@privy-io/react-auth";
 import { useQuery } from "@tanstack/react-query";
 import { useContractReads } from "wagmi";
+import { Dialog, DialogContent, DialogTrigger } from "~~/components/common/Dialog";
+import HoverButton from "~~/components/common/HoverButton";
+import { Spinner } from "~~/components/common/Spinner";
+import { tokens } from "~~/constants";
 import { AirdropContractABI } from "~~/constants/abis";
 import { fetchAirdrop } from "~~/graphql/graphQlClient2";
 import { useTokenStore } from "~~/stores/tokenStore";
 import { TokenMetadata } from "~~/types/types";
-import { tokens } from "~~/constants";
-import AirdropClaimDialog from "./AirdropClaimDialog";
 
 const EligibilityDialog = ({
   tokenAddress,
@@ -37,6 +37,8 @@ const EligibilityDialog = ({
         return "0x3C9CC2A582EF6962B08d090D00de3a12DDD1F20C";
       case "0xfd64EB341d7811eFEE1E2A7E1D9a40a4E1de9487": // FROST
         return "0x0fc3FdD1bcC3820F95C75e7Fddbe8513009e6466";
+      case "0x782adeA82aB44cF5985168967724B4AfAc607F60": // MOKAI
+        return "0x81B428c6f2d357Cc7eDD7B7ad8821a9c846E7bC5";
       default:
         return "0x3C9CC2A582EF6962B08d090D00de3a12DDD1F20C"; // Default to CLAWNAD
     }
@@ -53,7 +55,13 @@ const EligibilityDialog = ({
   } = useQuery({
     queryKey: ["airdrop", userAddress, tokenAddress],
     queryFn: () => fetchAirdrop(userAddress, tokenAddress),
-    enabled: authenticated === true && !!user?.wallet?.address && userAddress.length > 0 && !!tokenAddress && tokenAddress.length > 0 && isFirstDialogOpen,
+    enabled:
+      authenticated === true &&
+      !!user?.wallet?.address &&
+      userAddress.length > 0 &&
+      !!tokenAddress &&
+      tokenAddress.length > 0 &&
+      isFirstDialogOpen,
   });
 
   const merkleProof = useMemo(() => airdropData?.merkleProof ?? [], [airdropData]);
@@ -75,7 +83,12 @@ const EligibilityDialog = ({
       },
     ],
     query: {
-      enabled: !!airdropAddress && authenticated === true && !!user?.wallet?.address && userAddress.length > 0 && merkleProof.length > 0,
+      enabled:
+        !!airdropAddress &&
+        authenticated === true &&
+        !!user?.wallet?.address &&
+        userAddress.length > 0 &&
+        merkleProof.length > 0,
     },
   });
 
@@ -181,8 +194,8 @@ const EligibilityDialog = ({
                   <h4 className="text-[1.6rem] font-bold text-green-400 mb-2">Congratulations!</h4>
                   <p className="text-[1.4rem] text-white/90">You are a diamond hands holder!</p>
                 </div>
-                <HoverButton 
-                  className="w-full bg-accent-500 hover:bg-accent-600 text-black font-bold" 
+                <HoverButton
+                  className="w-full bg-accent-500 hover:bg-accent-600 text-black font-bold"
                   handleOnClick={handlePrebuyClick}
                 >
                   Pre-buy
@@ -194,7 +207,7 @@ const EligibilityDialog = ({
       </Dialog>
 
       {/* Second Dialog - Airdrop Claim */}
-      <AirdropClaimDialog 
+      <AirdropClaimDialog
         isOpen={isSecondDialogOpen}
         onOpenChange={setIsSecondDialogOpen}
         tokenAddress={tokenAddress}

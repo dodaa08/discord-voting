@@ -14,18 +14,32 @@ type TransactionFunc = (
 /**
  * Custom notification content for TXs.
  */
-const TxnNotification = ({ message, blockExplorerLink, isSuccess }: { message: string; blockExplorerLink?: string; isSuccess?: boolean }) => {
+const TxnNotification = ({
+  message,
+  blockExplorerLink,
+  isSuccess,
+}: {
+  message: string;
+  blockExplorerLink?: string;
+  isSuccess?: boolean;
+}) => {
   // Determine if this is an error message
-  const isError = message.includes("error") || 
-                  message.includes("failed") || 
-                  message.includes("cancelled") ||
-                  message.includes("insufficient");
-  
+  const isError =
+    message.includes("error") ||
+    message.includes("failed") ||
+    message.includes("cancelled") ||
+    message.includes("insufficient");
+
   return (
     <div className={`flex flex-col ml-1 cursor-default`}>
-      <p className={`my-0 ${isError ? 'font-medium' : ''} ${isSuccess ? 'text-[1.6rem] font-bold' : ''}`}>{message}</p>
+      <p className={`my-0 ${isError ? "font-medium" : ""} ${isSuccess ? "text-[1.6rem] font-bold" : ""}`}>{message}</p>
       {blockExplorerLink && blockExplorerLink.length > 0 ? (
-        <a href={blockExplorerLink} target="_blank" rel="noreferrer" className={`block hover:underline text-md ${isSuccess ? 'text-accent-500 text-[1.4rem]' : 'text-accent-500'}`}>
+        <a
+          href={blockExplorerLink}
+          target="_blank"
+          rel="noreferrer"
+          className={`block hover:underline text-md ${isSuccess ? "text-accent-500 text-[1.4rem]" : "text-accent-500"}`}
+        >
           View transaction
         </a>
       ) : null}
@@ -60,17 +74,15 @@ export const useTransactor = (_walletClient?: WalletClient): TransactionFunc => 
       notificationId = notification.loading(<TxnNotification message="Awaiting user confirmation" />);
 
       transactionHash =
-        typeof tx === "function"
-          ? await tx()
-          : await walletClient.sendTransaction(tx as SendTransactionParameters);
+        typeof tx === "function" ? await tx() : await walletClient.sendTransaction(tx as SendTransactionParameters);
 
       notification.remove(notificationId);
-      
+
       // Generate block explorer URL AFTER we have the transaction hash
       const blockExplorerTxURL = getBlockExplorerTxLink(network, transactionHash);
 
       notificationId = notification.loading(
-        <TxnNotification message="Waiting for transaction to complete." blockExplorerLink={blockExplorerTxURL} />
+        <TxnNotification message="Waiting for transaction to complete." blockExplorerLink={blockExplorerTxURL} />,
       );
 
       transactionReceipt = await publicClient.waitForTransactionReceipt({
@@ -85,15 +97,15 @@ export const useTransactor = (_walletClient?: WalletClient): TransactionFunc => 
       }
 
       notification.success(
-        <TxnNotification 
-          message="Transaction completed successfully!" 
+        <TxnNotification
+          message="Transaction completed successfully!"
           blockExplorerLink={blockExplorerTxURL}
           isSuccess={true}
         />,
-        { 
+        {
           icon: "",
-          duration: 6000 
-        }
+          duration: 6000,
+        },
       );
 
       if (options?.onBlockConfirmation) {
@@ -105,18 +117,18 @@ export const useTransactor = (_walletClient?: WalletClient): TransactionFunc => 
       if (notificationId) notification.remove(notificationId);
 
       const message = getParsedError(error);
-      
+
       // Special handling for transaction cancellations
       if (message === "Transaction cancelled") {
         notification.error(message);
         // Don't throw error for user cancellations
         return undefined;
       }
-      
+
       if (transactionReceipt?.status === "reverted") {
-        const network = walletClient.chain?.id || await walletClient.getChainId();
+        const network = walletClient.chain?.id || (await walletClient.getChainId());
         notification.error(
-          <TxnNotification message={message} blockExplorerLink={getBlockExplorerTxLink(network, transactionHash!)} />
+          <TxnNotification message={message} blockExplorerLink={getBlockExplorerTxLink(network, transactionHash!)} />,
         );
         throw error;
       }
@@ -128,4 +140,3 @@ export const useTransactor = (_walletClient?: WalletClient): TransactionFunc => 
 
   return result;
 };
-

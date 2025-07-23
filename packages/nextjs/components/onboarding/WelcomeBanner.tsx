@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { X, Sparkles } from "lucide-react";
-import { useTour } from "./TourContext";
+import React, { useEffect, useState } from "react";
 import HoverButton from "../common/HoverButton";
+import { useTour } from "./TourContext";
+import { Sparkles, X } from "lucide-react";
 import { useOnboardingComplete } from "~~/hooks/useOnboardingComplete";
 
 const WelcomeBanner: React.FC = () => {
@@ -16,7 +16,7 @@ const WelcomeBanner: React.FC = () => {
     // Show banner only for users who just completed onboarding and reached platform
     const hasSeenWelcome = localStorage.getItem("cult-welcome-banner-seen");
     const hasCompletedTour = localStorage.getItem("cult-tour-state");
-    
+
     if (justCompletedOnboarding && !hasSeenWelcome && !hasCompletedTour) {
       // Small delay to let page load and feel natural
       const timer = setTimeout(() => {
@@ -47,7 +47,9 @@ const WelcomeBanner: React.FC = () => {
   }
 
   return (
-    <div className={`fixed top-0 left-0 right-0 z-40 transition-all duration-500 ${isClosing ? 'translate-y-[-100%] opacity-0' : 'translate-y-0 opacity-100'}`}>
+    <div
+      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-500 ${isClosing ? "translate-y-[-100%] opacity-0" : "translate-y-0 opacity-100"}`}
+    >
       <div className="bg-gradient-to-r from-accent-500/8 via-accent-500/4 to-accent-500/8 border-b border-accent-500/15 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between py-2.5">
@@ -59,12 +61,10 @@ const WelcomeBanner: React.FC = () => {
                 <p className="text-white font-medium text-sm">
                   Welcome to <span className="text-accent-500">CULT</span>
                 </p>
-                <p className="text-white/60 text-xs sm:text-sm">
-                  Take our quick tour to get started
-                </p>
+                <p className="text-white/60 text-xs sm:text-sm">Take our quick tour to get started</p>
               </div>
             </div>
-            
+
             <div className="flex items-center gap-2">
               <button
                 onClick={handleTakeTour}

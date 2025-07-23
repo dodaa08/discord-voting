@@ -34,4 +34,3 @@ function SegmentedPanel({
 }
 
 export default SegmentedPanel;
-

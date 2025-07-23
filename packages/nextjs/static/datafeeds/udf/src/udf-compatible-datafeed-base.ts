@@ -16,28 +16,16 @@ import {
   SearchSymbolsCallback,
   ServerTimeCallback,
   SubscribeBarsCallback,
-  TimescaleMark,
   SymbolResolveExtension,
+  TimescaleMark,
 } from "../../../charting_library/datafeed-api";
-
-import {
-  getErrorMessage,
-  logMessage,
-  RequestParams,
-  UdfErrorResponse,
-} from "./helpers";
-
-import {
-  GetBarsResult,
-  HistoryProvider,
-  PeriodParamsWithOptionalCountback,
-} from "./history-provider";
-
-import {IQuotesProvider} from "./iquotes-provider";
-import {DataPulseProvider} from "./data-pulse-provider";
-import {QuotesPulseProvider} from "./quotes-pulse-provider";
-import {SymbolsStorage} from "./symbols-storage";
-import {Requester} from "./requester";
+import { DataPulseProvider } from "./data-pulse-provider";
+import { RequestParams, UdfErrorResponse, getErrorMessage, logMessage } from "./helpers";
+import { GetBarsResult, HistoryProvider, PeriodParamsWithOptionalCountback } from "./history-provider";
+import { IQuotesProvider } from "./iquotes-provider";
+import { QuotesPulseProvider } from "./quotes-pulse-provider";
+import { Requester } from "./requester";
+import { SymbolsStorage } from "./symbols-storage";
 
 export interface UdfCompatibleConfiguration extends DatafeedConfiguration {
   // tslint:disable:tv-variable-name
@@ -51,8 +39,7 @@ export interface ResolveSymbolResponse extends LibrarySymbolInfo {
 }
 
 // it is hack to let's TypeScript make code flow analysis
-export interface UdfSearchSymbolsResponse
-  extends Array<SearchSymbolResultItem> {
+export interface UdfSearchSymbolsResponse extends Array<SearchSymbolResultItem> {
   s?: undefined;
 }
 
@@ -69,21 +56,13 @@ type UdfDatafeedMarkType<T extends TimescaleMark | Mark> = {
 type UdfDatafeedMark = UdfDatafeedMarkType<Mark>;
 type UdfDatafeedTimescaleMark = UdfDatafeedMarkType<TimescaleMark>;
 
-function extractField<Field extends keyof Mark>(
-  data: UdfDatafeedMark,
-  field: Field,
-  arrayIndex: number,
-): Mark[Field];
+function extractField<Field extends keyof Mark>(data: UdfDatafeedMark, field: Field, arrayIndex: number): Mark[Field];
 function extractField<Field extends keyof TimescaleMark>(
   data: UdfDatafeedTimescaleMark,
   field: Field,
   arrayIndex: number,
 ): TimescaleMark[Field];
-function extractField<T, TField extends keyof T>(
-  data: T,
-  field: TField,
-  arrayIndex: number,
-): T[TField] {
+function extractField<T, TField extends keyof T>(data: T, field: TField, arrayIndex: number): T[TField] {
   const value = data[field];
   return Array.isArray(value) ? value[arrayIndex] : value;
 }
@@ -92,8 +71,7 @@ function extractField<T, TField extends keyof T>(
  * This class implements interaction with UDF-compatible datafeed.
  * See UDF protocol reference at https://github.com/tradingview/charting_library/wiki/UDF
  */
-export class UDFCompatibleDatafeedBase
-  implements IExternalDatafeed, IDatafeedQuotesApi, IDatafeedChartApi {
+export class UDFCompatibleDatafeedBase implements IExternalDatafeed, IDatafeedQuotesApi, IDatafeedChartApi {
   protected _configuration: UdfCompatibleConfiguration = defaultConfiguration();
   private readonly _datafeedURL: string;
   private readonly _configurationReadyPromise: Promise<void>;
@@ -119,10 +97,7 @@ export class UDFCompatibleDatafeedBase
     this._historyProvider = new HistoryProvider(datafeedURL, this._requester);
     this._quotesProvider = quotesProvider;
 
-    this._dataPulseProvider = new DataPulseProvider(
-      this._historyProvider,
-      updateFrequency,
-    );
+    this._dataPulseProvider = new DataPulseProvider(this._historyProvider, updateFrequency);
     this._quotesPulseProvider = new QuotesPulseProvider(this._quotesProvider);
 
     this._configurationReadyPromise = this._requestConfiguration().then(
@@ -142,15 +117,8 @@ export class UDFCompatibleDatafeedBase
     });
   }
 
-  public getQuotes(
-    symbols: string[],
-    onDataCallback: QuotesCallback,
-    onErrorCallback: (msg: string) => void,
-  ): void {
-    this._quotesProvider
-      .getQuotes(symbols)
-      .then(onDataCallback)
-      .catch(onErrorCallback);
+  public getQuotes(symbols: string[], onDataCallback: QuotesCallback, onErrorCallback: (msg: string) => void): void {
+    this._quotesProvider.getQuotes(symbols).then(onDataCallback).catch(onErrorCallback);
   }
 
   public subscribeQuotes(
@@ -159,12 +127,7 @@ export class UDFCompatibleDatafeedBase
     onRealtimeCallback: QuotesCallback,
     listenerGuid: string,
   ): void {
-    this._quotesPulseProvider.subscribeQuotes(
-      symbols,
-      fastSymbols,
-      onRealtimeCallback,
-      listenerGuid,
-    );
+    this._quotesPulseProvider.subscribeQuotes(symbols, fastSymbols, onRealtimeCallback, listenerGuid);
   }
 
   public unsubscribeQuotes(listenerGuid: string): void {
@@ -211,11 +174,7 @@ export class UDFCompatibleDatafeedBase
         onDataCallback(response);
       })
       .catch((error?: string | Error) => {
-        logMessage(
-          `UdfCompatibleDatafeed: Request marks failed: ${getErrorMessage(
-            error,
-          )}`,
-        );
+        logMessage(`UdfCompatibleDatafeed: Request marks failed: ${getErrorMessage(error)}`);
         onDataCallback([]);
       });
   }
@@ -238,10 +197,7 @@ export class UDFCompatibleDatafeedBase
       resolution: resolution,
     };
 
-    this._send<TimescaleMark[] | UdfDatafeedTimescaleMark>(
-      "timescale_marks",
-      requestParams,
-    )
+    this._send<TimescaleMark[] | UdfDatafeedTimescaleMark>("timescale_marks", requestParams)
       .then((response: TimescaleMark[] | UdfDatafeedTimescaleMark) => {
         if (!Array.isArray(response)) {
           const result: TimescaleMark[] = [];
@@ -261,11 +217,7 @@ export class UDFCompatibleDatafeedBase
         onDataCallback(response);
       })
       .catch((error?: string | Error) => {
-        logMessage(
-          `UdfCompatibleDatafeed: Request timescale marks failed: ${getErrorMessage(
-            error,
-          )}`,
-        );
+        logMessage(`UdfCompatibleDatafeed: Request timescale marks failed: ${getErrorMessage(error)}`);
         onDataCallback([]);
       });
   }
@@ -283,20 +235,11 @@ export class UDFCompatibleDatafeedBase
         }
       })
       .catch((error?: string | Error) => {
-        logMessage(
-          `UdfCompatibleDatafeed: Fail to load server time, error=${getErrorMessage(
-            error,
-          )}`,
-        );
+        logMessage(`UdfCompatibleDatafeed: Fail to load server time, error=${getErrorMessage(error)}`);
       });
   }
 
-  public searchSymbols(
-    userInput: string,
-    exchange: string,
-    symbolType: string,
-    onResult: SearchSymbolsCallback,
-  ): void {
+  public searchSymbols(userInput: string, exchange: string, symbolType: string, onResult: SearchSymbolsCallback): void {
     if (this._configuration.supports_search) {
       const params: RequestParams = {
         limit: Constants.SearchItemsLimit,
@@ -308,9 +251,7 @@ export class UDFCompatibleDatafeedBase
       this._send<UdfSearchSymbolsResponse | UdfErrorResponse>("search", params)
         .then((response: any) => {
           if (response.s !== undefined) {
-            logMessage(
-              `UdfCompatibleDatafeed: search symbols error=${response.errmsg}`,
-            );
+            logMessage(`UdfCompatibleDatafeed: search symbols error=${response.errmsg}`);
             onResult([]);
             return;
           }
@@ -319,26 +260,17 @@ export class UDFCompatibleDatafeedBase
         })
         .catch((reason?: string | Error) => {
           logMessage(
-            `UdfCompatibleDatafeed: Search symbols for '${userInput}' failed. Error=${getErrorMessage(
-              reason,
-            )}`,
+            `UdfCompatibleDatafeed: Search symbols for '${userInput}' failed. Error=${getErrorMessage(reason)}`,
           );
           onResult([]);
         });
     } else {
       if (this._symbolsStorage === null) {
-        throw new Error(
-          "UdfCompatibleDatafeed: inconsistent configuration (symbols storage)",
-        );
+        throw new Error("UdfCompatibleDatafeed: inconsistent configuration (symbols storage)");
       }
 
       this._symbolsStorage
-        .searchSymbols(
-          userInput,
-          exchange,
-          symbolType,
-          Constants.SearchItemsLimit,
-        )
+        .searchSymbols(userInput, exchange, symbolType, Constants.SearchItemsLimit)
         .then(onResult)
         .catch(onResult.bind(null, []));
     }
@@ -381,24 +313,15 @@ export class UDFCompatibleDatafeedBase
           }
         })
         .catch((reason?: string | Error) => {
-          logMessage(
-            `UdfCompatibleDatafeed: Error resolving symbol: ${getErrorMessage(
-              reason,
-            )}`,
-          );
+          logMessage(`UdfCompatibleDatafeed: Error resolving symbol: ${getErrorMessage(reason)}`);
           onError("unknown_symbol");
         });
     } else {
       if (this._symbolsStorage === null) {
-        throw new Error(
-          "UdfCompatibleDatafeed: inconsistent configuration (symbols storage)",
-        );
+        throw new Error("UdfCompatibleDatafeed: inconsistent configuration (symbols storage)");
       }
 
-      this._symbolsStorage
-        .resolveSymbol(symbolName, currencyCode, unitId)
-        .then(onResultReady)
-        .catch(onError);
+      this._symbolsStorage.resolveSymbol(symbolName, currencyCode, unitId).then(onResultReady).catch(onError);
     }
   }
 
@@ -424,12 +347,7 @@ export class UDFCompatibleDatafeedBase
     listenerGuid: string,
     onResetCacheNeededCallback: () => void,
   ): void {
-    this._dataPulseProvider.subscribeBars(
-      symbolInfo,
-      resolution,
-      onTick,
-      listenerGuid,
-    );
+    this._dataPulseProvider.subscribeBars(symbolInfo, resolution, onTick, listenerGuid);
   }
 
   public unsubscribeBars(listenerGuid: string): void {
@@ -437,44 +355,30 @@ export class UDFCompatibleDatafeedBase
   }
 
   protected _requestConfiguration(): Promise<UdfCompatibleConfiguration | null> {
-    return this._send<UdfCompatibleConfiguration>("config").catch(
-      (reason?: string | Error) => {
-        logMessage(
-          `UdfCompatibleDatafeed: Cannot get datafeed configuration - use default, error=${getErrorMessage(
-            reason,
-          )}`,
-        );
-        return null;
-      },
-    );
+    return this._send<UdfCompatibleConfiguration>("config").catch((reason?: string | Error) => {
+      logMessage(
+        `UdfCompatibleDatafeed: Cannot get datafeed configuration - use default, error=${getErrorMessage(reason)}`,
+      );
+      return null;
+    });
   }
 
   private _send<T>(urlPath: string, params?: RequestParams): Promise<T> {
     return this._requester.sendRequest<T>(this._datafeedURL, urlPath, params);
   }
 
-  private _setupWithConfiguration(
-    configurationData: UdfCompatibleConfiguration,
-  ): void {
+  private _setupWithConfiguration(configurationData: UdfCompatibleConfiguration): void {
     this._configuration = configurationData;
 
     if (configurationData.exchanges === undefined) {
       configurationData.exchanges = [];
     }
 
-    if (
-      !configurationData.supports_search &&
-      !configurationData.supports_group_request
-    ) {
-      throw new Error(
-        "Unsupported datafeed configuration. Must either support search, or support group request",
-      );
+    if (!configurationData.supports_search && !configurationData.supports_group_request) {
+      throw new Error("Unsupported datafeed configuration. Must either support search, or support group request");
     }
 
-    if (
-      configurationData.supports_group_request ||
-      !configurationData.supports_search
-    ) {
+    if (configurationData.supports_group_request || !configurationData.supports_search) {
       this._symbolsStorage = new SymbolsStorage(
         this._datafeedURL,
         configurationData.supported_resolutions || [],
@@ -482,11 +386,7 @@ export class UDFCompatibleDatafeedBase
       );
     }
 
-    logMessage(
-      `UdfCompatibleDatafeed: Initialized with ${JSON.stringify(
-        configurationData,
-      )}`,
-    );
+    logMessage(`UdfCompatibleDatafeed: Initialized with ${JSON.stringify(configurationData)}`);
   }
 }
 

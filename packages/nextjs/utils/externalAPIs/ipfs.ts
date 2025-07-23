@@ -116,7 +116,6 @@ export function parseIPFSMetadata(jsonString: string): IPFSMetadata | null {
       imageUrl: "https://gateway.pinata.cloud/ipfs/QmExampleImageHash1234567890",
     };
 
-
     return metadata;
   } catch (error) {
     console.error("❌ Failed to parse IPFS metadata:", error);
@@ -124,12 +123,7 @@ export function parseIPFSMetadata(jsonString: string): IPFSMetadata | null {
   }
 }
 
-
-
-
-export const fetchMetadataFromIPFS = async (
-  tokenURI?: string
-): Promise<IPFSMetadata | undefined> => {
+export const fetchMetadataFromIPFS = async (tokenURI?: string): Promise<IPFSMetadata | undefined> => {
   if (!tokenURI?.startsWith("ipfs://")) return;
 
   try {
@@ -152,7 +146,6 @@ export const fetchMetadataFromIPFS = async (
     return undefined;
   }
 };
-
 
 // setMetadata({
 //   ...metaData,

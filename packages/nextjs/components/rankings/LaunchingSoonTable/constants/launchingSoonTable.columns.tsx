@@ -1,4 +1,4 @@
-import {Progress} from "~~/components/common/ProgressBar";
+import { Progress } from "~~/components/common/ProgressBar";
 import { TableColumnInterface } from "~~/components/common/Table";
 import { HIGH_24_COLUMN, MARKET_CAP_COLUMN, NAME_COLUMN, SERIAL_NUMBER_COLUMN } from "~~/constants/columns";
 

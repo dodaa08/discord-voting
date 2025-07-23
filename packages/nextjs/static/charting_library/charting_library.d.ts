@@ -295,9 +295,7 @@ export declare const enum VisibilityType {
 export declare const widget: ChartingLibraryWidgetConstructor;
 export declare function version(): string;
 export declare type AccountId = Nominal<string, "AccountID">;
-export declare type ActionMetaInfo =
-  | ActionDescriptionWithCallback
-  | MenuSeparator;
+export declare type ActionMetaInfo = ActionDescriptionWithCallback | MenuSeparator;
 export declare type AvailableSaveloadVersions = "1.0" | "1.1";
 export declare type CellAlignment = "left" | "right";
 export declare type ChartActionId =
@@ -336,28 +334,13 @@ export declare type ContextMenuRendererFactory = (
   params: CreateContextMenuParams,
   onDestroy: () => void,
 ) => Promise<IContextMenuRenderer>;
-export declare type CustomTranslateFunction = (
-  key: string,
-  options?: TranslateOptions,
-) => string | null;
+export declare type CustomTranslateFunction = (key: string, options?: TranslateOptions) => string | null;
 export declare type DateFormat = keyof typeof dateFormatFunctions;
 export declare type Direction = "buy" | "sell";
 export declare type DomeCallback = (data: DOMData) => void;
-export declare type DrawingEventType =
-  | "click"
-  | "move"
-  | "remove"
-  | "hide"
-  | "show"
-  | "create";
-export declare type DropdownUpdateParams = Partial<
-  Omit<DropdownParams, "align">
->;
-export declare type EditObjectDialogObjectType =
-  | "mainSeries"
-  | "drawing"
-  | "study"
-  | "other";
+export declare type DrawingEventType = "click" | "move" | "remove" | "hide" | "show" | "create";
+export declare type DropdownUpdateParams = Partial<Omit<DropdownParams, "align">>;
+export declare type EditObjectDialogObjectType = "mainSeries" | "drawing" | "study" | "other";
 export declare type EmptyCallback = () => void;
 export declare type EntityId = Nominal<string, "EntityId">;
 export declare type ErrorCallback = (reason: string) => void;
@@ -367,26 +350,15 @@ export declare type FieldDescriptor =
   | SeriesFieldDescriptor
   | StudyFieldDescriptor;
 export declare type GetMarksCallback<T> = (marks: T[]) => void;
-export declare type GetNewsFunction = (
-  symbol: string,
-  callback: (response: GetNewsResponse) => void,
-) => void;
+export declare type GetNewsFunction = (symbol: string, callback: (response: GetNewsResponse) => void) => void;
 export declare type GroupLockState = "Locked" | "Unlocked" | "Partial";
 export declare type GroupVisibilityState = "Visible" | "Invisible" | "Partial";
-export declare type HeaderWidgetButtonsMode =
-  | "fullsize"
-  | "compact"
-  | "adaptive";
-export declare type HistoryCallback = (
-  bars: Bar[],
-  meta?: HistoryMetadata,
-) => void;
+export declare type HeaderWidgetButtonsMode = "fullsize" | "compact" | "adaptive";
+export declare type HistoryCallback = (bars: Bar[], meta?: HistoryMetadata) => void;
 export declare type IActionVariant = IAction | ISeparator;
 export declare type IBasicDataFeed = IDatafeedChartApi & IExternalDatafeed;
 export declare type INumberFormatter = IFormatter<number>;
-export declare type InputFieldValidator = (
-  value: any,
-) => InputFieldValidatorResult;
+export declare type InputFieldValidator = (value: any) => InputFieldValidatorResult;
 export declare type InputFieldValidatorResult =
   | PositiveBaseInputFieldValidatorResult
   | NegativeBaseInputFieldValidatorResult;
@@ -421,9 +393,7 @@ export declare type LanguageCode =
   | "no"
   | "ms_MY"
   | "zh_TW";
-export declare type LayoutType =
-  | SingleChartLayoutType
-  | MultipleChartsLayoutType;
+export declare type LayoutType = SingleChartLayoutType | MultipleChartsLayoutType;
 export declare type LegendMode = "horizontal" | "vertical";
 export declare type MarkConstColors = "red" | "green" | "blue" | "yellow";
 export declare type MultipleChartsLayoutType =
@@ -465,33 +435,21 @@ export declare type Nominal<T, Name extends string> = T & {
 };
 export declare type OnActionExecuteHandler = (action: IAction) => void;
 export declare type OnActionUpdateHandler = (action: IAction) => void;
-export declare type OnReadyCallback = (
-  configuration: DatafeedConfiguration,
-) => void;
+export declare type OnReadyCallback = (configuration: DatafeedConfiguration) => void;
 export declare type Order = PlacedOrder | BracketOrder;
-export declare type PageName =
-  | "watchlist_details_news"
-  | "data_window"
-  | "object_tree";
+export declare type PageName = "watchlist_details_news" | "data_window" | "object_tree";
 export declare type PineJS = any;
 export declare type QuoteData = QuoteOkData | QuoteErrorData;
 export declare type QuotesCallback = (data: QuoteData[]) => void;
 export declare type ResolutionString = Nominal<string, "ResolutionString">;
 export declare type ResolveCallback = (symbolInfo: LibrarySymbolInfo) => void;
 export declare type RssNewsFeedItem = RssNewsFeedInfo | RssNewsFeedInfo[];
-export declare type SearchSymbolsCallback = (
-  items: SearchSymbolResultItem[],
-) => void;
+export declare type SearchSymbolsCallback = (items: SearchSymbolResultItem[]) => void;
 export declare type SeriesEventType = "price_scale_changed";
 export declare type SeriesFormat = "price" | "volume";
-export declare type SeriesPriceScale =
-  | "new-left"
-  | "new-right"
-  | "no-scale"
-  | EntityId;
+export declare type SeriesPriceScale = "new-left" | "new-right" | "no-scale" | EntityId;
 export declare type ServerTimeCallback = (serverTime: number) => void;
-export declare type SetVisibleTimeRange = Omit<VisibleTimeRange, "to"> &
-  Partial<Pick<VisibleTimeRange, "to">>;
+export declare type SetVisibleTimeRange = Omit<VisibleTimeRange, "to"> & Partial<Pick<VisibleTimeRange, "to">>;
 export declare type ShapePoint = StickedPoint | PricedPoint | TimePoint;
 export declare type ShapesGroupId = Nominal<string, "ShapesGroupId">;
 export declare type SingleChartLayoutType = "s";
@@ -499,11 +457,7 @@ export declare type StudyEventType = "remove" | "price_scale_changed";
 export declare type StudyInputId = Nominal<string, "StudyInputId">;
 export declare type StudyInputValue = string | number | boolean;
 export declare type StudyOverrideValueType = string | number | boolean;
-export declare type StudyPriceScale =
-  | "new-left"
-  | "new-right"
-  | "no-scale"
-  | "as-series";
+export declare type StudyPriceScale = "new-left" | "new-right" | "no-scale" | "as-series";
 export declare type SubscribeBarsCallback = (bar: Bar) => void;
 export declare type SupportedLineTools =
   | "text"
@@ -597,9 +551,7 @@ export declare type SupportedLineTools =
   | "highlighter"
   | "regression_trend"
   | "fixed_range_volume_profile";
-export declare type SymbolSearchCompleteOverrideFunction = (
-  symbol: string,
-) => Promise<string>;
+export declare type SymbolSearchCompleteOverrideFunction = (symbol: string) => Promise<string>;
 export declare type SymbolType =
   | "stock"
   | "index"
@@ -619,9 +571,7 @@ export declare type SymbolType =
   | "warrant"
   | "fund"
   | "structured";
-export declare type TextInputFieldValidator = (
-  value: string,
-) => InputFieldValidatorResult;
+export declare type TextInputFieldValidator = (value: string) => InputFieldValidatorResult;
 export declare type ThemeName = "Light" | "Dark";
 export declare type TickMarkType =
   /**
@@ -647,29 +597,16 @@ export declare type TickMarkType =
 export declare type TimeFrameValue = TimeFramePeriodBack | TimeFrameTimeRange;
 export declare type Timezone = "Etc/UTC" | CustomTimezones;
 export declare type TimezoneId = CustomTimezones | "Etc/UTC" | "exchange";
-export declare type TradableSolutions =
-  | ChangeAccountSolution
-  | ChangeSymbolSolution;
+export declare type TradableSolutions = ChangeAccountSolution | ChangeSymbolSolution;
 export declare type TradingDialogCustomField =
   | CheckboxFieldMetaInfo
   | TextWithCheckboxFieldMetaInfo
   | CustomComboBoxMetaInfo;
 export declare type VisiblePlotsSet = "ohlcv" | "ohlc" | "c";
-export declare type WatchListSymbolListAddedCallback = (
-  listId: string,
-  symbols: string[],
-) => void;
-export declare type WatchListSymbolListChangedCallback = (
-  listId: string,
-) => void;
-export declare type WatchListSymbolListRemovedCallback = (
-  listId: string,
-) => void;
-export declare type WatchListSymbolListRenamedCallback = (
-  listId: string,
-  oldName: string,
-  newName: string,
-) => void;
+export declare type WatchListSymbolListAddedCallback = (listId: string, symbols: string[]) => void;
+export declare type WatchListSymbolListChangedCallback = (listId: string) => void;
+export declare type WatchListSymbolListRemovedCallback = (listId: string) => void;
+export declare type WatchListSymbolListRenamedCallback = (listId: string, oldName: string, newName: string) => void;
 export declare type WatchedValueCallback<T> = (value: T) => void;
 export interface AccessList {
   type: "black" | "white";
@@ -748,9 +685,7 @@ export interface ActionDescription {
 export interface ActionDescriptionWithCallback extends ActionDescription {
   action: (a?: ActionDescription) => void;
 }
-export interface ActionOptions
-  extends Partial<Omit<ActionState, "actionId">>,
-    Pick<ActionState, "actionId"> {
+export interface ActionOptions extends Partial<Omit<ActionState, "actionId">>, Pick<ActionState, "actionId"> {
   /**
    * A function which will be called when an action should be executed (e.g. when a user clicks on the item).
    */
@@ -949,10 +884,7 @@ export interface BrokerConfigFlags {
   supportModifyOrder?: boolean;
 }
 export interface BrokerCustomUI {
-  showOrderDialog?: (
-    order: OrderTemplate | Order,
-    focus?: OrderTicketFocusControl,
-  ) => Promise<boolean>;
+  showOrderDialog?: (order: OrderTemplate | Order, focus?: OrderTicketFocusControl) => Promise<boolean>;
   showPositionDialog?: (
     position: Position | Trade,
     brackets: Brackets,
@@ -999,9 +931,7 @@ export interface ChartMetaInfo {
   timestamp: number;
 }
 export interface ChartingLibraryWidgetConstructor {
-  new (
-    options: ChartingLibraryWidgetOptions | TradingTerminalWidgetOptions,
-  ): IChartingLibraryWidget;
+  new (options: ChartingLibraryWidgetOptions | TradingTerminalWidgetOptions): IChartingLibraryWidget;
 }
 export interface ChartingLibraryWidgetOptions {
   /** @deprecated */
@@ -1050,9 +980,7 @@ export interface ChartingLibraryWidgetOptions {
   settings_adapter?: ISettingsAdapter;
   theme?: ThemeName;
   compare_symbols?: CompareSymbol[];
-  custom_indicators_getter?: (
-    PineJS: PineJS,
-  ) => Promise<readonly CustomIndicator[]>;
+  custom_indicators_getter?: (PineJS: PineJS) => Promise<readonly CustomIndicator[]>;
   additional_symbol_info_fields?: AdditionalSymbolInfoField[];
   header_widget_buttons_mode?: HeaderWidgetButtonsMode;
   context_menu?: ContextMenuOptions;
@@ -1143,15 +1071,10 @@ export interface CreateContextMenuParams {
         id: string | null;
       };
 }
-export interface CreateMultipointShapeOptions<TOverrides extends object>
-  extends CreateShapeOptionsBase<TOverrides> {
-  shape?: Exclude<
-    SupportedLineTools,
-    "cursor" | "dot" | "arrow_cursor" | "eraser" | "measure" | "zoom"
-  >;
+export interface CreateMultipointShapeOptions<TOverrides extends object> extends CreateShapeOptionsBase<TOverrides> {
+  shape?: Exclude<SupportedLineTools, "cursor" | "dot" | "arrow_cursor" | "eraser" | "measure" | "zoom">;
 }
-export interface CreateShapeOptions<TOverrides extends object>
-  extends CreateShapeOptionsBase<TOverrides> {
+export interface CreateShapeOptions<TOverrides extends object> extends CreateShapeOptionsBase<TOverrides> {
   shape?:
     | "arrow_up"
     | "arrow_down"
@@ -1425,10 +1348,7 @@ export interface IBoxedValueReadOnly<T> {
   value(): T;
 }
 export interface IBrokerCommon {
-  chartContextMenuActions(
-    context: TradeContext,
-    options?: DefaultContextMenuActionsParams,
-  ): Promise<ActionMetaInfo[]>;
+  chartContextMenuActions(context: TradeContext, options?: DefaultContextMenuActionsParams): Promise<ActionMetaInfo[]>;
   isTradable(symbol: string): Promise<boolean | IsTradableResult>;
   connectionStatus(): ConnectionStatus;
   orders(): Promise<Order[]>;
@@ -1438,42 +1358,24 @@ export interface IBrokerCommon {
   executions(symbol: string): Promise<Execution[]>;
   symbolInfo(symbol: string): Promise<InstrumentInfo>;
   accountManagerInfo(): AccountManagerInfo;
-  formatter?(
-    symbol: string,
-    alignToMinMove: boolean,
-  ): Promise<INumberFormatter>;
+  formatter?(symbol: string, alignToMinMove: boolean): Promise<INumberFormatter>;
   spreadFormatter?(symbol: string): Promise<INumberFormatter>;
   quantityFormatter?(symbol: string): Promise<INumberFormatter>;
-  getOrderDialogOptions?(
-    symbol: string,
-  ): Promise<OrderDialogOptions | undefined>;
+  getOrderDialogOptions?(symbol: string): Promise<OrderDialogOptions | undefined>;
   getPositionDialogOptions?(): PositionDialogOptions | undefined;
 }
 export interface IBrokerConnectionAdapterFactory {
   createDelegate<T extends Function>(): IDelegate<T>;
   createWatchedValue<T>(value?: T): IWatchedValue<T>;
-  createPriceFormatter(
-    priceScale?: number,
-    minMove?: number,
-    fractional?: boolean,
-    minMove2?: number,
-  ): IPriceFormatter;
+  createPriceFormatter(priceScale?: number, minMove?: number, fractional?: boolean, minMove2?: number): IPriceFormatter;
 }
 export interface IBrokerConnectionAdapterHost {
   factory: IBrokerConnectionAdapterFactory;
-  defaultFormatter(
-    symbol: string,
-    alignToMinMove: boolean,
-  ): Promise<INumberFormatter>;
+  defaultFormatter(symbol: string, alignToMinMove: boolean): Promise<INumberFormatter>;
   numericFormatter(decimalPlaces: number): Promise<INumberFormatter>;
   quantityFormatter(decimalPlaces?: number): Promise<INumberFormatter>;
-  defaultContextMenuActions(
-    context: TradeContext,
-    params?: DefaultContextMenuActionsParams,
-  ): Promise<ActionMetaInfo[]>;
-  defaultDropdownMenuActions(
-    options?: Partial<DefaultDropdownActionsParams>,
-  ): ActionMetaInfo[];
+  defaultContextMenuActions(context: TradeContext, params?: DefaultContextMenuActionsParams): Promise<ActionMetaInfo[]>;
+  defaultDropdownMenuActions(options?: Partial<DefaultDropdownActionsParams>): ActionMetaInfo[];
   sellBuyButtonsVisibility(): IWatchedValue<boolean> | null;
   domPanelVisibility(): IWatchedValue<boolean> | null;
   orderPanelVisibility(): IWatchedValue<boolean> | null;
@@ -1496,37 +1398,13 @@ export interface IBrokerConnectionAdapterHost {
   marginAvailableUpdate(marginAvailable: number): void;
   cryptoBalanceUpdate(symbol: string, balance: CryptoBalance): void;
   domeUpdate(symbol: string, equity: DOMData): void;
-  showOrderDialog?<T extends PreOrder>(
-    order: T,
-    focus?: OrderTicketFocusControl,
-  ): Promise<boolean>;
-  showNotification(
-    title: string,
-    text: string,
-    notificationType?: NotificationType,
-  ): void;
-  showCancelOrderDialog(
-    orderId: string,
-    handler: () => Promise<void>,
-  ): Promise<void>;
-  showCancelMultipleOrdersDialog(
-    symbol: string,
-    side: Side,
-    qty: number,
-    handler: () => Promise<void>,
-  ): Promise<void>;
-  showCancelBracketsDialog(
-    orderId: string,
-    handler: () => Promise<void>,
-  ): Promise<void>;
-  showCancelMultipleBracketsDialog(
-    orderId: string,
-    handler: () => Promise<void>,
-  ): Promise<void>;
-  showReversePositionDialog(
-    position: string,
-    handler: () => Promise<boolean>,
-  ): Promise<boolean>;
+  showOrderDialog?<T extends PreOrder>(order: T, focus?: OrderTicketFocusControl): Promise<boolean>;
+  showNotification(title: string, text: string, notificationType?: NotificationType): void;
+  showCancelOrderDialog(orderId: string, handler: () => Promise<void>): Promise<void>;
+  showCancelMultipleOrdersDialog(symbol: string, side: Side, qty: number, handler: () => Promise<void>): Promise<void>;
+  showCancelBracketsDialog(orderId: string, handler: () => Promise<void>): Promise<void>;
+  showCancelMultipleBracketsDialog(orderId: string, handler: () => Promise<void>): Promise<void>;
+  showReversePositionDialog(position: string, handler: () => Promise<boolean>): Promise<boolean>;
   showPositionBracketsDialog(
     position: Position | Trade,
     brackets: Brackets,
@@ -1563,27 +1441,15 @@ export interface IBrokerWithoutRealtime extends IBrokerCommon {
   previewOrder?(order: PreOrder): Promise<OrderPreviewResult>;
   modifyOrder(order: Order, confirmId?: string): Promise<void>;
   cancelOrder(orderId: string): Promise<void>;
-  cancelOrders(
-    symbol: string,
-    side: Side | undefined,
-    ordersIds: string[],
-  ): Promise<void>;
+  cancelOrders(symbol: string, side: Side | undefined, ordersIds: string[]): Promise<void>;
   reversePosition?(positionId: string): Promise<void>;
   closePosition?(positionId: string, amount?: number): Promise<void>;
   closeTrade?(tradeId: string, amount?: number): Promise<void>;
-  editPositionBrackets?(
-    positionId: string,
-    brackets: Brackets,
-    customFields?: CustomInputFieldsValues,
-  ): Promise<void>;
+  editPositionBrackets?(positionId: string, brackets: Brackets, customFields?: CustomInputFieldsValues): Promise<void>;
   editTradeBrackets?(tradeId: string, brackets: Brackets): Promise<void>;
   leverageInfo?(leverageInfoParams: LeverageInfoParams): Promise<LeverageInfo>;
-  setLeverage?(
-    leverageSetParams: LeverageSetParams,
-  ): Promise<LeverageSetResult>;
-  previewLeverage?(
-    leverageSetParams: LeverageSetParams,
-  ): Promise<LeveragePreviewResult>;
+  setLeverage?(leverageSetParams: LeverageSetParams): Promise<LeverageSetResult>;
+  previewLeverage?(leverageSetParams: LeverageSetParams): Promise<LeveragePreviewResult>;
   /**
    * @deprecated Brokers should always send PL and equity updates
    */
@@ -1614,10 +1480,7 @@ export interface IChartWidgetApi {
   onChartTypeChanged(): ISubscription<(chartType: SeriesStyle) => void>;
   dataReady(callback: () => void): boolean;
   crossHairMoved(): ISubscription<(params: CrossHairMovedEventParams) => void>;
-  setVisibleRange(
-    range: SetVisibleTimeRange,
-    options?: SetVisibleRangeOptions,
-  ): Promise<void>;
+  setVisibleRange(range: SetVisibleTimeRange, options?: SetVisibleRangeOptions): Promise<void>;
   setSymbol(symbol: string, callback?: () => void): void;
   setResolution(resolution: ResolutionString, callback?: () => void): void;
   setChartType(type: SeriesStyle, callback?: () => void): void;
@@ -1634,9 +1497,7 @@ export interface IChartWidgetApi {
   setPriceToBarRatioLocked(value: boolean, options?: UndoOptions): void;
   getAllPanesHeight(): number[];
   setAllPanesHeight(heights: readonly number[]): void;
-  availableZOrderOperations(
-    sources: readonly EntityId[],
-  ): AvailableZOrderOperations;
+  availableZOrderOperations(sources: readonly EntityId[]): AvailableZOrderOperations;
   sendToBack(entities: readonly EntityId[]): void;
   bringToFront(sources: readonly EntityId[]): void;
   bringForward(sources: readonly EntityId[]): void;
@@ -1659,10 +1520,7 @@ export interface IChartWidgetApi {
    * @deprecated Prefer `createStudy` function that relies on named properties for `inputs`.
    * @see {@link createStudy}
    */
-  createStudy<
-    TStudyInputValue extends StudyInputValue,
-    TOverrides extends StudyOverrides,
-  >(
+  createStudy<TStudyInputValue extends StudyInputValue, TOverrides extends StudyOverrides>(
     name: string,
     forceOverlay?: boolean,
     lock?: boolean,
@@ -1672,10 +1530,7 @@ export interface IChartWidgetApi {
   ): Promise<EntityId | null>;
   getStudyById(entityId: EntityId): IStudyApi;
   getSeries(): ISeriesApi;
-  createShape<TOverrides extends object>(
-    point: ShapePoint,
-    options: CreateShapeOptions<TOverrides>,
-  ): EntityId | null;
+  createShape<TOverrides extends object>(point: ShapePoint, options: CreateShapeOptions<TOverrides>): EntityId | null;
   createMultipointShape<TOverrides extends object>(
     points: ShapePoint[],
     options: CreateMultipointShapeOptions<TOverrides>,
@@ -1739,10 +1594,7 @@ export interface IChartingLibraryWidget {
   headerReady(): Promise<void>;
   onChartReady(callback: EmptyCallback): void;
   onGrayedObjectClicked(callback: (obj: GrayedObject) => void): void;
-  onShortcut(
-    shortCut: string | number | (string | number)[],
-    callback: EmptyCallback,
-  ): void;
+  onShortcut(shortCut: string | number | (string | number)[], callback: EmptyCallback): void;
   subscribe<EventName extends keyof SubscribeEventsMap>(
     event: EventName,
     callback: SubscribeEventsMap[EventName],
@@ -1753,11 +1605,7 @@ export interface IChartingLibraryWidget {
   ): void;
   chart(index?: number): IChartWidgetApi;
   getLanguage(): LanguageCode;
-  setSymbol(
-    symbol: string,
-    interval: ResolutionString,
-    callback: EmptyCallback,
-  ): void;
+  setSymbol(symbol: string, interval: ResolutionString, callback: EmptyCallback): void;
   remove(): void;
   closePopupsAndDialogs(): void;
   selectLineTool(linetool: SupportedLineTools): void;
@@ -1766,18 +1614,9 @@ export interface IChartingLibraryWidget {
   load(state: object, extendedData?: SavedStateMetaInfo): void;
   getSavedCharts(callback: (chartRecords: SaveLoadChartRecord[]) => void): void;
   loadChartFromServer(chartRecord: SaveLoadChartRecord): void;
-  saveChartToServer(
-    onComplete?: EmptyCallback,
-    onFail?: EmptyCallback,
-    options?: SaveChartToServerOptions,
-  ): void;
-  removeChartFromServer(
-    chartId: string,
-    onCompleteCallback: EmptyCallback,
-  ): void;
-  onContextMenu(
-    callback: (unixTime: number, price: number) => ContextMenuItem[],
-  ): void;
+  saveChartToServer(onComplete?: EmptyCallback, onFail?: EmptyCallback, options?: SaveChartToServerOptions): void;
+  removeChartFromServer(chartId: string, onCompleteCallback: EmptyCallback): void;
+  onContextMenu(callback: (unixTime: number, price: number) => ContextMenuItem[]): void;
   createButton(options?: CreateButtonOptions): HTMLElement;
   createDropdown(params: DropdownParams): Promise<IDropdownApi>;
   showNoticeDialog(params: DialogParams<() => void>): void;
@@ -1790,9 +1629,7 @@ export interface IChartingLibraryWidget {
   getStudiesList(): string[];
   getStudyInputs(studyName: string): StudyInputInfo[];
   addCustomCSSFile(url: string): void;
-  applyOverrides<TOverrides extends StudyOverrides>(
-    overrides: TOverrides,
-  ): void;
+  applyOverrides<TOverrides extends StudyOverrides>(overrides: TOverrides): void;
   applyStudiesOverrides(overrides: object): void;
   watchList(): Promise<IWatchListApi>;
   news(): Promise<INewsApi>;
@@ -1802,15 +1639,10 @@ export interface IChartingLibraryWidget {
   layout(): LayoutType;
   setLayout(layout: LayoutType): void;
   layoutName(): string;
-  changeTheme(
-    themeName: ThemeName,
-    options?: ChangeThemeOptions,
-  ): Promise<void>;
+  changeTheme(themeName: ThemeName, options?: ChangeThemeOptions): Promise<void>;
   getTheme(): ThemeName;
   takeScreenshot(): void;
-  takeClientScreenshot(
-    options?: Partial<ClientSnapshotOptions>,
-  ): Promise<HTMLCanvasElement>;
+  takeClientScreenshot(options?: Partial<ClientSnapshotOptions>): Promise<HTMLCanvasElement>;
   lockAllDrawingTools(): IWatchedValue<boolean>;
   hideAllDrawingTools(): IWatchedValue<boolean>;
   magnetEnabled(): IWatchedValue<boolean>;
@@ -1861,12 +1693,7 @@ export interface IDatafeedChartApi {
    * The time is provided without milliseconds. Example: 1445324591. It is used to display Countdown on the price scale.
    */
   getServerTime?(callback: ServerTimeCallback): void;
-  searchSymbols(
-    userInput: string,
-    exchange: string,
-    symbolType: string,
-    onResult: SearchSymbolsCallback,
-  ): void;
+  searchSymbols(userInput: string, exchange: string, symbolType: string, onResult: SearchSymbolsCallback): void;
   resolveSymbol(
     symbolName: string,
     onResolve: ResolveCallback,
@@ -1898,11 +1725,7 @@ export interface IDatafeedChartApi {
   ): ResolutionString;
 }
 export interface IDatafeedQuotesApi {
-  getQuotes(
-    symbols: string[],
-    onDataCallback: QuotesCallback,
-    onErrorCallback: (msg: string) => void,
-  ): void;
+  getQuotes(symbols: string[], onDataCallback: QuotesCallback, onErrorCallback: (msg: string) => void): void;
   subscribeQuotes(
     symbols: string[],
     fastSymbols: string[],
@@ -1911,8 +1734,7 @@ export interface IDatafeedQuotesApi {
   ): void;
   unsubscribeQuotes(listenerGUID: string): void;
 }
-export interface IDelegate<TFunc extends Function>
-  extends ISubscription<TFunc> {
+export interface IDelegate<TFunc extends Function> extends ISubscription<TFunc> {
   fire: TFunc;
 }
 /**
@@ -1967,23 +1789,15 @@ export interface IExternalSaveLoadAdapter {
   getAllStudyTemplates(): Promise<StudyTemplateMetaInfo[]>;
   removeStudyTemplate(studyTemplateInfo: StudyTemplateMetaInfo): Promise<void>;
   saveStudyTemplate(studyTemplateData: StudyTemplateData): Promise<void>;
-  getStudyTemplateContent(
-    studyTemplateInfo: StudyTemplateMetaInfo,
-  ): Promise<string>;
+  getStudyTemplateContent(studyTemplateInfo: StudyTemplateMetaInfo): Promise<string>;
   getDrawingTemplates(toolName: string): Promise<string[]>;
   loadDrawingTemplate(toolName: string, templateName: string): Promise<string>;
   removeDrawingTemplate(toolName: string, templateName: string): Promise<void>;
-  saveDrawingTemplate(
-    toolName: string,
-    templateName: string,
-    content: string,
-  ): Promise<void>;
+  saveDrawingTemplate(toolName: string, templateName: string, content: string): Promise<void>;
 }
 export interface IFormatter<T> {
   format(value?: T): string;
-  parse?(
-    value: string,
-  ): ErrorFormatterParseResult | SuccessFormatterParseResult<T>;
+  parse?(value: string): ErrorFormatterParseResult | SuccessFormatterParseResult<T>;
 }
 export interface ILineDataSourceApi {
   isSelectionEnabled(): boolean;
@@ -2016,9 +1830,7 @@ export interface IObservable<T> {
   unsubscribe(callback: (value: T) => void): void;
 }
 export interface IObservableValue<T> extends IBoxedValue<T>, IObservable<T> {}
-export interface IObservableValueReadOnly<T>
-  extends IBoxedValueReadOnly<T>,
-    IObservable<T> {}
+export interface IObservableValueReadOnly<T> extends IBoxedValueReadOnly<T>, IObservable<T> {}
 export interface IOrderLineAdapter {
   remove(): void;
   onModify(callback: () => void): this;
@@ -2196,13 +2008,8 @@ export interface ISeriesApi {
   bringToFront(): void;
   sendToBack(): void;
   entityId(): EntityId;
-  chartStyleProperties<T extends ChartStyle>(
-    chartStyle: T,
-  ): SeriesPreferencesMap[T];
-  setChartStyleProperties<T extends ChartStyle>(
-    chartStyle: T,
-    newPrefs: Partial<SeriesPreferencesMap[T]>,
-  ): void;
+  chartStyleProperties<T extends ChartStyle>(chartStyle: T): SeriesPreferencesMap[T];
+  setChartStyleProperties<T extends ChartStyle>(chartStyle: T, newPrefs: Partial<SeriesPreferencesMap[T]>): void;
 }
 export interface ISettingsAdapter {
   initialSettings?: InitialSettingsMap;
@@ -2245,9 +2052,7 @@ export interface IStudyApi {
   setVisible(visible: boolean): void;
   bringToFront(): void;
   sendToBack(): void;
-  applyOverrides<TOverrides extends StudyOverrides>(
-    overrides: TOverrides,
-  ): void;
+  applyOverrides<TOverrides extends StudyOverrides>(overrides: TOverrides): void;
   applyToEntireLayout(): void;
   onDataLoaded(): ISubscription<() => void>;
   onStudyError(): ISubscription<() => void>;
@@ -2304,21 +2109,13 @@ export interface IWatchListApi {
   onListRemoved(): ISubscription<WatchListSymbolListRemovedCallback>;
   onListRenamed(): ISubscription<WatchListSymbolListRenamedCallback>;
 }
-export interface IWatchedValue<T>
-  extends IWatchedValueReadonly<T>,
-    IObservableValue<T> {
+export interface IWatchedValue<T> extends IWatchedValueReadonly<T>, IObservableValue<T> {
   setValue(value: T, forceUpdate?: boolean): void;
-  subscribe(
-    callback: WatchedValueCallback<T>,
-    options?: WatchedValueSubscribeOptions,
-  ): void;
+  subscribe(callback: WatchedValueCallback<T>, options?: WatchedValueSubscribeOptions): void;
   unsubscribe(callback?: WatchedValueCallback<T> | null): void;
 }
 export interface IWatchedValueReadonly<T> extends IObservableValueReadOnly<T> {
-  subscribe(
-    callback: (value: T) => void,
-    options?: WatchedValueSubscribeOptions,
-  ): void;
+  subscribe(callback: (value: T) => void, options?: WatchedValueSubscribeOptions): void;
   unsubscribe(callback?: ((value: T) => void) | null): void;
 }
 export interface IWidgetbarApi extends IDestroyable {
@@ -2535,8 +2332,7 @@ export interface MouseEventParams {
   screenX: number;
   screenY: number;
 }
-export interface NegativeBaseInputFieldValidatorResult
-  extends BaseInputFieldValidatorResult {
+export interface NegativeBaseInputFieldValidatorResult extends BaseInputFieldValidatorResult {
   valid: false;
   errorMessage: string;
 }
@@ -2670,8 +2466,7 @@ export interface Position {
   [key: string]: any;
 }
 export interface PositionDialogOptions extends TradingDialogOptions {}
-export interface PositiveBaseInputFieldValidatorResult
-  extends BaseInputFieldValidatorResult {
+export interface PositiveBaseInputFieldValidatorResult extends BaseInputFieldValidatorResult {
   valid: true;
 }
 /**
@@ -2854,10 +2649,7 @@ export interface SubscribeEventsMap {
   activeChartChanged: (chartIndex: number) => void;
   series_event: (seriesEventType: SeriesEventType) => void;
   study_event: (entityId: EntityId, studyEventType: StudyEventType) => void;
-  drawing_event: (
-    sourceId: EntityId,
-    drawingEventType: DrawingEventType,
-  ) => void;
+  drawing_event: (sourceId: EntityId, drawingEventType: DrawingEventType) => void;
   study_properties_changed: (id: EntityId) => void;
   series_properties_changed: (id: EntityId) => void;
   panes_height_changed: () => void;
@@ -2888,8 +2680,7 @@ export interface TextWithCheckboxFieldCustomInfo {
   checkboxTitle: string;
   asterix?: boolean;
 }
-export interface TextWithCheckboxFieldMetaInfo
-  extends CustomInputFieldMetaInfo {
+export interface TextWithCheckboxFieldMetaInfo extends CustomInputFieldMetaInfo {
   inputType: "TextWithCheckBox";
   value: TextWithCheckboxValue;
   customInfo: TextWithCheckboxFieldCustomInfo;
@@ -2967,8 +2758,7 @@ export interface TradingQuotes {
   spread?: number;
   isDelayed?: boolean;
 }
-export interface TradingTerminalWidgetOptions
-  extends ChartingLibraryWidgetOptions {
+export interface TradingTerminalWidgetOptions extends ChartingLibraryWidgetOptions {
   brokerConfig?: SingleBrokerMetaInfo;
   broker_config?: SingleBrokerMetaInfo;
   restConfig?: RestBrokerConnectionInfo;
@@ -2976,12 +2766,8 @@ export interface TradingTerminalWidgetOptions
   rss_news_feed?: RssNewsFeedParams;
   news_provider?: GetNewsFunction;
   trading_customization?: TradingCustomization;
-  brokerFactory?(
-    host: IBrokerConnectionAdapterHost,
-  ): IBrokerWithoutRealtime | IBrokerTerminal;
-  broker_factory?(
-    host: IBrokerConnectionAdapterHost,
-  ): IBrokerWithoutRealtime | IBrokerTerminal;
+  brokerFactory?(host: IBrokerConnectionAdapterHost): IBrokerWithoutRealtime | IBrokerTerminal;
+  broker_factory?(host: IBrokerConnectionAdapterHost): IBrokerWithoutRealtime | IBrokerTerminal;
 }
 export interface TranslateOptions {
   plural?: string;

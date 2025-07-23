@@ -1,6 +1,6 @@
+import { createConfig } from "@privy-io/wagmi";
 import { Chain, createClient, fallback, http } from "viem";
 import { hardhat } from "viem/chains";
-import {createConfig} from '@privy-io/wagmi';
 import scaffoldConfig, { DEFAULT_ALCHEMY_API_KEY, monadTestnet } from "~~/scaffold.config";
 import { getAlchemyHttpUrl } from "~~/utils/scaffold-eth";
 
@@ -20,7 +20,7 @@ export const wagmiConfig = createConfig({
     if (isMonadDevChain) {
       // For Monad Testnet, use the configured RPC URL
       const monadRpcUrl = chain.rpcUrls.default.http[0];
-      console.log('Using Monad RPC URL:', monadRpcUrl);
+      console.log("Using Monad RPC URL:", monadRpcUrl);
       rpcFallbacks = [http(monadRpcUrl)];
     } else {
       // For other chains, use Alchemy

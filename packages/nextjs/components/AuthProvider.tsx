@@ -1,9 +1,9 @@
 "use client";
 
-import React, {  createContext, useContext, useEffect, useState } from "react";
-
+import React, { createContext, useContext, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { usePrivy } from "@privy-io/react-auth";
+
 // import { BASE_URL } from "~~/constants";
 // import { fetchAccount } from "~~/graphql/graphQlClient2";
 
@@ -23,8 +23,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const pathname = usePathname();
-
-
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.ethereum || !ready) return;
@@ -58,9 +56,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
   }, [ready, user, logout, router]);
 
-
   return <AuthContext.Provider value={{ isNewUser, user, ready, isLoading }}>{children}</AuthContext.Provider>;
-
 };
 
 // Custom hook for consuming the context

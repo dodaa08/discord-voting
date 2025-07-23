@@ -5,4 +5,4 @@ const GuidePage = () => {
   return <GuideTab />;
 };
 
-export default GuidePage; 
+export default GuidePage;

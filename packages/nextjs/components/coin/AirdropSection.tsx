@@ -12,9 +12,10 @@ import { useContractReads } from "wagmi";
 import { AirdropContractABI } from "~~/constants/abis";
 import { fetchAirdrop } from "~~/graphql/graphQlClient2";
 import { useTokenStore } from "~~/stores/tokenStore";
+
 function AirdropSection() {
   const { subgraphData, isLoading, metadata, tokenAddress } = useTokenStore();
-  
+
   // Hardcoded mapping of token addresses to their airdrop contracts
   const getAirdropAddress = (tokenAddr: string): `0x${string}` => {
     switch (tokenAddr) {
@@ -22,15 +23,16 @@ function AirdropSection() {
         return "0x3C9CC2A582EF6962B08d090D00de3a12DDD1F20C";
       case "0xfd64EB341d7811eFEE1E2A7E1D9a40a4E1de9487": // FROST
         return "0x0fc3FdD1bcC3820F95C75e7Fddbe8513009e6466";
+      case "0x782adeA82aB44cF5985168967724B4AfAc607F60": // MOKAI
+        return "0x81B428c6f2d357Cc7eDD7B7ad8821a9c846E7bC5";
       default:
         return "0x3C9CC2A582EF6962B08d090D00de3a12DDD1F20C"; // Default to CLAWNAD
     }
   };
-  
-  const airdropAddress = getAirdropAddress(tokenAddress);
-  const {user,authenticated} = usePrivy();
-  const queryClient = useQueryClient();
 
+  const airdropAddress = getAirdropAddress(tokenAddress);
+  const { user, authenticated } = usePrivy();
+  const queryClient = useQueryClient();
 
   const userAddress = user?.wallet?.address || "";
   const {
@@ -41,7 +43,12 @@ function AirdropSection() {
   } = useQuery({
     queryKey: ["airdrop", userAddress, tokenAddress],
     queryFn: () => fetchAirdrop(userAddress, tokenAddress),
-    enabled: authenticated === true && !!user?.wallet?.address && userAddress.length > 0 && !!tokenAddress && tokenAddress.length > 0,
+    enabled:
+      authenticated === true &&
+      !!user?.wallet?.address &&
+      userAddress.length > 0 &&
+      !!tokenAddress &&
+      tokenAddress.length > 0,
   });
 
   // ---------------------------------------------
@@ -73,20 +80,25 @@ function AirdropSection() {
     ],
     query: {
       enabled:
-        !!airdropAddress && authenticated === true && !!user?.wallet?.address && userAddress.length > 0 && merkleProof.length > 0,
+        !!airdropAddress &&
+        authenticated === true &&
+        !!user?.wallet?.address &&
+        userAddress.length > 0 &&
+        merkleProof.length > 0,
     },
   });
 
   // Calculate individual claim amount: totalAirdropAmount / totalAirdropRecipientCount
-  const rawClaimAmount = (data?.[0].result && data?.[1].result) 
-    ? (Number(formatEther(BigInt(data[0].result.toString()))) / Number(data[1].result.toString()))
-    : 0;
-  
+  const rawClaimAmount =
+    data?.[0].result && data?.[1].result
+      ? Number(formatEther(BigInt(data[0].result.toString()))) / Number(data[1].result.toString())
+      : 0;
+
   // Format number with commas for thousands and fixed 2 decimal places
-  const claimAmount = rawClaimAmount 
-    ? new Intl.NumberFormat('en-US', { 
+  const claimAmount = rawClaimAmount
+    ? new Intl.NumberFormat("en-US", {
         minimumFractionDigits: 2,
-        maximumFractionDigits: 2 
+        maximumFractionDigits: 2,
       }).format(rawClaimAmount)
     : "0.00";
   const canClaim = data?.[2].result ?? false;

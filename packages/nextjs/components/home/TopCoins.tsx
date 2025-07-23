@@ -65,14 +65,12 @@ function TopCoins() {
         <h3 className="text-2xl font-bold mb-1">Top Tokens</h3>
         <p className="text-[#787689] text-sm">Most popular tokens</p>
       </div>
-      
+
       {data.cultTokens.slice(0, 3).map((coin: CultTokenMetadata, index) => {
         // Parse metadata and extract the image URL
         const metadata = parseIPFSMetadata(coin.ipfsData.content);
         // Ensure we only use string type for Image src
-        const imageSrc = typeof metadata?.imageUrl === 'string' 
-          ? metadata.imageUrl 
-          : 'https://picsum.photos/200';
+        const imageSrc = typeof metadata?.imageUrl === "string" ? metadata.imageUrl : "https://picsum.photos/200";
 
         return (
           <Link href={`/coin/${coin.tokenAddress}`} key={coin.tokenAddress} className="block">
@@ -80,23 +78,24 @@ function TopCoins() {
               <div className="flex items-center gap-3">
                 <div className="relative flex-shrink-0">
                   <div className="w-16 h-16 rounded-lg overflow-hidden relative">
-                    <Image 
-                      src={imageSrc} 
-                      alt={coin.name} 
+                    <Image
+                      src={imageSrc}
+                      alt={coin.name}
                       fill
-                      style={{ objectFit: 'cover' }}
+                      style={{ objectFit: "cover" }}
                       className="group-hover:scale-110 transition-transform duration-300"
                     />
                   </div>
                   {index < 3 && (
-                    <div className={`absolute -top-2 -right-2 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold
-                      ${index === 0 ? 'bg-[#F7931A]' : 
-                        index === 1 ? 'bg-[#7371FC]' : 'bg-[#2EBD85]'}`}>
+                    <div
+                      className={`absolute -top-2 -right-2 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold
+                      ${index === 0 ? "bg-[#F7931A]" : index === 1 ? "bg-[#7371FC]" : "bg-[#2EBD85]"}`}
+                    >
                       #{index + 1}
                     </div>
                   )}
                 </div>
-                
+
                 <div className="flex flex-col gap-1">
                   <div>
                     <h4 className="font-semibold group-hover:text-[#9990FF] transition-colors">{coin.name}</h4>
@@ -104,9 +103,7 @@ function TopCoins() {
                   </div>
                   <p className="text-[#787689] text-xs flex items-center gap-1">
                     <span>Creator:</span>
-                    <span className="text-[#9990FF] font-medium">
-                      {ellipsisToken(coin.tokenCreator.id)}
-                    </span>
+                    <span className="text-[#9990FF] font-medium">{ellipsisToken(coin.tokenCreator.id)}</span>
                   </p>
                 </div>
               </div>

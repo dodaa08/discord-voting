@@ -1,7 +1,7 @@
 import { NetworkOptions } from "./NetworkOptions";
+import { useLogout } from "@account-kit/react";
 import { ChevronDownIcon } from "@heroicons/react/24/outline";
 import { ArrowLeftOnRectangleIcon } from "@heroicons/react/24/outline";
-import { useLogout } from "@account-kit/react";
 
 export const WrongNetworkDropdown = () => {
   const { logout } = useLogout();

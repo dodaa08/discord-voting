@@ -190,4 +190,3 @@ export async function getUserRank(userId: string): Promise<AccountRankResponse> 
     throw new Error(error.response?.data || error.message);
   }
 }
-

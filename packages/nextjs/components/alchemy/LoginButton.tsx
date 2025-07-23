@@ -11,23 +11,20 @@ export const LoginButton = () => {
   const { openAuthModal } = useAuthModal();
   const { logout, isLoggingOut, error } = useLogout({
     // these are optional
-    onSuccess: () => {
-      
-    },
-    onError: (error) => console.error(error),
+    onSuccess: () => {},
+    onError: error => console.error(error),
   });
 
   if (!user?.address) {
     return <ConnectWalletButton />;
   }
 
-
   const handleClick = async () => {
     if (!user?.address) {
       openAuthModal();
     } else {
       try {
-        await logout(); 
+        await logout();
         console.log("Logged out successfully");
       } catch (error) {
         console.error("Logout failed:", error);
@@ -42,9 +39,7 @@ export const LoginButton = () => {
         <DropdownMenuTrigger className="h-full group">
           <div className="flex items-center gap-4 bg-primary-400 border border-white/10 rounded-full py-[1.2rem] px-[1.2rem] group hover:bg-primary-500 transition-colors h-full">
             <span className="text-white/80 underline text-[1.4rem] group-hover:text-white transition-colors flex items-center gap-[4px]">
-              {user?.address
-                ? `${user?.address.slice(0, 8)}...${user.address.slice(-8)}`
-                : "No wallet connected"}
+              {user?.address ? `${user?.address.slice(0, 8)}...${user.address.slice(-8)}` : "No wallet connected"}
               <ChevronDown className="group-data-[state=open]:rotate-180 transition-transform duration-300 ease-[var(--ease-in-out-cubic)]" />
             </span>
           </div>
@@ -54,7 +49,6 @@ export const LoginButton = () => {
           align="end"
           className="bg-primary-500 rounded-sm py-[0.8rem] px-[0.8rem] w-[24rem] border border-white/10 space-y-[0.8rem]"
         >
-
           <HoverButton variant="secondary" size="sm" onClick={handleClick}>
             <div className="flex items-center gap-[0.8rem] text-md">
               <span>Disconnect</span>

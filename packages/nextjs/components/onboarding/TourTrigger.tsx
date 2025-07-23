@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { HelpCircle, X } from "lucide-react";
+import React, { useEffect, useState } from "react";
 import { useTour } from "./TourContext";
+import { HelpCircle, X } from "lucide-react";
 
 const TourTrigger: React.FC = () => {
   const { restartTour, tourState } = useTour();
@@ -12,10 +12,11 @@ const TourTrigger: React.FC = () => {
   useEffect(() => {
     // Only show trigger on platform pages after onboarding completion
     const hasCompletedOnboarding = document.cookie.includes("hasSeenOnboarding=true");
-    const isOnPlatformPage = typeof window !== 'undefined' && 
-      window.location.pathname.startsWith("/") && 
+    const isOnPlatformPage =
+      typeof window !== "undefined" &&
+      window.location.pathname.startsWith("/") &&
       !window.location.pathname.includes("/onboarding");
-    
+
     if (hasCompletedOnboarding && isOnPlatformPage) {
       // Show the trigger after a delay
       const timer = setTimeout(() => {
@@ -42,9 +43,11 @@ const TourTrigger: React.FC = () => {
         aria-label="Take Platform Tour"
       >
         <HelpCircle className="w-[1.25rem] h-[1.25rem] transition-all duration-300 group-hover:rotate-12" />
-        
+
         {/* Tooltip */}
-        <div className={`absolute bottom-full right-0 mb-[0.75rem] transition-all duration-200 ${isHovered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'}`}>
+        <div
+          className={`absolute bottom-full right-0 mb-[0.75rem] transition-all duration-200 ${isHovered ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2 pointer-events-none"}`}
+        >
           <div className="bg-primary-400 border border-white/10 rounded-md px-[0.75rem] py-[0.5rem] shadow-xl whitespace-nowrap backdrop-blur-sm">
             <p className="text-[0.875rem] text-white font-medium">Platform Tour</p>
             <div className="absolute top-full right-[1rem] w-0 h-0 border-l-[0.375rem] border-r-[0.375rem] border-t-[0.375rem] border-l-transparent border-r-transparent border-t-primary-400"></div>
