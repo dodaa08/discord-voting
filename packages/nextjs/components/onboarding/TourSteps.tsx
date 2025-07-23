@@ -9,7 +9,7 @@ export const tourSteps: Step[] = [
           Welcome to <span className="text-accent-500">CULT</span>!
         </h3>
         <p className="text-[1rem] text-white/80 mb-[1.2rem] leading-relaxed">
-          CULT rewards diamond hands holders with exclusive early access to new tokens. 
+          CULT rewards diamond hands holders with exclusive early access to new tokens.
           Let's show you how everything works!
         </p>
         <div className="flex items-center gap-[0.5rem] text-[0.875rem] text-white/60">
@@ -49,13 +49,21 @@ export const tourSteps: Step[] = [
           Token Cards
         </h3>
         <p className="text-[1rem] text-white/80 mb-[1.2rem] leading-relaxed">
-          Each token shows its current phase and available actions.
+          Each token shows its current phase and relevant information.
         </p>
-        <div className="flex items-start gap-[0.75rem]">
-          <div className="w-[0.375rem] h-[0.375rem] bg-accent-500 rounded-full mt-[0.5rem] flex-shrink-0"></div>
-          <p className="text-[0.875rem] text-white/60 leading-relaxed">
-            Look for the colored badge in the top-right corner!
-          </p>
+        <div className="space-y-[0.75rem]">
+          <div className="flex items-start gap-[0.75rem]">
+            <div className="w-[0.375rem] h-[0.375rem] bg-yellow-400 rounded-full mt-[0.5rem] flex-shrink-0"></div>
+            <p className="text-[0.875rem] text-white/70 leading-relaxed">
+              <span className="text-yellow-400 font-medium">Pre-buy phase:</span> Shows status and access info
+            </p>
+          </div>
+          <div className="flex items-start gap-[0.75rem]">
+            <div className="w-[0.375rem] h-[0.375rem] bg-green-400 rounded-full mt-[0.5rem] flex-shrink-0"></div>
+            <p className="text-[0.875rem] text-white/70 leading-relaxed">
+              <span className="text-green-400 font-medium">Live phase:</span> Shows market cap and holder count
+            </p>
+          </div>
         </div>
       </div>
     ),
@@ -69,27 +77,31 @@ export const tourSteps: Step[] = [
           Token Phases
         </h3>
         <p className="text-[1rem] text-white/80 mb-[1.2rem] leading-relaxed">
-          Tokens have two distinct phases:
+          Tokens have two distinct phases with different information available:
         </p>
         <div className="space-y-[0.75rem] mb-[1.2rem]">
-          <div className="flex items-center gap-[0.75rem]">
-            <div className="w-[0.75rem] h-[0.75rem] bg-yellow-400 rounded-full"></div>
-            <div>
-              <span className="text-yellow-400 font-medium">Pre-buy</span>
-              <span className="text-white/60 text-[0.875rem] ml-[0.5rem]">Diamond hands only</span>
+          <div className="bg-yellow-400/10 border border-yellow-400/20 rounded-md p-[0.75rem]">
+            <div className="flex items-center gap-[0.5rem] mb-[0.5rem]">
+              <div className="w-[0.75rem] h-[0.75rem] bg-yellow-400 rounded-full"></div>
+              <span className="text-yellow-400 font-medium">Pre-buy Phase</span>
             </div>
+            <p className="text-[0.8rem] text-white/70 leading-relaxed">
+              Diamond hands only • No market cap yet • Exclusive access
+            </p>
           </div>
-          <div className="flex items-center gap-[0.75rem]">
-            <div className="w-[0.75rem] h-[0.75rem] bg-green-400 rounded-full animate-pulse"></div>
-            <div>
+          <div className="bg-green-400/10 border border-green-400/20 rounded-md p-[0.75rem]">
+            <div className="flex items-center gap-[0.5rem] mb-[0.5rem]">
+              <div className="w-[0.75rem] h-[0.75rem] bg-green-400 rounded-full animate-pulse"></div>
               <span className="text-green-400 font-medium">Live Trading</span>
-              <span className="text-white/60 text-[0.875rem] ml-[0.5rem]">Open to everyone</span>
             </div>
+            <p className="text-[0.8rem] text-white/70 leading-relaxed">
+              Open to everyone • Market cap & holders • Full trading
+            </p>
           </div>
         </div>
-        <div className="bg-white/[0.02] border border-white/[0.08] rounded-md p-[0.75rem]">
-          <p className="text-[0.875rem] text-white/60 leading-relaxed">
-            The animated dot shows the current active phase
+        <div className="bg-accent-500/10 border border-accent-500/20 rounded-md p-[0.75rem]">
+          <p className="text-[0.875rem] text-white/80 leading-relaxed">
+            💡 The animated dot shows the current active phase
           </p>
         </div>
       </div>
@@ -140,7 +152,7 @@ export const tourSteps: Step[] = [
           Reputation System
         </h3>
         <p className="text-[1rem] text-white/80 mb-[1.2rem] leading-relaxed">
-          Check the leaderboards to see top traders and your current rank. 
+          Check the leaderboards to see top traders and your current rank.
           Higher reputation = better access to future pre-buys!
         </p>
         <div className="bg-gradient-to-r from-accent-500/10 to-accent-600/5 border border-accent-500/20 rounded-md p-[0.75rem]">
@@ -189,7 +201,7 @@ export const tourSteps: Step[] = [
         </div>
         <div className="bg-gradient-to-r from-accent-500/10 to-accent-600/5 border border-accent-500/20 rounded-md p-[1rem] text-center">
           <p className="text-[0.875rem] text-white/80 leading-relaxed">
-             Ready to start your journey? Check your eligibility first!
+            Ready to start your journey? Check your eligibility first!
           </p>
         </div>
       </div>
@@ -301,19 +313,20 @@ export const tourStyles = {
     backgroundColor: "rgba(255, 255, 255, 0.05)",
     color: "rgba(255, 255, 255, 0.7)",
     border: "1px solid rgba(255, 255, 255, 0.1)",
-    borderRadius: "0.375rem",
-    fontSize: "1rem",
-    padding: "0.5rem",
+    borderRadius: "0.25rem",
+    fontSize: "0.75rem",
+    padding: "0.25rem",
     position: "absolute" as const,
-    right: "1rem",
-    top: "1rem",
+    right: "0.75rem",
+    top: "0.75rem",
     cursor: "pointer",
     transition: "all 0.2s ease",
-    width: "32px",
-    height: "32px",
+    width: "20px",
+    height: "20px",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
+    lineHeight: "1",
   },
   spotlight: {
     borderRadius: "0.375rem",

@@ -1,35 +1,24 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import AddTokenButton from "~~/components/common/AddTokenButton";
 import CoinCard from "~~/components/home/DiscoverCoins/CoinCard";
 import UpcomingMarquee from "~~/components/reputation/UpcomingMarquee";
 import { BlockieAvatar } from "~~/components/scaffold-eth";
+import { Spinner } from "~~/components/common/Spinner";
 import { tokens } from "~~/constants";
+import { getLeaderboardData } from "~~/hooks/api-hooks";
+import { shortenAddress } from "~~/utils/addressShort";
 import { StarIcon, TrophyOutlineIcon, ZapIcon } from "~~/icons/symbols";
 
-// Mock leaderboard data
-const mockLeaderboardData = [
-  {
-    address: "0x304819d27B7d4cCfEcB7d3B93C25c1668c04cc0E",
-    displayAddress: "0x43872",
-    score: 1135,
-    rank: 1,
-  },
-  {
-    address: "0x304819d27B7d4cCfEcB7d3B93C25c1668c04cc0E",
-    displayAddress: "0x43872",
-    score: 1321,
-    rank: 2,
-  },
-  {
-    address: "0x304819d27B7d4cCfEcB7d3B93C25c1668c04cc0E",
-    displayAddress: "0x43872",
-    score: 678,
-    rank: 3,
-  },
-];
+// Leaderboard data interface
+interface LeaderboardUser {
+  id: string;
+  reputation: string;
+  displayAddress: string;
+  rank: number;
+}
 
 // Component for section headers
 const SectionHeader = ({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) => (
@@ -46,23 +35,62 @@ const ShowAllButton = ({ children, href, ...props }: { children: React.ReactNode
   </Link>
 );
 
-// Component for leaderboard position
-const LeaderboardPosition = ({ user, isWinner }: { user: (typeof mockLeaderboardData)[0]; isWinner?: boolean }) => (
-  <div className="flex flex-col items-center gap-[1.6rem]">
-    <BlockieAvatar size={96} address={user.address} />
-    <p className="px-[1.6rem] py-[0.8rem] rounded-full bg-white/5">{user.displayAddress}</p>
-    <div className="flex flex-col gap-[0.8rem] items-center">
-      <p className="text-[2rem] font-semibold">{user.score}</p>
-      <p
-        className={`w-[4rem] h-[4rem] rounded-full grid place-content-center text-black ${
-          isWinner ? "bg-accent-500" : "bg-white"
-        }`}
-      >
-        {user.rank}
-      </p>
+// Component for leaderboard position with Olympic podium styling
+const LeaderboardPosition = ({ user, rank }: { user: LeaderboardUser; rank: number }) => {
+  const getRankBadgeStyle = (rank: number) => {
+    switch (rank) {
+      case 1:
+        return "bg-gradient-to-br from-yellow-400 to-yellow-500 text-black shadow-lg shadow-yellow-500/30";
+      case 2:
+        return "bg-gradient-to-br from-gray-300 to-gray-400 text-black shadow-lg shadow-gray-400/30";
+      case 3:
+        return "bg-gradient-to-br from-amber-600 to-amber-700 text-white shadow-lg shadow-amber-600/30";
+      default:
+        return "bg-white text-black";
+    }
+  };
+
+  const getPodiumHeight = (rank: number) => {
+    switch (rank) {
+      case 1:
+        return "mt-0"; // Highest position
+      case 2:
+        return "mt-[3rem]"; // Lower than 1st
+      case 3:
+        return "mt-[4rem]"; // Lowest position
+      default:
+        return "mt-[4rem]";
+    }
+  };
+
+  const getAvatarSize = (rank: number) => {
+    return rank === 1 ? 112 : 96; // Larger avatar for 1st place
+  };
+
+  return (
+    <div className={`flex flex-col items-center gap-[1.6rem] group hover:scale-105 transition-transform duration-200 ${getPodiumHeight(rank)}`}>
+      <div className="relative">
+        <BlockieAvatar size={getAvatarSize(rank)} address={user.id} />
+      </div>
+      <div className="bg-white/5 hover:bg-white/10 transition-colors px-[1.6rem] py-[0.8rem] rounded-full border border-white/10">
+        <p className="text-white font-mono text-sm">{user.displayAddress}</p>
+      </div>
+      <div className="flex flex-col gap-[0.8rem] items-center">
+        <div className="text-center">
+          <p className={`font-bold text-accent-500 ${rank === 1 ? 'text-[2.4rem]' : 'text-[2rem]'}`}>
+            {parseFloat(user.reputation).toLocaleString()}
+          </p>
+          <p className="text-white/60 text-sm">Reputation</p>
+        </div>
+        <div
+          className={`${rank === 1 ? 'w-[4.5rem] h-[4.5rem]' : 'w-[4rem] h-[4rem]'} rounded-full grid place-content-center font-bold text-lg ${getRankBadgeStyle(rank)}`}
+        >
+          {rank}
+        </div>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 // Featured tokens section
 const FeaturedTokensSection = () => (
@@ -97,19 +125,72 @@ const UpcomingTokensSection = () => (
 );
 
 // Leaderboards preview section
-const LeaderboardsPreviewSection = () => (
-  <div className="flex flex-col items-center gap-[5.6rem]">
-    <SectionHeader icon={<TrophyOutlineIcon />}>
-      <span>Leaderboards</span>
-    </SectionHeader>
-    <div className="flex items-start gap-[3.2rem] justify-center flex-wrap">
-      {mockLeaderboardData.map((user, index) => (
-        <LeaderboardPosition key={user.address + index} user={user} isWinner={user.rank === 1} />
-      ))}
+const LeaderboardsPreviewSection = () => {
+  const [topUsers, setTopUsers] = useState<LeaderboardUser[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchTopUsers() {
+      try {
+        const data = await getLeaderboardData();
+        const topThree: LeaderboardUser[] = data.slice(0, 3).map((item: any, index: number) => ({
+          id: item.id,
+          reputation: parseFloat(item.reputation).toFixed(2),
+          displayAddress: shortenAddress(item.id),
+          rank: index + 1,
+        }));
+        setTopUsers(topThree);
+      } catch (error) {
+        console.error("Failed to fetch leaderboard data:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchTopUsers();
+  }, []);
+
+  return (
+    <div className="flex flex-col items-center gap-[5.6rem]">
+      <SectionHeader icon={<TrophyOutlineIcon />}>
+        <span>Leaderboards</span>
+      </SectionHeader>
+      
+      {loading ? (
+        <div className="flex items-center justify-center py-[4rem]">
+          <Spinner className="w-8 h-8" />
+        </div>
+      ) : (
+        <div className="flex items-end gap-[3.2rem] justify-center flex-wrap">
+          {/* Olympic podium order: 2nd, 1st, 3rd */}
+          {topUsers.find(user => user.rank === 2) && (
+            <LeaderboardPosition 
+              key={topUsers.find(user => user.rank === 2)!.id} 
+              user={topUsers.find(user => user.rank === 2)!} 
+              rank={2} 
+            />
+          )}
+          {topUsers.find(user => user.rank === 1) && (
+            <LeaderboardPosition 
+              key={topUsers.find(user => user.rank === 1)!.id} 
+              user={topUsers.find(user => user.rank === 1)!} 
+              rank={1} 
+            />
+          )}
+          {topUsers.find(user => user.rank === 3) && (
+            <LeaderboardPosition 
+              key={topUsers.find(user => user.rank === 3)!.id} 
+              user={topUsers.find(user => user.rank === 3)!} 
+              rank={3} 
+            />
+          )}
+        </div>
+      )}
+      
+      <ShowAllButton href="/leaderboards" data-tour="leaderboard-link">[Show all leaderboards]</ShowAllButton>
     </div>
-    <ShowAllButton href="/leaderboards" data-tour="leaderboard-link">[Show all leaderboards]</ShowAllButton>
-  </div>
-);
+  );
+};
 
 const ReputationPage = () => {
   return (

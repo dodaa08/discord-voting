@@ -128,6 +128,33 @@ const LeaderboardsTab = () => {
   const [searchResult, setSearchResult] = useState<LeaderboardEntry | null>(null);
   const [isSearching, setIsSearching] = useState(false);
 
+  // Countdown timer state
+  const [timeUntilRefresh, setTimeUntilRefresh] = useState({ hours: 0, minutes: 0, seconds: 0 });
+
+  // Calculate time until next refresh (24 hours from now - you can adjust this)
+  useEffect(() => {
+    const calculateTimeUntilRefresh = () => {
+      // For demo purposes, let's say refresh happens at midnight UTC every day
+      // You can adjust this logic based on your actual refresh schedule
+      const now = new Date();
+      const tomorrow = new Date(now);
+      tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+      tomorrow.setUTCHours(0, 0, 0, 0); // Set to midnight UTC
+
+      const timeDiff = tomorrow.getTime() - now.getTime();
+      const hours = Math.floor(timeDiff / (1000 * 60 * 60));
+      const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((timeDiff % (1000 * 60)) / 1000);
+
+      setTimeUntilRefresh({ hours, minutes, seconds });
+    };
+
+    calculateTimeUntilRefresh();
+    const interval = setInterval(calculateTimeUntilRefresh, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
+
   useEffect(() => {
     async function fetchLeaderboard() {
       try {
@@ -262,7 +289,7 @@ const LeaderboardsTab = () => {
   return (
     <div className="w-auto sm:w-[960px] mx-auto px-[1.6rem]">
       <h2 className="font-bold text-[2.4rem] sm:text-[3.2rem] mb-[3.2rem] text-center">
-        <span>Leaderboards</span>
+        <span>Leaderboard</span>
       </h2>
 
       {/* Search Form */}
@@ -302,18 +329,12 @@ const LeaderboardsTab = () => {
           </button>
         </form>
 
-        {/* Debug info */}
-        {process.env.NODE_ENV === 'development' && (
-          <div className="mt-2 text-xs text-gray-400">
-            <p>Debug: Search functionality is active. Check console for logs.</p>
-            <p>API Base URL: https://cult-backend-v2.onrender.com/api</p>
-          </div>
-        )}
+
       </div>
 
       {/* User's Rank */}
       {accountAddress && (
-        <div className="mb-[2rem] text-center text-white bg-[#1a1a1a] px-6 py-4 rounded-md">
+        <div className="mb-[2rem] text-center text-white bg-white/5 border border-white/10 px-6 py-4 rounded-md">
           <p className="text-[1.6rem] font-bold mb-1">Your Rank</p>
           {loadingUserRank ? (
             <div className="flex justify-center">
@@ -345,6 +366,13 @@ const LeaderboardsTab = () => {
 
       {paginatedData.length !== 0 && (
         <div className="tabs-wrapper">
+          {/* Refresh timer - blends with table */}
+          <div className="text-right mb-[0.8rem] text-white/50 text-[0.8rem] font-mono">
+            Refreshes in {String(timeUntilRefresh.hours).padStart(2, '0')}:
+            {String(timeUntilRefresh.minutes).padStart(2, '0')}:
+            {String(timeUntilRefresh.seconds).padStart(2, '0')}
+          </div>
+
           <Table values={paginatedData} columns={columns} highlightedRowId={searchResult?.id} />
           <Pagination
             currentPage={currentPage}
