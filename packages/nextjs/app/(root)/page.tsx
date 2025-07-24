@@ -11,13 +11,13 @@ import { tokens } from "~~/constants";
 import { getLeaderboardData } from "~~/hooks/api-hooks";
 import { StarIcon, TrophyOutlineIcon, ZapIcon } from "~~/icons/symbols";
 import { shortenAddress } from "~~/utils/addressShort";
-import { useAuth } from "~~/components/AuthProvider";
-import { Dialog, DialogContent, DialogTrigger } from "~~/components/common/Dialog";
-import { useSwitchChain } from "wagmi";
-import { wagmiConfig } from "~~/services/web3/wagmiConfig";
-import { monadTestnet } from "viem/chains";
-import { Unplug } from "lucide-react";
-import toast from "react-hot-toast";
+// import { useAuth } from "~~/components/AuthProvider";
+// import { Dialog, DialogContent, DialogTrigger } from "~~/components/common/Dialog";
+// import { useSwitchChain } from "wagmi";
+// import { wagmiConfig } from "~~/services/web3/wagmiConfig";
+// import { monadTestnet } from "viem/chains";
+// import { Unplug } from "lucide-react";
+// import toast from "react-hot-toast";
 interface LeaderboardUser {
   id: string;
   reputation: string;
@@ -220,8 +220,8 @@ const LeaderboardsPreviewSection = () => {
 };
 
 const ReputationPage = () => {
-  const { isValidChain } = useAuth();
-  const { switchChain } = useSwitchChain({ config: wagmiConfig });
+  // const { isValidChain } = useAuth();
+  // const { switchChain } = useSwitchChain({ config: wagmiConfig });
   return (
     <div>
       <div className="px-[var(--container-px)]">
@@ -229,7 +229,7 @@ const ReputationPage = () => {
         <UpcomingTokensSection />
         <LeaderboardsPreviewSection />
       </div>
-      <Dialog open={!isValidChain} onOpenChange={() => { }}>
+      {/* <Dialog open={!isValidChain} onOpenChange={() => { }}>
         <DialogContent
           className="bg-primary-300 rounded-sm border-white/20 border text-center py-10 px-6 max-w-sm mx-auto"
           onInteractOutside={(e) => e.preventDefault()}
@@ -252,7 +252,7 @@ const ReputationPage = () => {
             </div>
           </button>
         </DialogContent>
-      </Dialog>
+      </Dialog> */}
       <AddTokenButton />
     </div>
   );

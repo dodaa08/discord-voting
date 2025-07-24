@@ -48,13 +48,12 @@
 // });
 
 import { createConfig } from '@privy-io/wagmi';
-import { monadTestnet, sepolia } from 'viem/chains';
+import { monadTestnet } from 'viem/chains';
 import { http } from 'wagmi';
 
 export const wagmiConfig = createConfig({
   chains: [monadTestnet],
   transports: {
-    [monadTestnet.id]: http(),
-    [sepolia.id]: http(),
+    [monadTestnet.id]: http()
   },
 });

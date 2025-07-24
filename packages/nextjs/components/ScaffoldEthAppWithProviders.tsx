@@ -17,24 +17,28 @@ import { Toaster } from "react-hot-toast";
 import scaffoldConfig from "~~/scaffold.config";
 import { wagmiConfig } from "~~/services/web3/wagmiConfig";
 import { getQueryClient } from "~~/utils/getQueryClient";
-
+import { monadTestnet } from "viem/chains";
 const queryClient = getQueryClient();
 
 export const ScaffoldEthAppWithProviders = ({ children }: { children: React.ReactNode }) => {
   return (
     <PrivyProvider
       appId={scaffoldConfig.privy.appId}
+      
       config={{
         appearance: {
           theme: "dark",
           accentColor: "#C2FF2C",
           logo: "/cultLogo.jpg",
         },
+        defaultChain: monadTestnet,
+        supportedChains:[monadTestnet],
         embeddedWallets: {
           createOnLogin: "users-without-wallets",
           requireUserPasswordOnCreate: true,
           showWalletUIs: true,
         },
+        
       }}
     >
       <QueryClientProvider client={queryClient}>
