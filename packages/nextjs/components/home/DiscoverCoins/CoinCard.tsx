@@ -12,7 +12,7 @@ import { Button } from "~~/components/common/button";
 import { cn, formatWeiValues } from "~~/lib/utils";
 import { useTokenStore } from "~~/stores/tokenStore";
 import { CultToken, TokenMetadata, TradeOptions } from "~~/types/types";
-
+import { useAuth } from "~~/components/AuthProvider";
 const MINIMUM_MARKETCAP_USD = 100000;
 
 const CoinCard = ({ className, stage, token }: { className?: string; stage: "Prebuy" | "Live"; token: CultToken }) => {
@@ -34,7 +34,7 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
     seconds: 0,
     totalSeconds: REMAINING_HOURS * 3600 + REMAINING_MINUTES * 60,
   });
-
+  const {isValidchain} = useAuth();
   useEffect(() => {
     if (!isPreBuyPhase) return;
 
