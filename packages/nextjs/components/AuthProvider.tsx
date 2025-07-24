@@ -54,6 +54,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
         if (chainId !== monadTestnet.id) {
           setIsValidChain(false);
+        }else{
+          setIsValidChain(true);
         }
       } catch {
         router.replace("/onboarding");
