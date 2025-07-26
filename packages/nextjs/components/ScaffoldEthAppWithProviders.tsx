@@ -5,6 +5,7 @@ import { AuthProvider } from "./AuthProvider";
 // import InitAnimations from "./common/InitAnimations";
 import Noise from "./common/Noise";
 import { TooltipProvider } from "./common/ToolTip";
+import AutoWalletConnect from "./onboarding/AutoWalletConnect";
 import TourComponent from "./onboarding/TourComponent";
 import { TourProvider } from "./onboarding/TourContext";
 import TourTrigger from "./onboarding/TourTrigger";
@@ -49,6 +50,7 @@ export const ScaffoldEthAppWithProviders = ({ children }: { children: React.Reac
                 <TooltipProvider delayDuration={0}>
                   <ProgressBar height="3px" color="#C2FF2C" />
                   <WelcomeBanner />
+                  <AutoWalletConnect />
                   {children}
                   <TourComponent />
                   <TourTrigger />

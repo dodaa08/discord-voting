@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import AirdropClaimDialog from "./AirdropClaimDialog";
 import { usePrivy } from "@privy-io/react-auth";
 import { useQuery } from "@tanstack/react-query";
@@ -13,6 +13,7 @@ import { AirdropContractABI } from "~~/constants/abis";
 import { fetchAirdrop } from "~~/graphql/graphQlClient2";
 import { useTokenStore } from "~~/stores/tokenStore";
 import { TokenMetadata } from "~~/types/types";
+import { Check } from "lucide-react";
 
 const EligibilityDialog = ({
   tokenAddress,
@@ -107,7 +108,7 @@ const EligibilityDialog = ({
     if (canClaim) {
       return "eligible"; // Can pre-buy
     }
-    return "not-eligible"; // Has allocation but can't claim (shouldn't happen normally)
+    return "not-eligible"; // Has allocation but can&apos;t claim (shouldn&apos;t happen normally)
   };
 
   const eligibilityState = getEligibilityState();
@@ -149,9 +150,9 @@ const EligibilityDialog = ({
             <div>Prebuy</div>
           </HoverButton>
         </DialogTrigger>
-        <DialogContent className="bg-primary-300 rounded-sm border-white/20 pt-[2.4rem] border w-[90vw] sm:w-auto min-w-[300px] mx-auto">
-          <div className="p-[0.6rem] w-auto text-center">
-            <h3 className="font-bold leading-tight text-[1.2rem] md:text-[1.8rem] mb-[2rem]">Pre-buy Eligibility</h3>
+        <DialogContent className="bg-primary-300 border border-white/20 max-w-2xl p-8 gap-0 rounded-lg">
+          <div className="text-center">
+            <h3 className="font-bold leading-tight text-[1.8rem] mb-[2rem] text-white">Pre-buy Eligibility</h3>
 
             {isLoading && (
               <div className="flex flex-col items-center gap-4 py-8">
@@ -167,39 +168,143 @@ const EligibilityDialog = ({
             )}
 
             {!isLoading && authenticated && eligibilityState === "not-eligible" && (
-              <div className="py-8">
-                <div className="mb-4">
-                  <h4 className="text-[1.6rem] font-bold text-red-400 mb-2">Not Eligible</h4>
+              <div className="text-center space-y-6 sm:space-y-8">
+                {/* Not Eligible Icon */}
+                <div className="w-20 h-20 sm:w-24 sm:h-24 mx-auto bg-gradient-to-br from-white/10 to-white/5 rounded-2xl flex items-center justify-center border border-white/20">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 text-white/60 text-2xl font-bold">✕</div>
                 </div>
-                <p className="text-[1.4rem] text-white/80 mb-4">
-                  You are not eligible yet. Trade more on the tokens launched on Cult to be eligible for pre-buy.
-                </p>
+
+                {/* Content */}
+                <div className="space-y-3 sm:space-y-4">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/5 border border-white/20 rounded-full">
+                    <div className="w-2 h-2 bg-white/40 rounded-full"></div>
+                    <span className="text-white/60 text-xs sm:text-sm font-medium uppercase tracking-wider">Not Eligible</span>
+                  </div>
+                  
+                  <h2 className="text-xl sm:text-2xl font-semibold text-white">Not a Diamond Hands Holder Yet</h2>
+                  <p className="text-white/70 text-base sm:text-lg leading-relaxed max-w-md mx-auto px-4 sm:px-0">
+                    You haven&apos;t reached diamond hands status yet. Build your reputation through strategic trading to unlock exclusive pre-buy access.
+                  </p>
+                </div>
+
+                {/* Action Steps */}
+                <div className="space-y-4 sm:space-y-6">
+                  <div className="bg-white/[0.02] border border-white/10 rounded-lg p-4 sm:p-6 space-y-3 sm:space-y-4">
+                    <h3 className="text-white font-medium text-base sm:text-lg">How to Become a Diamond Hands Holder:</h3>
+                    <div className="space-y-2 sm:space-y-3 text-left">
+                      <div className="flex items-start gap-2 sm:gap-3">
+                        <div className="w-5 h-5 sm:w-6 sm:h-6 bg-accent-500/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                          <span className="text-accent-500 text-xs font-bold">1</span>
+                        </div>
+                        <p className="text-white/70 text-xs sm:text-sm">Buy tokens launched on CULT</p>
+                      </div>
+                      <div className="flex items-start gap-2 sm:gap-3">
+                        <div className="w-5 h-5 sm:w-6 sm:h-6 bg-accent-500/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                          <span className="text-accent-500 text-xs font-bold">2</span>
+                        </div>
+                        <p className="text-white/70 text-xs sm:text-sm">Hold positions for extended periods</p>
+                      </div>
+                      <div className="flex items-start gap-2 sm:gap-3">
+                        <div className="w-5 h-5 sm:w-6 sm:h-6 bg-accent-500/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                          <span className="text-accent-500 text-xs font-bold">3</span>
+                        </div>
+                        <p className="text-white/70 text-xs sm:text-sm">Build your reputation score through consistent trading</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <a href="/guide" className="block">
+                    <HoverButton className="w-full bg-accent-500 hover:bg-accent-600 text-black font-semibold text-sm sm:text-base py-3 sm:py-4 px-4">
+                      Learn How to Become Diamond Hands
+                    </HoverButton>
+                  </a>
+                </div>
               </div>
             )}
 
             {!isLoading && authenticated && eligibilityState === "already-claimed" && (
-              <div className="py-8">
-                <div className="mb-4">
-                  <h4 className="text-[1.6rem] font-bold text-yellow-400 mb-2">Already Pre-bought</h4>
+              <div className="text-center space-y-6 sm:space-y-8">
+                {/* Success Icon */}
+                <div className="w-20 h-20 sm:w-24 sm:h-24 mx-auto bg-gradient-to-br from-green-500 to-green-600 rounded-2xl flex items-center justify-center shadow-lg shadow-green-500/20">
+                  <Check className="w-10 h-10 sm:w-12 sm:h-12 text-white" />
                 </div>
-                <p className="text-[1.4rem] text-white/80 mb-4">
-                  You have already pre-bought the tokens, wait for next token to launch to pre-buy.
-                </p>
+
+                {/* Content */}
+                <div className="space-y-3 sm:space-y-4">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 bg-green-500/10 border border-green-500/30 rounded-full">
+                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                    <span className="text-green-400 text-xs sm:text-sm font-medium uppercase tracking-wider">Pre-bought</span>
+                  </div>
+                  
+                  <h2 className="text-xl sm:text-2xl font-semibold text-white">Already Pre-bought</h2>
+                  <p className="text-white/70 text-base sm:text-lg leading-relaxed max-w-md mx-auto px-4 sm:px-0">
+                    You have already used your diamond hand status to pre-buy the current token. Keep maintaining your reputation through strategic trading to stay eligible for future launches.
+                  </p>
+                </div>
+
+                {/* Navigation */}
+                <div className="space-y-3">
+                  <a href="/" className="block">
+                    <HoverButton className="w-full bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 text-white text-base sm:text-lg py-3 sm:py-4">
+                      Browse Available Tokens
+                    </HoverButton>
+                  </a>
+                  <p className="text-white/50 text-xs sm:text-sm px-4 sm:px-0">
+                    Visit the homepage to see other pre-buy opportunities
+                  </p>
+                </div>
               </div>
             )}
 
             {!isLoading && authenticated && eligibilityState === "eligible" && (
-              <div className="py-8">
-                <div className="mb-6">
-                  <h4 className="text-[1.6rem] font-bold text-green-400 mb-2">Congratulations!</h4>
-                  <p className="text-[1.4rem] text-white/90">You are a diamond hands holder!</p>
+              <div className="text-center space-y-6 sm:space-y-8">
+                {/* Success Icon */}
+                <div className="relative">
+                  <div className="w-20 h-20 sm:w-24 sm:h-24 mx-auto bg-gradient-to-br from-accent-500 to-accent-600 rounded-2xl flex items-center justify-center shadow-lg shadow-accent-500/20">
+                    <Check className="w-10 h-10 sm:w-12 sm:h-12 text-black" />
+                  </div>
+                  <div className="absolute -top-1 -right-1 sm:-top-2 sm:-right-2 w-6 h-6 sm:w-8 sm:h-8 bg-green-500 rounded-full flex items-center justify-center">
+                    <Check className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+                  </div>
                 </div>
-                <HoverButton
-                  className="w-full bg-accent-500 hover:bg-accent-600 text-black font-bold"
-                  handleOnClick={handlePrebuyClick}
-                >
-                  Pre-buy
-                </HoverButton>
+
+                {/* Content */}
+                <div className="space-y-3 sm:space-y-4">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 bg-accent-500/10 border border-accent-500/30 rounded-full">
+                    <div className="w-2 h-2 bg-accent-500 rounded-full animate-pulse"></div>
+                    <span className="text-accent-500 text-xs sm:text-sm font-medium uppercase tracking-wider">Diamond Hands</span>
+                  </div>
+                  
+                  <h2 className="text-xl sm:text-2xl font-semibold text-white">Congratulations!</h2>
+                  <p className="text-white/70 text-base sm:text-lg leading-relaxed max-w-md mx-auto px-4 sm:px-0">
+                    You&apos;ve made it to the Diamond Hands list! You now have exclusive access to pre-buy new token launches before they go public.
+                  </p>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="space-y-4">
+                  <HoverButton
+                    className="w-full bg-accent-500 hover:bg-accent-600 text-black font-semibold text-base sm:text-lg py-3 sm:py-4"
+                    handleOnClick={handlePrebuyClick}
+                  >
+                    Pre-buy Now
+                  </HoverButton>
+                  
+                  <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-xs sm:text-sm text-white/50">
+                    <div className="flex items-center gap-1">
+                      <div className="w-1 h-1 bg-accent-500 rounded-full"></div>
+                      <span>Exclusive access</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <div className="w-1 h-1 bg-accent-500 rounded-full"></div>
+                      <span>Early pricing</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <div className="w-1 h-1 bg-accent-500 rounded-full"></div>
+                      <span>Priority allocation</span>
+                    </div>
+                  </div>
+                </div>
               </div>
             )}
           </div>

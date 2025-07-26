@@ -2,12 +2,12 @@ import React from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../common/Tabs";
 import CoinCard from "../home/DiscoverCoins/CoinCard";
 import UpcomingToken from "./UpcomingToken";
+import BlurredUpcomingToken from "./BlurredUpcomingToken";
 import { tokens } from "~~/constants";
 import { StarIcon, TrophyOutlineIcon, ZapIcon } from "~~/icons/symbols";
 
 const TokensTab = () => {
   // Filter tokens by their status
-  const upcomingTokens = tokens.filter(token => !token.isGraduated && token.marketCap === 0); // Tokens not yet launched
   const prebuyTokens = tokens.filter(token => !token.isGraduated && token.marketCap > 0); // Pre-buy phase tokens
   const graduatedTokens = tokens.filter(token => token.isGraduated); // Live trading tokens
 
@@ -43,12 +43,24 @@ const TokensTab = () => {
         <div className="space-y-[2.4rem]">
           <div className="flex items-center justify-between">
             <h2 className="text-[1.8rem] sm:text-[2.4rem] font-bold text-white">Upcoming Tokens</h2>
-            <span className="text-white/60 text-[1rem]">1 token</span>
+            <span className="text-white/60 text-[1rem]">4 tokens</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[1.6rem]">
-            {[...new Array(8)].map((_, i) => (
-              <UpcomingToken className="w-auto sm:w-auto" key={i} />
+            {/* Active upcoming token */}
+            <UpcomingToken className="mx-auto" />
+            
+            {/* Blurred placeholder tokens */}
+            {[...Array(3)].map((_, index) => (
+              <BlurredUpcomingToken key={`blurred-${index}`} className="mx-auto" />
             ))}
+          </div>
+          
+          {/* Info message about upcoming tokens */}
+          <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-[1.5rem] mt-[2rem]">
+            <p className="text-blue-400 font-medium mb-[0.5rem]">More Tokens Coming</p>
+            <p className="text-white/80 text-[0.9rem]">
+              We have more exciting tokens in development. Follow our announcements to be the first to know when they launch!
+            </p>
           </div>
         </div>
       </TabsContent>
@@ -67,7 +79,7 @@ const TokensTab = () => {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[1.6rem]">
             {prebuyTokens.map(token => (
-              <CoinCard className="mx-auto" key={token.id} token={token} rank={0} stage="Prebuy" />
+              <CoinCard className="mx-auto" key={token.id} token={token} stage="Prebuy" />
             ))}
           </div>
           {prebuyTokens.length === 0 && (
@@ -92,7 +104,7 @@ const TokensTab = () => {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[1.6rem]">
             {graduatedTokens.map(token => (
-              <CoinCard className="mx-auto" key={token.id} token={token} rank={0} stage="Live" />
+              <CoinCard className="mx-auto" key={token.id} token={token} stage="Live" />
             ))}
           </div>
           {graduatedTokens.length === 0 && (

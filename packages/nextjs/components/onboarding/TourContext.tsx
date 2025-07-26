@@ -70,6 +70,7 @@ export const TourProvider: React.FC<TourProviderProps> = ({ children }) => {
   useEffect(() => {
     const hasCompletedOnboarding = document.cookie.includes("hasSeenOnboarding=true");
     const hasSeenWelcome = localStorage.getItem("cult-welcome-banner-seen");
+    const hasTriggeredAutoConnect = localStorage.getItem("cult-auto-wallet-connect-triggered");
     const isOnPlatformPage =
       typeof window !== "undefined" &&
       window.location.pathname.startsWith("/") &&
@@ -81,22 +82,23 @@ export const TourProvider: React.FC<TourProviderProps> = ({ children }) => {
     // 3. It's their first visit to the platform
     // 4. They haven't completed the tour
     // 5. They haven't seen the welcome banner (fallback)
+    // 6. Auto wallet connect has been triggered (so they've had a chance to connect)
     if (
       hasCompletedOnboarding &&
       isOnPlatformPage &&
       tourState.isFirstVisit &&
       !tourState.hasCompletedTour &&
-      !hasSeenWelcome
+      !hasSeenWelcome &&
+      hasTriggeredAutoConnect
     ) {
-      // Longer delay to let welcome banner show first
+      // Longer delay to let wallet connection dialog show first, then welcome banner
       const timer = setTimeout(() => {
         // Double-check they haven't dismissed the banner or started tour manually
         const currentWelcomeState = localStorage.getItem("cult-welcome-banner-seen");
         if (!currentWelcomeState) {
-          console.log("Auto-starting platform tour after onboarding completion");
           startTour();
         }
-      }, 6000); // 6 seconds to give time for welcome banner interaction
+      }, 8000); // 8 seconds to give time for wallet connection + welcome banner interaction
       return () => clearTimeout(timer);
     }
   }, [tourState.isFirstVisit, tourState.hasCompletedTour]);
@@ -114,7 +116,6 @@ export const TourProvider: React.FC<TourProviderProps> = ({ children }) => {
   };
 
   const startTour = () => {
-    console.log("Starting tour...");
     setTourState(prev => ({
       ...prev,
       isActive: true,
@@ -123,7 +124,6 @@ export const TourProvider: React.FC<TourProviderProps> = ({ children }) => {
   };
 
   const skipTour = () => {
-    console.log("Tour skipped by user");
     saveTourState({
       isActive: false,
       hasCompletedTour: true, // Mark as completed even if skipped
@@ -135,7 +135,6 @@ export const TourProvider: React.FC<TourProviderProps> = ({ children }) => {
   };
 
   const restartTour = () => {
-    console.log("Restarting tour...");
     setTourState(prev => ({
       ...prev,
       isActive: true,
@@ -151,7 +150,6 @@ export const TourProvider: React.FC<TourProviderProps> = ({ children }) => {
   };
 
   const completeTour = () => {
-    console.log("Tour completed successfully");
     saveTourState({
       isActive: false,
       hasCompletedTour: true,

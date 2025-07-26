@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "./Dialog";
+import React, { useState } from "react";
+import { Dialog, DialogContent, DialogTrigger } from "./Dialog";
 import HoverButton from "./HoverButton";
 import { Spinner } from "./Spinner";
 import { usePrivy } from "@privy-io/react-auth";
@@ -9,11 +9,10 @@ import { readContract } from "@wagmi/core";
 import confetti from "canvas-confetti";
 import { Check, X } from "lucide-react";
 import { toast } from "react-hot-toast";
-import { useWriteContract } from "wagmi";
+
 import { tokens } from "~~/constants";
 import { AirdropContractABI } from "~~/constants/abis";
 import { getMerkleProof } from "~~/hooks/api-hooks";
-import { useTransactor } from "~~/hooks/scaffold-eth";
 import { wagmiConfig } from "~~/services/web3/wagmiConfig";
 
 // Currently using CLAWNAD for eligibility checks
@@ -29,25 +28,8 @@ const CheckEligibility = () => {
   const [canClaim, setCanClaim] = useState(false);
   const [hasClaimed, setHasClaimed] = useState(false);
   const [merkleProof, setMerkleProof] = useState<string[]>([]);
-  const [isPulsing, setIsPulsing] = useState(false);
-  const [wasClicked, setWasClicked] = useState(false);
 
   const { user } = usePrivy();
-  const writeTx = useTransactor();
-  const { writeContractAsync } = useWriteContract();
-
-  // Add pulsing animation effect that stops after button is clicked
-  useEffect(() => {
-    // Don't set up the interval if the button was already clicked
-    if (wasClicked) return;
-
-    const pulseInterval = setInterval(() => {
-      setIsPulsing(true);
-      setTimeout(() => setIsPulsing(false), 1000);
-    }, 3000);
-
-    return () => clearInterval(pulseInterval);
-  }, [wasClicked]);
 
   const triggerConfetti = () => {
     confetti({
@@ -59,9 +41,6 @@ const CheckEligibility = () => {
   };
 
   const handleOpen = async (open: boolean) => {
-    // Mark as clicked to stop the animation
-    setWasClicked(true);
-
     if (!open) {
       setIsOpen(false);
       setConfettiShown(false);
@@ -119,89 +98,151 @@ const CheckEligibility = () => {
     }
   };
 
-  const handleClaim = async () => {
-    if (!airdropAddress || !user?.wallet?.address) return;
 
-    try {
-      setIsLoading(true);
-      await writeTx(() =>
-        writeContractAsync({
-          address: airdropAddress,
-          abi: AirdropContractABI,
-          functionName: "claim",
-          args: [merkleProof],
-        }),
-      );
-      setCanClaim(false);
-      setHasClaimed(true);
-    } catch (err) {
-      console.error("Claim transaction failed:", err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const renderEligibilityContent = () => {
     if (canClaim) {
       return (
-        <>
-          <div className="border border-accent-500 rounded-full mx-auto grid place-content-center size-[8rem]">
-            <Check className="size-[2rem] sm:size-[4rem] mt-[0.4rem] text-accent-500" />
-          </div>
-          <div className="flex flex-col items-center gap-[0.4rem]">
-            <DialogTitle className="text-[2rem]">You&apos;re a Diamond Hand holder! 🎉</DialogTitle>
-            <DialogDescription className="md:text-[1.4rem] leading-[150%] text-center font-semibold text-white/60">
-              You qualify for the early contribution phase. You can now buy before graduation.
-            </DialogDescription>
-          </div>
-          <HoverButton className="w-full group" handleOnClick={handleClaim}>
-            <div className="flex gap-[0.8rem] items-center">
-              {isLoading ? (
-                <div className="flex items-center">
-                  <span>Claiming…</span>
-                  <Spinner />
-                </div>
-              ) : (
-                "Claim Airdrop"
-              )}
+        <div className="text-center space-y-6 sm:space-y-8">
+          {/* Success Icon */}
+          <div className="relative">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 mx-auto bg-gradient-to-br from-accent-500 to-accent-600 rounded-2xl flex items-center justify-center shadow-lg shadow-accent-500/20">
+              <Check className="w-10 h-10 sm:w-12 sm:h-12 text-black" />
             </div>
-          </HoverButton>
-        </>
+            <div className="absolute -top-1 -right-1 sm:-top-2 sm:-right-2 w-6 h-6 sm:w-8 sm:h-8 bg-green-500 rounded-full flex items-center justify-center">
+              <Check className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+            </div>
+          </div>
+
+          {/* Content */}
+          <div className="space-y-3 sm:space-y-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-accent-500/10 border border-accent-500/30 rounded-full">
+              <div className="w-2 h-2 bg-accent-500 rounded-full animate-pulse"></div>
+              <span className="text-accent-500 text-xs sm:text-sm font-medium uppercase tracking-wider">Diamond Hands</span>
+            </div>
+            
+            <h2 className="text-xl sm:text-2xl font-semibold text-white">Congratulations!</h2>
+            <p className="text-white/70 text-base sm:text-lg leading-relaxed max-w-md mx-auto px-4 sm:px-0">
+              You&apos;ve made it to the Diamond Hands list! You now have exclusive access to pre-buy new token launches before they go public.
+            </p>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="space-y-4">
+            <a href="/" className="block">
+              <HoverButton className="w-full bg-accent-500 hover:bg-accent-600 text-black font-semibold text-base sm:text-lg py-3 sm:py-4">
+                Browse Available Tokens
+              </HoverButton>
+            </a>
+            
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-xs sm:text-sm text-white/50">
+              <div className="flex items-center gap-1">
+                <div className="w-1 h-1 bg-accent-500 rounded-full"></div>
+                <span>Exclusive access</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <div className="w-1 h-1 bg-accent-500 rounded-full"></div>
+                <span>Early pricing</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <div className="w-1 h-1 bg-accent-500 rounded-full"></div>
+                <span>Priority allocation</span>
+              </div>
+            </div>
+          </div>
+        </div>
       );
     }
 
     if (hasClaimed) {
       return (
-        <>
-          <div className="border border-accent-500 rounded-full mx-auto grid place-content-center size-[8rem]">
-            <Check className="size-[2rem] sm:size-[4rem] mt-[0.4rem] text-accent-500" />
+        <div className="text-center space-y-6 sm:space-y-8">
+          {/* Success Icon */}
+          <div className="w-20 h-20 sm:w-24 sm:h-24 mx-auto bg-gradient-to-br from-green-500 to-green-600 rounded-2xl flex items-center justify-center shadow-lg shadow-green-500/20">
+            <Check className="w-10 h-10 sm:w-12 sm:h-12 text-white" />
           </div>
-          <div className="flex flex-col items-center gap-[0.4rem]">
-            <DialogTitle className="text-[2rem]">🎉 Airdrop already claimed!</DialogTitle>
-            <DialogDescription className="md:text-[1.4rem] leading-[150%] text-center font-semibold text-white/60">
-              You have already claimed your airdrop tokens. Thank you for being a part of the Cult!
-            </DialogDescription>
+
+          {/* Content */}
+          <div className="space-y-3 sm:space-y-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-green-500/10 border border-green-500/30 rounded-full">
+              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+              <span className="text-green-400 text-xs sm:text-sm font-medium uppercase tracking-wider">Pre-bought</span>
+            </div>
+            
+            <h2 className="text-xl sm:text-2xl font-semibold text-white">Already Pre-bought</h2>
+            <p className="text-white/70 text-base sm:text-lg leading-relaxed max-w-md mx-auto px-4 sm:px-0">
+              You have already used your diamond hand status to pre-buy the current token. Keep maintaining your reputation through strategic trading to stay eligible for future launches.
+            </p>
           </div>
-        </>
+
+          {/* Navigation */}
+          <div className="space-y-3">
+            <a href="/" className="block">
+              <HoverButton className="w-full bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 text-white text-base sm:text-lg py-3 sm:py-4">
+                Browse Available Tokens
+              </HoverButton>
+            </a>
+            <p className="text-white/50 text-xs sm:text-sm px-4 sm:px-0">
+              Visit the homepage to see other pre-buy opportunities
+            </p>
+          </div>
+        </div>
       );
     }
 
     return (
-      <>
-        <div className="border border-accent-500 rounded-full mx-auto grid place-content-center size-[4.4rem] sm:size-[8rem]">
-          <X className="size-[2rem] sm:size-[4rem] mt-[0.2rem] sm:mt-[0.4rem] text-accent-500" />
+      <div className="text-center space-y-6 sm:space-y-8">
+        {/* Not Eligible Icon */}
+        <div className="w-20 h-20 sm:w-24 sm:h-24 mx-auto bg-gradient-to-br from-white/10 to-white/5 rounded-2xl flex items-center justify-center border border-white/20">
+          <X className="w-10 h-10 sm:w-12 sm:h-12 text-white/60" />
         </div>
-        <div className="flex flex-col items-center gap-[0.4rem]">
-          <DialogTitle className="text-[1.4rem] sm:text-[2rem] text-center">You&apos;re not eligible yet!</DialogTitle>
-          <DialogDescription className="md:text-[1.4rem] leading-[150%] text-center font-semibold text-white/60">
-            To qualify for early access, buy and hold more tokens. You&apos;ll be able to join the next round once you
-            meet the holding requirement.
-          </DialogDescription>
+
+        {/* Content */}
+        <div className="space-y-3 sm:space-y-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/5 border border-white/20 rounded-full">
+            <div className="w-2 h-2 bg-white/40 rounded-full"></div>
+            <span className="text-white/60 text-xs sm:text-sm font-medium uppercase tracking-wider">Not Eligible</span>
+          </div>
+          
+          <h2 className="text-xl sm:text-2xl font-semibold text-white">Not a Diamond Hands Holder Yet</h2>
+          <p className="text-white/70 text-base sm:text-lg leading-relaxed max-w-md mx-auto px-4 sm:px-0">
+            You haven&apos;t reached diamond hands status yet. Build your reputation through strategic trading to unlock exclusive pre-buy access.
+          </p>
         </div>
-        <HoverButton disabled={true} className="md:text-[1.6rem] md:py-[1.4rem] w-full mx-auto">
-          Not Eligible to Claim
-        </HoverButton>
-      </>
+
+        {/* Action Steps */}
+        <div className="space-y-4 sm:space-y-6">
+          <div className="bg-white/[0.02] border border-white/10 rounded-lg p-4 sm:p-6 space-y-3 sm:space-y-4">
+            <h3 className="text-white font-medium text-base sm:text-lg">How to Become a Diamond Hands Holder:</h3>
+            <div className="space-y-2 sm:space-y-3 text-left">
+              <div className="flex items-start gap-2 sm:gap-3">
+                <div className="w-5 h-5 sm:w-6 sm:h-6 bg-accent-500/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <span className="text-accent-500 text-xs font-bold">1</span>
+                </div>
+                <p className="text-white/70 text-xs sm:text-sm">Buy tokens launched on CULT</p>
+              </div>
+              <div className="flex items-start gap-2 sm:gap-3">
+                <div className="w-5 h-5 sm:w-6 sm:h-6 bg-accent-500/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <span className="text-accent-500 text-xs font-bold">2</span>
+                </div>
+                <p className="text-white/70 text-xs sm:text-sm">Hold positions for extended periods</p>
+              </div>
+              <div className="flex items-start gap-2 sm:gap-3">
+                <div className="w-5 h-5 sm:w-6 sm:h-6 bg-accent-500/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <span className="text-accent-500 text-xs font-bold">3</span>
+                </div>
+                <p className="text-white/70 text-xs sm:text-sm">Build your reputation score through consistent trading</p>
+              </div>
+            </div>
+          </div>
+
+          <a href="/guide" className="block">
+            <HoverButton className="w-full bg-accent-500 hover:bg-accent-600 text-black font-semibold text-sm sm:text-base py-3 sm:py-4 px-4">
+              Learn How to Become Diamond Hands
+            </HoverButton>
+          </a>
+        </div>
+      </div>
     );
   };
 
@@ -225,7 +266,7 @@ const CheckEligibility = () => {
           </div>
         </button>
       </DialogTrigger>
-      <DialogContent className="bg-primary-800 border border-white/20 max-w-xl p-[1.6rem] sm:p-[2.4rem] gap-0 rounded-sm space-y-[0.8rem] sm:space-y-[1.6rem]">
+      <DialogContent className="bg-primary-300 border border-white/20 max-w-2xl p-8 gap-0 rounded-lg">
         {renderEligibilityContent()}
       </DialogContent>
     </Dialog>
