@@ -214,7 +214,7 @@ const LeaderboardsPreviewSection = () => {
       )}
 
       <ShowAllButton href="/leaderboards" data-tour="leaderboard-link">
-        [Show all leaderboards]
+        [Show leaderboard]
       </ShowAllButton>
     </div>
   );
