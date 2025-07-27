@@ -7,6 +7,7 @@ import { Spinner } from "../common/Spinner";
 import { usePrivy } from "@privy-io/react-auth";
 import { readContract } from "@wagmi/core";
 import { useContractReads, useWriteContract } from "wagmi";
+import { parseEther } from "viem";
 import { AirdropContractABI } from "~~/constants/abis";
 import { getMerkleProof } from "~~/hooks/api-hooks";
 import { useTransactor } from "~~/hooks/scaffold-eth/useTransactor";
@@ -91,6 +92,7 @@ export default function AirdropButton({ airdropAddress, tokenAddress, onSuccess 
           abi: AirdropContractABI,
           functionName: "claim",
           args: [merkleProof],
+          value: parseEther("1"), // 1 MON = 1 ether in wei
         }),
       );
 

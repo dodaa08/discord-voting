@@ -7,14 +7,14 @@ export const BLOCKCHAIN_URL = "https://testnet.monadexplorer.com";
 export const tokens: CultToken[] = [
   {
     // Basic token info - essential for identification
-    id: "0x83F6Ce3325e85f3A695FeE6Ec9e63c4C6111D5ba",
+    id: "0x0fba475e92cFEf19f7DBAda8eC2CCE4ad7BbC0D9",
     name: "CULT",
     symbol: "CULT",
     tokenCreator: "0xb6bbEEd123DC28472FAB2E99D412e697E5A41d4B",
 
     // Contract addresses - needed for functionality
-    airdropContract: "0x3C9CC2A582EF6962B08d090D00de3a12DDD1F20C",
-    poolAddress: "0xdC932f1Dd92f3e7307774BF4D11F6dF9439bFe42",
+    airdropContract: "0xddd77e91C222e36d4bd5Ca8E78682a2172314197",
+    poolAddress: "0xAd5aD9AE9a31d4E29329beb641a4e831D2baE57f",
 
     // Token status - used for UI conditionals
     isGraduated: false,
@@ -28,7 +28,7 @@ export const tokens: CultToken[] = [
 
     // Visual elements
     imageUrl: "/cultLogo.jpg",
-    description: "The CLAWNAD token represents the diamond hand community on CULT.",
+    // description: "The CLAWNAD token represents the diamond hand community on CULT.",
 
     // Social links
     socials: {

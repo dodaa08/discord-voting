@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import AirdropClaimDialog from "./AirdropClaimDialog";
+import PrebuyDialog from "./PrebuyDialog";
 import { usePrivy } from "@privy-io/react-auth";
 import { useQuery } from "@tanstack/react-query";
 import { useContractReads } from "wagmi";
@@ -313,13 +314,17 @@ const EligibilityDialog = ({
         </DialogContent>
       </Dialog>
 
-      {/* Second Dialog - Airdrop Claim */}
-      <AirdropClaimDialog
-        isOpen={isSecondDialogOpen}
-        onOpenChange={setIsSecondDialogOpen}
-        tokenAddress={tokenAddress}
-        airdropAddress={airdropAddress}
-      />
+      {/* Second Dialog - Pre-buy Interface */}
+      {(eligibilityState === "eligible" || eligibilityState === "already-claimed") && (
+        <PrebuyDialog
+          isOpen={isSecondDialogOpen}
+          onOpenChange={setIsSecondDialogOpen}
+          tokenSymbol={tokens.find(t => t.id === tokenAddress)?.symbol || "Unknown"}
+          eligibilityState={eligibilityState}
+          tokenAddress={tokenAddress}
+          airdropAddress={airdropAddress}
+        />
+      )}
     </>
   );
 };
