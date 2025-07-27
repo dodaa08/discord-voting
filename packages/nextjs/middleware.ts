@@ -1,18 +1,42 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from 'next/server';
 
-export async function middleware(req: NextRequest) {
-  const pathname = req.nextUrl.pathname;
-  const hasSeenOnboarding = req.cookies.get("hasSeenOnboarding")?.value;
-  const isOnboardingPage = pathname.startsWith("/onboarding");
-
-  if (!hasSeenOnboarding && !isOnboardingPage) {
-    const onboardingUrl = req.nextUrl.clone();
-    onboardingUrl.pathname = "/onboarding";
-    return NextResponse.redirect(onboardingUrl);
+export function middleware(request: NextRequest) {
+  // Allow access only to maintenance page and its assets
+  const { pathname } = request.nextUrl;
+  
+  // Allow maintenance page and essential assets
+  if (
+    pathname === '/maintenance' ||
+    pathname.startsWith('/_next/') ||
+    pathname.startsWith('/favicon') ||
+    pathname.startsWith('/icon') ||
+    pathname === '/maintenance-bg.jpg' ||
+    pathname === '/cultLogo.jpg'
+  ) {
+    return NextResponse.next();
   }
-  return NextResponse.next();
+
+  // Admin bypass for testing (secret parameter)
+  const url = request.nextUrl.clone();
+  if (url.searchParams.get('admin') === 'cult2025') {
+    return NextResponse.next();
+  }
+
+  // Redirect all other requests to maintenance page
+  url.pathname = '/maintenance';
+  url.search = ''; // Clear any query parameters
+  return NextResponse.redirect(url);
 }
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|.*\\..*|auth).*)"],
+  matcher: [
+    /*
+     * Match all request paths except for the ones starting with:
+     * - api (API routes)
+     * - _next/static (static files)
+     * - _next/image (image optimization files)
+     * - favicon.ico (favicon file)
+     */
+    '/((?!api|_next/static|_next/image|favicon.ico).*)',
+  ],
 };
