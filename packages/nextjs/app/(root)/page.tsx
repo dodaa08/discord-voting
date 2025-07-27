@@ -167,7 +167,7 @@ const LeaderboardsPreviewSection = () => {
         }));
         setTopUsers(topThree);
       } catch (error) {
-        console.error("Failed to fetch leaderboard data:", error);
+        // Failed to fetch leaderboard data - handle silently
       } finally {
         setLoading(false);
       }

@@ -36,7 +36,7 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
     seconds: 0,
     totalSeconds: REMAINING_HOURS * 3600 + REMAINING_MINUTES * 60,
   });
-  const {isValidchain} = useAuth();
+  const { isValidchain } = useAuth();
   useEffect(() => {
     if (!isPreBuyPhase) return;
 
@@ -91,7 +91,6 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
   const handlePhaseBadgeClick = (e: React.MouseEvent) => {
     e.stopPropagation(); // Prevent card click events
     // Could show a modal or tooltip with phase information
-    console.log(`${token.name} is in ${stage} phase`);
   };
 
   return (
@@ -126,9 +125,9 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
                 "group absolute top-[0.8rem] right-[0.8rem] rounded-full uppercase leading-none sm:text-[1.4rem] px-[0.8rem] border py-[0.4rem] font-semibold font-mono tracking-wider text-sm flex items-center gap-2 transition-all duration-200 cursor-pointer shadow-lg backdrop-blur-sm",
                 "hover:scale-105 hover:shadow-xl active:scale-95 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-transparent",
                 isPreBuyPhase &&
-                  "bg-gradient-to-br from-yellow-400 to-yellow-500 hover:from-yellow-300 hover:to-yellow-400 text-black border-yellow-300 shadow-yellow-500/30 hover:shadow-yellow-400/50 focus:ring-yellow-400",
+                "bg-gradient-to-br from-yellow-400 to-yellow-500 hover:from-yellow-300 hover:to-yellow-400 text-black border-yellow-300 shadow-yellow-500/30 hover:shadow-yellow-400/50 focus:ring-yellow-400",
                 isLivePhase &&
-                  "bg-gradient-to-br from-green-800 to-green-900 hover:from-green-700 hover:to-green-800 text-green-300 border-green-400 shadow-green-500/30 hover:shadow-green-400/50 focus:ring-green-400",
+                "bg-gradient-to-br from-green-800 to-green-900 hover:from-green-700 hover:to-green-800 text-green-300 border-green-400 shadow-green-500/30 hover:shadow-green-400/50 focus:ring-green-400",
               )}
               title={isPreBuyPhase ? "Pre-buy Phase - Diamond Hands Only" : "Live Trading - Open to Everyone"}
               aria-label={`Token is in ${isPreBuyPhase ? "pre-buy" : "live trading"} phase`}
@@ -218,7 +217,7 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
 
             {/* Social Links Section */}
             {(token.socials?.twitter || token.socials?.website) && (
-              <div className="flex items-center gap-2 pt-[0.2rem]">
+              <div className="flex items-center gap-2 pt-[0.2rem] mb-[1.6rem]">
                 <span className="text-[0.8rem] text-white/60 font-medium">Links:</span>
                 <div className="flex items-center gap-2">
                   {token.socials?.twitter && (
@@ -250,7 +249,7 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
 
           {/* Bottom Section - Token Phase Progress Indicator */}
           <div className="mt-auto">
-            <div className="flex flex-col gap-[0.6rem] pt-[0.8rem] border-t border-white/10" data-tour="phase-indicator">
+            <div className="flex flex-col gap-[0.9rem] pt-[2rem] border-t border-white/10" data-tour="phase-indicator">
               {/* Goes Live In timer - bigger and more prominent */}
               {isPreBuyPhase && timeRemaining.totalSeconds > 0 && (
                 <div className="flex justify-end">

@@ -58,7 +58,6 @@ export const createWatchlist = async (accountId: string, tokenId: string): Promi
 
     return { success: true };
   } catch (error) {
-    console.error("Error posting to watchlist:", error);
     throw error;
   }
 };

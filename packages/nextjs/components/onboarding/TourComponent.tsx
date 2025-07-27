@@ -10,14 +10,12 @@ const TourComponent: React.FC = () => {
 
   const handleJoyrideCallback = (data: CallBackProps) => {
     const { status, type, index } = data;
-    console.log("Tour callback:", { status, type, index });
 
     if (type === EVENTS.STEP_AFTER) {
       setTourStep(index + 1);
     }
 
     if (status === STATUS.FINISHED || status === STATUS.SKIPPED) {
-      console.log("Tour completed or skipped");
       completeTour();
     }
 

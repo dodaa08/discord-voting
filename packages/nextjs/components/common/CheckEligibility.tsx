@@ -92,7 +92,7 @@ const CheckEligibility = () => {
 
       setIsOpen(true);
     } catch (error) {
-      console.error("Eligibility check failed:", error);
+      // Eligibility check failed - handle silently
     } finally {
       setIsLoading(false);
     }
@@ -120,7 +120,7 @@ const CheckEligibility = () => {
               <div className="w-2 h-2 bg-accent-500 rounded-full animate-pulse"></div>
               <span className="text-accent-500 text-xs sm:text-sm font-medium uppercase tracking-wider">Diamond Hands</span>
             </div>
-            
+
             <h2 className="text-xl sm:text-2xl font-semibold text-white">Congratulations!</h2>
             <p className="text-white/70 text-base sm:text-lg leading-relaxed max-w-md mx-auto px-4 sm:px-0">
               You&apos;ve made it to the Diamond Hands list! You now have exclusive access to pre-buy new token launches before they go public.
@@ -134,7 +134,7 @@ const CheckEligibility = () => {
                 Browse Available Tokens
               </HoverButton>
             </a>
-            
+
             <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-xs sm:text-sm text-white/50">
               <div className="flex items-center gap-1">
                 <div className="w-1 h-1 bg-accent-500 rounded-full"></div>
@@ -168,7 +168,7 @@ const CheckEligibility = () => {
               <div className="w-2 h-2 bg-green-500 rounded-full"></div>
               <span className="text-green-400 text-xs sm:text-sm font-medium uppercase tracking-wider">Pre-bought</span>
             </div>
-            
+
             <h2 className="text-xl sm:text-2xl font-semibold text-white">Already Pre-bought</h2>
             <p className="text-white/70 text-base sm:text-lg leading-relaxed max-w-md mx-auto px-4 sm:px-0">
               You have already used your diamond hand status to pre-buy the current token. Keep maintaining your reputation through strategic trading to stay eligible for future launches.
@@ -203,7 +203,7 @@ const CheckEligibility = () => {
             <div className="w-2 h-2 bg-white/40 rounded-full"></div>
             <span className="text-white/60 text-xs sm:text-sm font-medium uppercase tracking-wider">Not Eligible</span>
           </div>
-          
+
           <h2 className="text-xl sm:text-2xl font-semibold text-white">Not a Diamond Hands Holder</h2>
           <p className="text-white/70 text-base sm:text-lg leading-relaxed max-w-md mx-auto px-4 sm:px-0">
             You haven&apos;t reached diamond hands status yet. Build your reputation through strategic trading to unlock exclusive pre-buy access.
@@ -252,9 +252,8 @@ const CheckEligibility = () => {
         <button
           disabled={isLoading}
           data-tour="check-eligibility"
-          className={`flex items-center gap-[0.6rem] sm:gap-[0.8rem] bg-accent-500/10 hover:bg-accent-500/20 border border-accent-500/30 hover:border-accent-500/50 text-accent-400 hover:text-accent-300 rounded-xl px-[1rem] sm:px-[1.4rem] py-[0.6rem] sm:py-[0.8rem] font-medium text-[0.8rem] sm:text-[1rem] transition-all duration-200 backdrop-blur-sm shadow-lg ${
-            isLoading ? "opacity-70 cursor-not-allowed" : "cursor-pointer"
-          }`}
+          className={`flex items-center gap-[0.6rem] sm:gap-[0.8rem] bg-accent-500/10 hover:bg-accent-500/20 border border-accent-500/30 hover:border-accent-500/50 text-accent-400 hover:text-accent-300 rounded-xl px-[1rem] sm:px-[1.4rem] py-[0.6rem] sm:py-[0.8rem] font-medium text-[0.8rem] sm:text-[1rem] transition-all duration-200 backdrop-blur-sm shadow-lg ${isLoading ? "opacity-70 cursor-not-allowed" : "cursor-pointer"
+            }`}
         >
           <div className="flex items-center gap-[0.4rem] sm:gap-[0.6rem]">
             <span>Check Eligibility</span>

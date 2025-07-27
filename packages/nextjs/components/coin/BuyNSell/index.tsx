@@ -104,9 +104,6 @@ function Trade({
   });
 
   const decimals = 18;
-  console.log("isGraduated", isGraduated);
-  console.log("poolAddress", poolAddress);
-  console.log("tradeType", tradeType, sellQuote);
 
   const handlePercentageClick = (percentage: string) => {
     if (!user?.wallet?.address) return;

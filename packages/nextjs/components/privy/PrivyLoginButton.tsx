@@ -32,11 +32,7 @@ export const PrivyLoginButton = () => {
   }
 
   const handleDisconnect = function () {
-    console.log("------------------------");
-    console.log(ready);
     logout();
-    console.log(ready);
-    console.log("------------------------");
   };
 
   return (

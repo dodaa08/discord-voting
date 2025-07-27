@@ -84,11 +84,14 @@
   --size-container: 1512;
   --max-size-container: 1920px;
   --min-size-container: 680px;
+  
+  /* Font Scale - Global font size multiplier */
+  --font-scale: 1.15;
 }
 
 html {
   font-size: calc(
-    (clamp(var(--min-size-container), 100vw, var(--max-size-container)) / var(--size-container)) * var(--size-unit)
+    (clamp(var(--min-size-container), 100vw, var(--max-size-container)) / var(--size-container)) * var(--size-unit) * var(--font-scale)
   );
   overflow-x: hidden;
 }

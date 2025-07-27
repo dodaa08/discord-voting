@@ -79,8 +79,6 @@ function TradeInfoCard({
   // Display symbol based on mode
   const displaySymbol = mode === "buy" ? "MON" : metadata.symbol;
 
-  console.log(tokenQuote);
-
   return (
     <div className="border border-white/5 bg-white/5 rounded-md p-[0.8rem] md:py-[1.2rem] md:px-[1.6rem] grid grid-rows-[repeat(2,auto)] gap-y-[1rem] md:gap-y-[1.6rem]">
       <div className="grid grid-cols-2 items-start justify-between">
