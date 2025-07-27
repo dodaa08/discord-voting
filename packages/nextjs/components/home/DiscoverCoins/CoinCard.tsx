@@ -261,7 +261,7 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
 
           {/* Bottom Section - Token Phase Progress Indicator */}
           <div className="mt-auto">
-            <div className="flex flex-col gap-[0.9rem] pt-[2rem] border-t border-white/10" data-tour="phase-indicator">
+            <div className="flex flex-col gap-[0.9rem] pt-[1.2rem] px-[0.8rem] py-[1rem] bg-white/[0.02] rounded-md" data-tour="phase-indicator">
               {/* Goes Live In timer - bigger and more prominent */}
               {isPreBuyPhase && timeRemaining.totalSeconds > 0 && (
                 <div className="flex justify-end">
