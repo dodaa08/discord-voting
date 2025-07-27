@@ -34,6 +34,8 @@ const EligibilityDialog = ({
   // Hardcoded mapping of token addresses to their airdrop contracts
   const getAirdropAddress = (tokenAddr: string): `0x${string}` => {
     switch (tokenAddr) {
+      case "0x0fba475e92cFEf19f7DBAda8eC2CCE4ad7BbC0D9": // CULT
+        return "0xddd77e91C222e36d4bd5Ca8E78682a2172314197";
       case "0x83F6Ce3325e85f3A695FeE6Ec9e63c4C6111D5ba": // CLAWNAD
         return "0x3C9CC2A582EF6962B08d090D00de3a12DDD1F20C";
       case "0xfd64EB341d7811eFEE1E2A7E1D9a40a4E1de9487": // FROST
