@@ -179,7 +179,7 @@ const LeaderboardsPreviewSection = () => {
   return (
     <div className="flex flex-col items-center gap-[5.6rem]">
       <SectionHeader icon={<TrophyOutlineIcon />}>
-        <span>Leaderboards</span>
+        <span>Leaderboard</span>
       </SectionHeader>
 
       {loading ? (
