@@ -28,74 +28,45 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
   // Dynamic market cap calculation
   const { marketCap, isLoading: marketCapLoading } = useMarketCap(token.id, isLivePhase);
 
-  // TIMER SETTINGS - 28 hours countdown
-  const TOTAL_PREBUY_HOURS = 28; // Total duration of pre-buy phase
+  // FIXED LAUNCH TIME - Set this to your actual launch time
+  // This is approximately 28 hours from deployment time (adjust as needed)
+  const LAUNCH_TIME = new Date('2025-01-29T04:00:00Z').getTime(); // ~28 hours from now
 
-  // Initialize timer with persistent storage
-  const initializeTimer = () => {
-    const storageKey = `timer-${token.id}`;
-    const stored = localStorage.getItem(storageKey);
+  // Calculate initial time remaining
+  const calculateTimeRemaining = () => {
+    const now = Date.now();
+    const timeDiff = LAUNCH_TIME - now;
     
-    if (stored) {
-      const { startTime } = JSON.parse(stored);
-      const now = Date.now();
-      const elapsedSeconds = Math.floor((now - startTime) / 1000);
-      const totalSeconds = TOTAL_PREBUY_HOURS * 3600;
-      const remainingSeconds = Math.max(0, totalSeconds - elapsedSeconds);
-      
-      const hours = Math.floor(remainingSeconds / 3600);
-      const minutes = Math.floor((remainingSeconds % 3600) / 60);
-      const seconds = remainingSeconds % 60;
-      
-      return {
-        hours,
-        minutes,
-        seconds,
-        totalSeconds: remainingSeconds,
-      };
-    } else {
-      // First time - store start time
-      const startTime = Date.now();
-      localStorage.setItem(storageKey, JSON.stringify({ startTime }));
-      
-      return {
-        hours: TOTAL_PREBUY_HOURS,
-        minutes: 0,
-        seconds: 0,
-        totalSeconds: TOTAL_PREBUY_HOURS * 3600,
-      };
+    if (timeDiff <= 0) {
+      return { hours: 0, minutes: 0, seconds: 0, totalSeconds: 0 };
     }
+    
+    const totalSeconds = Math.floor(timeDiff / 1000);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    
+    return { hours, minutes, seconds, totalSeconds };
   };
 
   // Timer state for pre-buy phase countdown
-  const [timeRemaining, setTimeRemaining] = useState(initializeTimer);
+  const [timeRemaining, setTimeRemaining] = useState(calculateTimeRemaining);
   const { isValidchain } = useAuth();
   useEffect(() => {
     if (!isPreBuyPhase) return;
 
     const interval = setInterval(() => {
-      setTimeRemaining(prev => {
-        if (prev.totalSeconds <= 0) {
-          clearInterval(interval);
-          return prev;
-        }
-
-        const newTotalSeconds = prev.totalSeconds - 1;
-        const hours = Math.floor(newTotalSeconds / 3600);
-        const minutes = Math.floor((newTotalSeconds % 3600) / 60);
-        const seconds = newTotalSeconds % 60;
-
-        return {
-          hours,
-          minutes,
-          seconds,
-          totalSeconds: newTotalSeconds,
-        };
-      });
+      const newTimeRemaining = calculateTimeRemaining();
+      setTimeRemaining(newTimeRemaining);
+      
+      // Stop the timer when it reaches zero
+      if (newTimeRemaining.totalSeconds <= 0) {
+        clearInterval(interval);
+      }
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [isPreBuyPhase]);
+  }, [isPreBuyPhase, LAUNCH_TIME]);
 
   // Calculate progress percentage (0-100)
   const totalPrebuySeconds = TOTAL_PREBUY_HOURS * 3600;
