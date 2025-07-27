@@ -118,13 +118,12 @@ const FeaturedTokensSection = () => (
       <span>Featured</span>
       <span className="text-accent-500">tokens</span>
     </SectionHeader>
-    <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-[1.6rem]">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-[1.6rem] justify-items-center">
       {tokens.map((token, i) => (
         <CoinCard
           stage={token.isGraduated ? "Live" : "Prebuy"}
           key={token.id}
           token={token}
-          rank={i + 1}
           className={`z-${tokens.length - i}`}
         />
       ))}
@@ -142,7 +141,9 @@ const UpcomingTokensSection = () => (
       <span>Upcoming</span>
       <span className="text-accent-500">tokens</span>
     </SectionHeader>
-    <UpcomingMarquee />
+    <div className="w-full">
+      <UpcomingMarquee />
+    </div>
     <div className="flex justify-end">
       <ShowAllButton href="/tokens">[Show all tokens]</ShowAllButton>
     </div>

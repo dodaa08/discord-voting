@@ -10,20 +10,23 @@ const UpcomingToken = ({ className }: { className?: string }) => {
   return (
     <article
       className={cn(
-        "bg-primary-400 w-fit sm:w-full relative rounded-sm p-[1.2rem] border border-white/10",
+        "bg-primary-400 w-full max-w-[320px] mx-auto relative rounded-sm p-[1.2rem] border border-white/10",
         className,
       )}
     >
       <div className="absolute inset-0 bg-primary-radial opacity-80 z-[-1] rounded-sm"></div>
       <div className="flex flex-col gap-[0.8rem]">
         <div className="grid grid-rows-[auto_auto] gap-[0.8rem]">
-          <Image
-            src={token.image}
-            alt={`${token.name} Token`}
-            width={280}
-            height={280}
-            className="rounded-sm border h-full border-white/10 w-full object-cover"
-          />
+          <div className="relative w-full aspect-square overflow-hidden rounded-sm border border-white/10">
+            <Image
+              src={token.image}
+              alt={`${token.name} Token`}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              className="object-cover"
+              priority={false}
+            />
+          </div>
           <div className="flex items-start gap-[0.8rem] flex-col w-full">
             <div className="flex items-center justify-between w-full">
               <h3 className="font-bold text-accent-500">{token.name}</h3>

@@ -8,12 +8,12 @@ const AddTokenButton = () => {
     <>
       <HoverButton
         isLink={true}
-        href="https://tally.so/r/mKrZrA"
+        href="https://tally.so/r/3x5Zlv"
         formTarget="_blank"
         className="fixed bottom-6 right-6 z-50 scale-110 shadow-glow"
       >
         <div className="flex items-center gap-[0.4rem]">
-          <span>Apply for listing</span>
+          <span>Want to launch token?</span>
         </div>
       </HoverButton>
     </>

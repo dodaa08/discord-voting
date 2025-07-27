@@ -43,97 +43,132 @@ export const PrivyLoginButton = () => {
     <div className="leading-none">
       <DropdownMenu>
         <DropdownMenuTrigger className="group">
-          <div className="flex items-center gap-2 sm:gap-3 bg-white/[0.02] hover:bg-white/[0.04] border border-white/[0.08] hover:border-white/[0.12] rounded-xl px-[1rem] sm:px-[1.4rem] py-[0.7rem] sm:py-[0.9rem] transition-all duration-200 backdrop-blur-sm shadow-lg">
-
-
-            {/* Network and Balance Section */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-0 sm:gap-3">
-              {isValidChain ? <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-                <span className="text-[0.9rem] sm:text-[1rem] text-blue-400 font-medium">{networkName}</span>
-              </div> : <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-red-400 rounded-full animate-pulse"></div>
-                <span className="text-[0.9rem] sm:text-[1rem] text-red-400 font-medium">{networkName}</span>
-              </div>}
-
-            </div>
-
-            {/* Address Section */}
-            <div className="flex items-center gap-2 pl-2 sm:pl-3 border-l border-white/10">
-              <div className="bg-white/[0.05] rounded-lg px-2 py-1">
-                <span className="text-white/90 text-[0.8rem] sm:text-[0.9rem] font-mono">
-                  <span className="hidden sm:inline">{truncated}</span>
-                  <span className="sm:hidden">
-                    {address ? `${truncated}` : "No wallet"}
-                  </span>
+          <div className="relative">
+            {/* Main Wallet Button */}
+            <div className="flex items-center gap-2 sm:gap-3 bg-gradient-to-r from-slate-900/90 to-slate-800/90 hover:from-slate-800/95 hover:to-slate-700/95 border border-slate-700/50 hover:border-slate-600/60 rounded-xl sm:rounded-2xl px-2.5 sm:px-4 py-2 sm:py-3 transition-all duration-300 backdrop-blur-md shadow-xl hover:shadow-2xl max-w-fit">
+              
+              {/* Network Status Section */}
+              <div className="flex items-center gap-1.5 sm:gap-2.5">
+                {/* Network Status Indicator */}
+                <div className="relative flex-shrink-0">
+                  {isValidChain ? (
+                    <>
+                      <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-gradient-to-r from-emerald-400 to-green-500 rounded-full shadow-lg shadow-green-500/30"></div>
+                      <div className="absolute inset-0 w-2 h-2 sm:w-2.5 sm:h-2.5 bg-gradient-to-r from-emerald-400 to-green-500 rounded-full animate-ping opacity-20"></div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-gradient-to-r from-red-400 to-red-500 rounded-full animate-pulse shadow-lg shadow-red-500/30"></div>
+                      <div className="absolute inset-0 w-2 h-2 sm:w-2.5 sm:h-2.5 bg-gradient-to-r from-red-400 to-red-500 rounded-full animate-ping opacity-20"></div>
+                    </>
+                  )}
+                </div>
+                
+                {/* Network Name - Hidden on very small screens */}
+                <span className={`hidden xs:inline font-semibold text-xs sm:text-sm tracking-wide ${
+                  isValidChain ? 'text-emerald-300' : 'text-red-300'
+                }`}>
+                  {networkName}
+                </span>
+                
+                {/* Mobile Network Name - Shorter version */}
+                <span className={`xs:hidden font-semibold text-xs ${
+                  isValidChain ? 'text-emerald-300' : 'text-red-300'
+                }`}>
+                  {isValidChain ? 'Monad' : 'Invalid'}
                 </span>
               </div>
-              <ChevronDown className="w-4 h-4 text-white/60 group-data-[state=open]:rotate-180 transition-transform duration-200" />
+
+              {/* Separator */}
+              <div className="w-px h-4 sm:h-6 bg-gradient-to-b from-transparent via-slate-600/50 to-transparent flex-shrink-0"></div>
+
+              {/* Address Section */}
+              <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+                {/* Address Display */}
+                <div className="bg-gradient-to-r from-slate-800/80 to-slate-700/80 border border-slate-600/40 rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 sm:py-1.5 shadow-inner min-w-0">
+                  <span className="text-slate-200 text-xs sm:text-sm font-mono tabular-nums tracking-tight block truncate">
+                    <span className="hidden sm:inline">{truncated}</span>
+                    <span className="sm:hidden">{address ? `${address.slice(0, 4)}...${address.slice(-3)}` : "No wallet"}</span>
+                  </span>
+                </div>
+                
+                {/* Dropdown Arrow */}
+                <div className="flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-md sm:rounded-lg bg-slate-800/60 border border-slate-600/30 flex-shrink-0">
+                  <ChevronDown className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-400 group-data-[state=open]:rotate-180 transition-transform duration-300" />
+                </div>
+              </div>
             </div>
+
+            {/* Subtle glow effect on hover */}
+            <div className={`absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-10 blur-xl ${
+              isValidChain 
+                ? 'bg-gradient-to-r from-emerald-500/10 to-green-500/10' 
+                : 'bg-gradient-to-r from-red-500/10 to-red-500/10'
+            }`}></div>
           </div>
         </DropdownMenuTrigger>
 
         <DropdownMenuContent
           sideOffset={8}
           align="end"
-          className="bg-white/[0.02] backdrop-blur-xl border border-white/[0.08] rounded-xl py-[1rem] px-[1rem] w-[22rem] sm:w-[26rem] shadow-2xl"
+          className="bg-gradient-to-b from-slate-900/95 to-slate-800/95 backdrop-blur-xl border border-slate-700/50 rounded-xl sm:rounded-2xl py-3 sm:py-4 px-3 sm:px-4 w-[260px] sm:w-[320px] shadow-2xl shadow-black/20 mr-2 sm:mr-0"
         >
           {/* Wallet Info Header */}
-          {isValidChain && <div className="mb-4 p-3 bg-white/[0.03] rounded-lg border border-white/[0.05]">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-8 h-8 bg-gradient-to-br from-accent-500 to-accent-600 rounded-full flex items-center justify-center">
-                <UserRound className="w-4 h-4 text-black" />
+          {isValidChain && (
+            <div className="mb-3 sm:mb-4 p-3 sm:p-4 bg-gradient-to-r from-slate-800/60 to-slate-700/60 rounded-lg sm:rounded-xl border border-slate-600/30 shadow-inner">
+              <div className="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-3">
+                <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-emerald-500 to-green-600 rounded-lg sm:rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/20 flex-shrink-0">
+                  <UserRound className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-white font-semibold text-xs sm:text-sm mb-1">Connected Wallet</p>
+                  <CopyAddressToClipboard 
+                    address={address} 
+                    className="text-xs text-slate-300 hover:text-emerald-300 transition-colors font-mono truncate block" 
+                  />
+                </div>
               </div>
-              <div>
-                <p className="text-white font-medium text-sm">Connected Wallet</p>
-                {/* <p className="text-white/60 text-xs font-mono">{truncated}</p> */}
-                <CopyAddressToClipboard address={address} className="text-xs text-white/60 transition-colors" />
+              
+              {/* Balance Display */}
+              <div className="flex justify-between items-center p-2 sm:p-2.5 bg-slate-800/40 rounded-md sm:rounded-lg border border-slate-600/20">
+                <span className="text-slate-300 text-xs sm:text-sm font-medium">Balance:</span>
+                <span className="text-white font-bold text-xs sm:text-sm tabular-nums">{monadBalance}</span>
               </div>
             </div>
-            <div className="flex justify-between items-center text-sm">
-              <span className="text-white/70">Balance:</span>
-              <span className="text-white font-semibold">{monadBalance}</span>
-            </div>
-          </div>}
+          )}
 
           {/* Action Buttons */}
-          <div className="space-y-3">
-            {/* {!isValidChain && (
-              <HoverButton
-                className="w-full py-[0.9rem] bg-accent-500/10 hover:bg-accent-500/20 border border-accent-500/30 text-accent-400 hover:text-accent-300 rounded-lg font-medium"
-                variant="outline"
-                size="sm"
-                handleOnClick={() => switchChain({ chainId: monadTestnet.id })}
+          <div className="space-y-2.5 sm:space-y-3">
+            {/* Switch Chain Button (if needed) */}
+            {!isValidChain && (
+              <button
+                onClick={() => switchChain({ chainId: monadTestnet.id })}
+                className="w-full py-2.5 sm:py-3 px-3 sm:px-4 bg-gradient-to-r from-amber-500/10 to-orange-500/10 hover:from-amber-500/20 hover:to-orange-500/20 border border-amber-500/30 hover:border-amber-400/50 text-amber-300 hover:text-amber-200 rounded-lg sm:rounded-xl transition-all duration-300 group shadow-lg hover:shadow-amber-500/10"
               >
-                <div className="flex items-center justify-center gap-[0.8rem]">
-                  <span>Switch to Monad Testnet</span>
+                <div className="flex items-center justify-center gap-2 sm:gap-2.5 text-xs sm:text-sm font-semibold">
+                  <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 bg-amber-400 rounded-full animate-pulse flex-shrink-0"></div>
+                  <span className="truncate">Switch to Monad Testnet</span>
                 </div>
-              </HoverButton>
-            )} */}
+              </button>
+            )}
 
             {/* Divider */}
-            <div className="border-t border-white/[0.05] my-3"></div>
+            <div className="relative my-3 sm:my-4">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-slate-600/30"></div>
+              </div>
+            </div>
 
-            {/* Disconnect Button - More subtle design */}
+            {/* Disconnect Button */}
             <button
               onClick={handleDisconnect}
-              className="w-full py-[0.7rem] px-[1rem] bg-white/[0.02] hover:bg-white/[0.05] border border-white/[0.06] hover:border-red-500/30 text-white/70 hover:text-red-400 rounded-lg transition-all duration-200 group"
+              className="w-full py-2.5 sm:py-3 px-3 sm:px-4 bg-gradient-to-r from-slate-800/60 to-slate-700/60 hover:from-red-500/10 hover:to-red-600/10 border border-slate-600/40 hover:border-red-500/40 text-slate-300 hover:text-red-300 rounded-lg sm:rounded-xl transition-all duration-300 group shadow-lg hover:shadow-red-500/10"
             >
-              <div className="flex items-center justify-center gap-[0.6rem] text-sm">
-                <Unplug className="w-3.5 h-3.5 group-hover:text-red-400 transition-colors" />
-                <span className="font-medium">Disconnect</span>
+              <div className="flex items-center justify-center gap-2 sm:gap-2.5 text-xs sm:text-sm font-semibold">
+                <Unplug className="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:text-red-400 transition-colors flex-shrink-0" />
+                <span>Disconnect Wallet</span>
               </div>
             </button>
-
-            {!isValidChain && (<button
-              onClick={() => switchChain({ chainId: monadTestnet.id })}
-              className="w-full py-[0.7rem] px-[1rem] bg-white/[0.02] hover:bg-white/[0.05] border border-white/[0.06] hover:border-red-500/30 text-white/70 hover:text-red-400 rounded-lg transition-all duration-200 group"
-            >
-              <div className="flex items-center justify-center gap-[0.6rem] text-sm">
-                <Unplug className="w-3.5 h-3.5 group-hover:text-red-400 transition-colors" />
-                <span className="font-medium text-red-400">Switch Chain</span>
-              </div>
-            </button>)}
           </div>
         </DropdownMenuContent>
       </DropdownMenu>

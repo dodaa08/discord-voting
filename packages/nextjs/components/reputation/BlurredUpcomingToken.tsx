@@ -6,7 +6,7 @@ const BlurredUpcomingToken = ({ className }: { className?: string }) => {
   return (
     <article
       className={cn(
-        "bg-primary-400 w-fit sm:w-full relative rounded-sm p-[1.2rem] border border-white/10",
+        "bg-primary-400 w-full max-w-[320px] mx-auto relative rounded-sm p-[1.2rem] border border-white/10",
         className,
       )}
     >
@@ -18,8 +18,8 @@ const BlurredUpcomingToken = ({ className }: { className?: string }) => {
       <div className="flex flex-col gap-[0.8rem] relative z-20">
         <div className="grid grid-rows-[auto_auto] gap-[0.8rem]">
           {/* Blurred image placeholder with same dimensions */}
-          <div className="relative">
-            <div className="rounded-sm border h-full border-white/10 w-full aspect-square bg-gradient-to-br from-gray-800 via-gray-700 to-gray-900 relative overflow-hidden">
+          <div className="relative w-full aspect-square overflow-hidden rounded-sm border border-white/10">
+            <div className="w-full h-full bg-gradient-to-br from-gray-800 via-gray-700 to-gray-900 relative">
               {/* Abstract pattern to simulate blurred content */}
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.1)_0%,transparent_50%),radial-gradient(circle_at_70%_80%,rgba(255,255,255,0.05)_0%,transparent_50%)]"></div>
             </div>

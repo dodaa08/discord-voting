@@ -95,7 +95,7 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
   return (
     <article
       className={cn(
-        "bg-primary-400 w-fit sm:w-full  relative z-0 rounded-sm border-white/10 border-[1px] hover:border-white group",
+        "bg-primary-400 w-full max-w-[320px] mx-auto relative z-0 rounded-sm border-white/10 border-[1px] hover:border-white group",
         className,
       )}
       ref={containerRef}
@@ -106,15 +106,18 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
 
       <div className="p-[1.2rem] space-y-[0.8rem] md:space-y-[0.8rem]">
         <div className="flex flex-col items-start gap-[0.8rem]">
-          <div className="relative">
-            <Image
-              width={280}
-              height={280}
-              src={token.imageUrl || "/diamondHands.png"}
-              alt={`${token.name} Logo`}
-              className="bg-black w-full aspect-square object-cover duration-300 transition-transform rounded-sm"
-            />
-            <div className="absolute h-full w-full bg-black/10 top-0 rounded-sm" />
+          <div className="relative w-full">
+            <div className="relative w-full aspect-square overflow-hidden rounded-sm bg-black">
+              <Image
+                src={token.imageUrl || "/diamondHands.png"}
+                alt={`${token.name} Logo`}
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 25vw"
+                className="object-cover duration-300 transition-transform"
+                priority={false}
+              />
+              <div className="absolute inset-0 bg-black/10 rounded-sm" />
+            </div>
             <button
               onClick={handlePhaseBadgeClick}
               className={cn(
