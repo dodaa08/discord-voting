@@ -2,8 +2,8 @@ import { NavigationItem } from "~~/types/types";
 
 export const enum APP_ROUTES {
   HOME = "/",
-  RANKINGS = "/rankings",
-  LAUNCH = "/launch",
+  RANKINGS = "/leaderboards",
+  LAUNCH = "https://tally.so/r/3x5Zlv",
   SUPPORT = "/support",
 }
 
@@ -16,12 +16,12 @@ export const routerItemsList: NavigationItem[] = [
   {
     id: "launch",
     label: "Launch",
-    href: "/create",
+    href: "https://tally.so/r/3x5Zlv",
   },
   {
     id: "rankings",
     label: "Rankings",
-    href: "/rankings",
+    href: "/leaderboards",
   },
 ];
 

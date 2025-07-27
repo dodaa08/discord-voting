@@ -77,7 +77,7 @@ function TradeInfoCard({
         : "0.00";
 
   // Display symbol based on mode
-  const displaySymbol = mode === "buy" ? "TMON" : metadata.symbol;
+  const displaySymbol = mode === "buy" ? "MON" : metadata.symbol;
 
   console.log(tokenQuote);
 
@@ -110,8 +110,8 @@ function TradeInfoCard({
         <p className="text-[0.8rem] md:text-[1.2rem] text-white/80">
           Receives:{" "}
           <span className="font-bold">
-            Receive: {Number(formatUnits(tokenQuote ? tokenQuote[0] : 0, decimals || 18)).toFixed(2)}{" "}
-            {mode === "buy" ? metadata.symbol : "ETH"}
+            {Number(formatUnits(tokenQuote ? tokenQuote[0] : 0, decimals || 18)).toFixed(2)}{" "}
+            {mode === "buy" ? metadata.symbol : "MON"}
           </span>
         </p>
       </div>

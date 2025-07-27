@@ -8,21 +8,41 @@ function Nabar({ navItems, className }: { navItems: NavigationItem[]; className?
   const pathname = usePathname();
 
   const isActive = (href: string) => {
+    // Don't mark external links as active
+    if (href.startsWith("http")) return false;
     if (href === "/") return pathname === "/";
     return pathname.startsWith(href);
   };
+
+  const isExternalLink = (href: string) => href.startsWith("http");
+
   return (
     <div className={`flex gap-[0.8rem] md:gap-[2.4rem] ${className}`}>
-      {navItems.map(({ id, href, label }) => (
-        <HoverButton
-          isLink
-          href={href}
-          key={id}
-          className={`${isActive(href) ? "text-white-500" : "text-white/60"} sm:font-medium bg-transparent p-0 hover:bg-transparent md:p-0`}
-        >
-          {label}
-        </HoverButton>
-      ))}
+      {navItems.map(({ id, href, label }) => {
+        const external = isExternalLink(href);
+        return (
+          <div key={id}>
+            {external ? (
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white/60 sm:font-medium bg-transparent p-0 hover:text-white transition-colors duration-200"
+              >
+                {label}
+              </a>
+            ) : (
+              <HoverButton
+                isLink
+                href={href}
+                className={`${isActive(href) ? "text-white-500" : "text-white/60"} sm:font-medium bg-transparent p-0 hover:bg-transparent md:p-0`}
+              >
+                {label}
+              </HoverButton>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

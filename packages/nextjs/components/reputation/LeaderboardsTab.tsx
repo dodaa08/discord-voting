@@ -266,11 +266,7 @@ const LeaderboardsTab = () => {
         <h2 className="font-bold text-[2.4rem] sm:text-[3.2rem] mb-2">
           <span>Leaderboard</span>
         </h2>
-        {!loadingLeaderboard && leaderboardData.length > 0 && (
-          <p className="text-white/60 text-[1.2rem]">
-            Showing all {leaderboardData.length.toLocaleString()} ranked users
-          </p>
-        )}
+        
       </div>
 
       {/* Search Form */}
