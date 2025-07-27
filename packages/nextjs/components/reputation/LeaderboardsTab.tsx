@@ -268,7 +268,7 @@ const LeaderboardsTab = () => {
           </h2>
           {!loadingLeaderboard && leaderboardData.length > 0 && (
             <p className="text-white/60 text-[1.2rem]">
-              Showing all {leaderboardData.length.toLocaleString()} ranked users
+              Be in top 1000 to make it to the diamond hands list
             </p>
           )}
         </div>
