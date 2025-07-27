@@ -118,7 +118,7 @@ const FeaturedTokensSection = () => (
       <span>Featured</span>
       <span className="text-accent-500">tokens</span>
     </SectionHeader>
-    <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-[1.6rem] mx-auto w-fit">
+    <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-[1.6rem]">
       {tokens.map((token, i) => (
         <CoinCard
           stage={token.isGraduated ? "Live" : "Prebuy"}

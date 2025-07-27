@@ -311,7 +311,7 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
           {/* Chart Button - Always visible, disabled in pre-buy stage */}
           {isPreBuyPhase ? (
             <Button
-              variant="secondary"
+              variant="outline"
               size="sm"
               disabled
               className="cursor-help"

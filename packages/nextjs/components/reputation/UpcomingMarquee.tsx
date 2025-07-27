@@ -6,11 +6,11 @@ import BlurredUpcomingToken from "./BlurredUpcomingToken";
 
 const UpcomingMarquee = () => {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-[1.6rem] mx-auto w-fit">
-      <UpcomingToken className="mx-auto" />
+    <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-[1.6rem]">
+      <UpcomingToken />
       {/* Blurred placeholder tokens for anticipation */}
       {[...Array(3)].map((_, index) => (
-        <BlurredUpcomingToken key={`homepage-blurred-${index}`} className="mx-auto" />
+        <BlurredUpcomingToken key={`homepage-blurred-${index}`} />
       ))}
     </div>
   );

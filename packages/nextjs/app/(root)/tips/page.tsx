@@ -18,11 +18,9 @@ const TipsPage = () => {
           <h1 className="text-[3rem] sm:text-[4rem] font-bold text-white mb-4">Cult Trade</h1>
 
           <p className="text-[1.2rem] text-white/70 max-w-2xl mx-auto leading-relaxed">
-            Right now, you’re using the first version of Cult Trade, our{" "}
-            <span className="text-accent-500 font-semibold">reputation engine </span>
-            with limited (permissioned) token launches. <br></br>Soon, we’re unlocking the full experience: anyone will
-            be able to launch tokens freely (permissionless), powered by bonding curves and other powerful features
-            designed for both users and communities.
+            You're using our <span className="text-accent-500 font-semibold">reputation engine</span> with limited token launches. <br />
+            Soon, we're unlocking permissionless token creation with bonding curves <br />
+            and powerful features designed for users and communities.
           </p>
         </div>
 

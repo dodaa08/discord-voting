@@ -204,7 +204,7 @@ const CheckEligibility = () => {
             <span className="text-white/60 text-xs sm:text-sm font-medium uppercase tracking-wider">Not Eligible</span>
           </div>
           
-          <h2 className="text-xl sm:text-2xl font-semibold text-white">Not a Diamond Hands Holder Yet</h2>
+          <h2 className="text-xl sm:text-2xl font-semibold text-white">Not a Diamond Hands Holder</h2>
           <p className="text-white/70 text-base sm:text-lg leading-relaxed max-w-md mx-auto px-4 sm:px-0">
             You haven&apos;t reached diamond hands status yet. Build your reputation through strategic trading to unlock exclusive pre-buy access.
           </p>

@@ -47,11 +47,11 @@ const TokensTab = () => {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[1.6rem]">
             {/* Active upcoming token */}
-            <UpcomingToken className="mx-auto" />
+            <UpcomingToken />
             
             {/* Blurred placeholder tokens */}
             {[...Array(3)].map((_, index) => (
-              <BlurredUpcomingToken key={`blurred-${index}`} className="mx-auto" />
+              <BlurredUpcomingToken key={`blurred-${index}`} />
             ))}
           </div>
           
@@ -79,7 +79,7 @@ const TokensTab = () => {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[1.6rem]">
             {prebuyTokens.map(token => (
-              <CoinCard className="mx-auto" key={token.id} token={token} stage="Prebuy" />
+              <CoinCard key={token.id} token={token} stage="Prebuy" />
             ))}
           </div>
           {prebuyTokens.length === 0 && (
@@ -104,7 +104,7 @@ const TokensTab = () => {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[1.6rem]">
             {graduatedTokens.map(token => (
-              <CoinCard className="mx-auto" key={token.id} token={token} stage="Live" />
+              <CoinCard key={token.id} token={token} stage="Live" />
             ))}
           </div>
           {graduatedTokens.length === 0 && (

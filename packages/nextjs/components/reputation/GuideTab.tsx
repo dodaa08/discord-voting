@@ -32,7 +32,7 @@ const ReputationMetrics = [
     bgColor: "rgba(59, 130, 246, 0.1)",
   },
   {
-    id: "hold_duration", 
+    id: "hold_duration",
     metric: "Hold Duration",
     impact: "High",
     description: "Average position holding period",
@@ -45,7 +45,7 @@ const ReputationMetrics = [
     id: "trade_pattern",
     metric: "Trade Pattern",
     impact: "High",
-    description: "Consistency and organic behavior",
+    description: "Thoughtful, strategic and organic behavior",
     benchmark: "Human-like patterns",
     icon: Activity,
     color: "rgb(168, 85, 247)", // purple-500
@@ -53,7 +53,7 @@ const ReputationMetrics = [
   },
   {
     id: "volume_profile",
-    metric: "Volume Profile", 
+    metric: "Volume Profile",
     impact: "Low",
     description: "Position sizing and commitment",
     benchmark: "Meaningful allocations",
@@ -78,28 +78,28 @@ const OnboardingFlow = [
   {
     phase: "Setup",
     title: "Connect Wallet",
-    description: "Link your wallet to begin reputation tracking",
+    description: "Link your wallet to begin tracking your reputation and trading activity",
     status: "required",
     icon: Database,
   },
   {
-    phase: "Activity", 
+    phase: "Activity",
     title: "Execute Trades",
-    description: "Buy tokens launched on CULT platform",
+    description: "Buy and trade tokens launched on the CULT platform",
     status: "active",
     icon: Activity,
   },
   {
     phase: "Analysis",
-    title: "Build Reputatioh Score", 
-    description: "Algorithm evaluates your trading patterns",
+    title: "Reputation Score",
+    description: "Algorithm evaluates your trading patterns and behavior automatically",
     status: "automated",
     icon: Layers,
   },
   {
     phase: "Recognition",
-    title: "Diamond Hands List",
-    description: "Make it to the List",
+    title: "Diamond Hands",
+    description: "Achieve diamond hands status and unlock exclusive benefits",
     status: "goal",
     icon: Trophy,
   },
@@ -157,46 +157,73 @@ const GuideTab = () => {
 
   const MetricCard = ({ metric }: { metric: (typeof ReputationMetrics)[0] }) => {
     const IconComponent = metric.icon;
-    const impactWidth = metric.impact === "High" ? "75%" : metric.impact === "Medium" ? "50%" : "25%";
-    
+    const impactWidth = metric.impact === "High" ? "85%" : metric.impact === "Medium" ? "60%" : "35%";
+
     return (
-      <div className="group relative overflow-hidden bg-white/[0.02] border border-white/[0.06] hover:border-white/[0.12] rounded-lg transition-all duration-200">
-        <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200" 
-             style={{ background: `linear-gradient(135deg, ${metric.bgColor} 0%, transparent 100%)` }} />
-        
-        <div className="relative p-8">
-          <div className="flex items-start justify-between mb-6">
-            <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-lg flex items-center justify-center" 
-                   style={{ backgroundColor: metric.bgColor }}>
-                <IconComponent className="w-8 h-8" style={{ color: metric.color }} />
+      <div className="group relative bg-gradient-to-br from-white/[0.03] to-white/[0.01] border border-white/[0.08] hover:border-white/[0.15] rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-black/20 hover:-translate-y-1">
+        {/* Subtle glow effect */}
+        <div className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+          style={{
+            background: `radial-gradient(600px circle at var(--mouse-x) var(--mouse-y), ${metric.color}15, transparent 40%)`,
+            filter: 'blur(1px)'
+          }} />
+
+        <div className="relative p-6">
+          {/* Compact header */}
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg flex items-center justify-center"
+                style={{ backgroundColor: `${metric.color}20` }}>
+                <IconComponent className="w-5 h-5" style={{ color: metric.color }} />
               </div>
               <div>
-                <h3 className="font-medium text-white text-[1.6rem]">{metric.metric}</h3>
-                <p className="text-white/50 text-[1.3rem]">{metric.description}</p>
-              </div>
-            </div>
-            <div className="text-right">
-              <div className="text-white/40 text-[1.1rem] font-mono">IMPACT</div>
-              <div className={`text-[1.2rem] font-medium px-3 py-2 rounded-full ${
-                metric.impact === "High" 
-                  ? "bg-orange-500/15 border border-orange-500/30 text-orange-400"
+                <h3 className="font-semibold text-white text-base leading-tight">
+                  {metric.metric}
+                </h3>
+                <div className={`inline-flex items-center gap-1 mt-1 text-sm font-medium px-2 py-0.5 rounded-full ${metric.impact === "High"
+                  ? "bg-orange-500/10 text-orange-400"
                   : metric.impact === "Medium"
-                    ? "bg-yellow-500/15 border border-yellow-500/30 text-yellow-400"
-                    : "bg-blue-500/15 border border-blue-500/30 text-blue-400"
-              }`}>
-                {metric.impact}
+                    ? "bg-yellow-500/10 text-yellow-400"
+                    : "bg-blue-500/10 text-blue-400"
+                  }`}>
+                  <div className={`w-1.5 h-1.5 rounded-full ${metric.impact === "High" ? "bg-orange-400" :
+                    metric.impact === "Medium" ? "bg-yellow-400" : "bg-blue-400"
+                    }`} />
+                  {metric.impact} Impact
+                </div>
               </div>
             </div>
           </div>
-          
-          <div className="space-y-4">
-            <div className="w-full bg-white/[0.05] rounded-full h-3">
-              <div className="h-3 rounded-full transition-all duration-300 group-hover:w-full" 
-                   style={{ 
-                     backgroundColor: metric.color, 
-                     width: impactWidth
-                   }} />
+
+          {/* Description */}
+          <p className="text-white/60 text-base leading-relaxed mb-4">
+            {metric.description}
+          </p>
+
+          {/* Modern progress indicator */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-white/40 font-mono">WEIGHT</span>
+              <span className="text-white/60 font-medium">{metric.impact}</span>
+            </div>
+            <div className="relative">
+              <div className="w-full bg-white/[0.06] rounded-full h-1.5 overflow-hidden">
+                <div
+                  className="h-full rounded-full transition-all duration-500 ease-out group-hover:scale-x-105 origin-left"
+                  style={{
+                    backgroundColor: metric.color,
+                    width: impactWidth,
+                    boxShadow: `0 0 8px ${metric.color}40`
+                  }}
+                />
+              </div>
+              {/* Glow effect on hover */}
+              <div className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                style={{
+                  background: `linear-gradient(90deg, transparent, ${metric.color}20, transparent)`,
+                  animation: 'pulse 2s infinite'
+                }}
+              />
             </div>
           </div>
         </div>
@@ -232,54 +259,60 @@ const GuideTab = () => {
 
         {/* Onboarding Flow */}
         <section className="space-y-12">
-          <div className="space-y-6">
-            <h2 className="text-[3.2rem] font-semibold text-white">Getting Started</h2>
-            <p className="text-white/60 text-[1.6rem] max-w-4xl leading-relaxed">
+          <div className="space-y-6 text-center">
+            <h2 className="text-[2.4rem] sm:text-[2.8rem] lg:text-[3.2rem] font-semibold text-white">Getting Started</h2>
+            <p className="text-white/60 text-[1.2rem] sm:text-[1.4rem] lg:text-[1.6rem] max-w-4xl mx-auto leading-relaxed">
               Build your reputation through strategic trading behavior. Our algorithm evaluates your on-chain activity to determine diamond hands status.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
             {OnboardingFlow.map((phase, index) => {
               const IconComponent = phase.icon;
               const isActive = phase.status === "active";
 
-              
               return (
-                <div key={phase.phase} className="relative">
-                  <div className={`p-8 rounded-lg border transition-all duration-200 ${
-                    isActive 
-                      ? "bg-accent-500/5 border-accent-500/20" 
-                      : "bg-white/[0.02] border-white/[0.06] hover:border-white/[0.12]"
-                  }`}>
-                    <div className="flex items-center gap-5 mb-6">
-                      <div className={`w-14 h-14 rounded-lg flex items-center justify-center ${
-                        isActive ? "bg-accent-500/20" : "bg-white/[0.05]"
-                      }`}>
-                        <IconComponent className={`w-7 h-7 ${
-                          isActive ? "text-accent-500" : "text-white/60"
-                        }`} />
+                <div key={phase.phase} className="relative h-full">
+                  <div className={`h-full p-4 sm:p-6 lg:p-8 rounded-lg border transition-all duration-200 flex flex-col ${isActive
+                    ? "bg-accent-500/5 border-accent-500/20"
+                    : "bg-white/[0.02] border-white/[0.06] hover:border-white/[0.12]"
+                    }`}>
+
+                    {/* Header with icon and phase */}
+                    <div className="flex items-center gap-3 sm:gap-4 lg:gap-5 mb-4 sm:mb-5 lg:mb-6">
+                      <div className={`w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-lg flex items-center justify-center flex-shrink-0 ${isActive ? "bg-accent-500/20" : "bg-white/[0.05]"
+                        }`}>
+                        <IconComponent className={`w-5 h-5 sm:w-6 sm:h-6 lg:w-7 lg:h-7 ${isActive ? "text-accent-500" : "text-white/60"
+                          }`} />
                       </div>
-                      <div className="text-[1.1rem] font-mono text-white/40 uppercase tracking-wider">
+                      <div className="text-[0.9rem] sm:text-[1rem] lg:text-[1.1rem] font-mono text-white/40 uppercase tracking-wider">
                         {phase.phase}
                       </div>
                     </div>
-                    
-                    <h3 className="font-medium text-white text-[1.6rem] mb-3">{phase.title}</h3>
-                    <p className="text-white/50 text-[1.3rem] leading-relaxed">{phase.description}</p>
-                    
-                    <div className={`mt-6 text-[1.1rem] font-mono uppercase tracking-wider ${
-                      phase.status === "required" ? "text-red-400" :
+
+                    {/* Content - flex-grow to fill available space */}
+                    <div className="flex-grow flex flex-col">
+                      <h3 className="font-medium text-white text-[1.2rem] sm:text-[1.4rem] lg:text-[1.6rem] mb-2 sm:mb-3 leading-tight">
+                        {phase.title}
+                      </h3>
+                      <p className="text-white/50 text-[1rem] sm:text-[1.1rem] lg:text-[1.3rem] leading-relaxed flex-grow">
+                        {phase.description}
+                      </p>
+                    </div>
+
+                    {/* Status badge - always at bottom */}
+                    <div className={`mt-4 sm:mt-5 lg:mt-6 text-[0.9rem] sm:text-[1rem] lg:text-[1.1rem] font-mono uppercase tracking-wider ${phase.status === "required" ? "text-red-400" :
                       phase.status === "active" ? "text-accent-500" :
-                      phase.status === "automated" ? "text-blue-400" :
-                      "text-white/40"
-                    }`}>
+                        phase.status === "automated" ? "text-blue-400" :
+                          "text-white/40"
+                      }`}>
                       {phase.status}
                     </div>
                   </div>
-                  
+
+                  {/* Connection line between boxes - only on large screens */}
                   {index < OnboardingFlow.length - 1 && (
-                    <div className="hidden lg:block absolute top-1/2 -right-4 w-8 h-px bg-white/10" />
+                    <div className="hidden lg:block absolute top-1/2 -right-4 w-8 h-px bg-white/10 transform -translate-y-1/2" />
                   )}
                 </div>
               );
@@ -293,51 +326,64 @@ const GuideTab = () => {
         </section>
 
         {/* Reputation Metrics */}
-        <section className="space-y-12">
-          <div className="space-y-6 text-center">
-            <div className="flex items-center justify-center gap-4">
-              <h2 className="text-[3.2rem] font-semibold text-white">Reputation Metrics</h2>
-              <div className="px-4 py-2 bg-white/[0.05] rounded text-[1.1rem] font-mono text-white/60">
-                LIVE
+        <section className="space-y-8">
+          <div className="text-center space-y-4">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <h2 className="text-2xl sm:text-3xl font-bold text-white">Reputation Metrics</h2>
+              <div className="flex items-center gap-2 px-3 py-1 bg-gradient-to-r from-accent-500/10 to-accent-600/10 border border-accent-500/20 rounded-full">
+                <div className="w-2 h-2 bg-accent-500 rounded-full animate-pulse" />
+                <span className="text-accent-400 text-sm font-medium">LIVE</span>
               </div>
             </div>
-            <p className="text-white/60 text-[1.6rem] max-w-4xl mx-auto leading-relaxed">
-              Algorithm evaluates trading behavior across weighted factors. Scores update in real-time based on on-chain activity.
+            <p className="text-white/70 text-base max-w-2xl mx-auto leading-relaxed">
+              Our algorithm evaluates trading behavior across weighted factors, updating scores in real-time based on your on-chain activity.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {ReputationMetrics.map((metric) => (
-              <MetricCard key={metric.id} metric={metric} />
-            ))}
+          {/* Compact grid with better spacing - centered bottom row */}
+          <div className="max-w-6xl mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              {ReputationMetrics.slice(0, 3).map((metric) => (
+                <MetricCard key={metric.id} metric={metric} />
+              ))}
+            </div>
+            {ReputationMetrics.length > 3 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 max-w-2xl mx-auto">
+                {ReputationMetrics.slice(3).map((metric) => (
+                  <MetricCard key={metric.id} metric={metric} />
+                ))}
+              </div>
+            )}
           </div>
 
+
+
           {/* Real-time Analysis */}
-          <div className="mt-12 p-10 bg-gradient-to-r from-white/[0.02] to-white/[0.04] border border-white/[0.08] rounded-lg text-center">
+          <div className="mt-8 sm:mt-12 p-4 sm:p-6 lg:p-10 bg-gradient-to-r from-white/[0.02] to-white/[0.04] border border-white/[0.08] rounded-lg text-center">
             <div className="flex flex-col items-center">
-              <div className="w-20 h-20 bg-accent-500/10 rounded-lg flex items-center justify-center mb-6">
-                <Activity className="w-10 h-10 text-accent-500" />
+              <div className="w-16 h-16 sm:w-20 sm:h-20 bg-accent-500/10 rounded-lg flex items-center justify-center mb-4 sm:mb-6">
+                <Activity className="w-8 h-8 sm:w-10 sm:h-10 text-accent-500" />
               </div>
-              <div className="flex items-center justify-center gap-4 mb-4">
-                <h3 className="font-medium text-white text-[2rem]">Real-time Analysis Engine</h3>
-                <div className="w-4 h-4 bg-accent-500 rounded-full animate-pulse" />
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 mb-4">
+                <h3 className="font-medium text-white text-xl sm:text-2xl lg:text-[2rem] text-center">Real-time Analysis Engine</h3>
+                <div className="w-3 h-3 sm:w-4 sm:h-4 bg-accent-500 rounded-full animate-pulse" />
               </div>
-              <p className="text-white/60 text-[1.5rem] leading-relaxed mb-8 max-w-4xl">
-                Continuous evaluation of trading patterns using machine learning algorithms. 
-                Identifies diamond hands behavior through multi-dimensional analysis of on-chain activity.
+              <p className="text-white/60 text-sm sm:text-base lg:text-[1.5rem] leading-relaxed mb-6 sm:mb-8 max-w-4xl px-2 sm:px-0">
+                Smart algorithms track your trading behavior to identify thoughtful trading.
+                The system rewards diamond hand holders and penalizes short-term flippers.
               </p>
-              <div className="grid grid-cols-3 gap-8 text-center">
-                <div className="p-6 bg-white/[0.02] rounded-lg">
-                  <div className="text-white font-mono text-[2rem] mb-2">24/7</div>
-                  <div className="text-white/50 text-[1.3rem]">Monitoring</div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 text-center w-full max-w-2xl sm:max-w-none">
+                <div className="p-4 sm:p-6 bg-white/[0.02] rounded-lg">
+                  <div className="text-white font-mono text-xl sm:text-2xl lg:text-[2rem] mb-1 sm:mb-2">24/7</div>
+                  <div className="text-white/50 text-sm sm:text-base lg:text-[1.3rem]">Monitoring</div>
                 </div>
-                <div className="p-6 bg-white/[0.02] rounded-lg">
-                  <div className="text-white font-mono text-[2rem] mb-2">5</div>
-                  <div className="text-white/50 text-[1.3rem]">Factors</div>
+                <div className="p-4 sm:p-6 bg-white/[0.02] rounded-lg">
+                  <div className="text-white font-mono text-xl sm:text-2xl lg:text-[2rem] mb-1 sm:mb-2">5</div>
+                  <div className="text-white/50 text-sm sm:text-base lg:text-[1.3rem]">Factors</div>
                 </div>
-                <div className="p-6 bg-white/[0.02] rounded-lg">
-                  <div className="text-white font-mono text-[2rem] mb-2">∞</div>
-                  <div className="text-white/50 text-[1.3rem]">Elite Ranks</div>
+                <div className="p-4 sm:p-6 bg-white/[0.02] rounded-lg">
+                  <div className="text-white font-mono text-xl sm:text-2xl lg:text-[2rem] mb-1 sm:mb-2">💎</div>
+                  <div className="text-white/50 text-sm sm:text-base lg:text-[1.3rem]">Diamond Status</div>
                 </div>
               </div>
             </div>
@@ -348,7 +394,7 @@ const GuideTab = () => {
         <section className="space-y-[1.5rem] sm:space-y-[2rem]">
           <div className="text-center">
             <h3 className="text-[1.6rem] sm:text-[2rem] font-semibold text-white mb-[1rem] sm:mb-[1.2rem]">
-              Diamond Hands Elite
+              Diamond Hands List
             </h3>
             <p className="text-[1.1rem] sm:text-[1.3rem] text-white/60 max-w-[600px] mx-auto px-4">
               Top traders by reputation score unlock exclusive benefits:
@@ -373,7 +419,7 @@ const GuideTab = () => {
                 <p className="text-white/60 text-[1rem] sm:text-[1.2rem] mb-[1.2rem] sm:mb-[1.5rem] leading-relaxed">
                   Hold strong positions, avoid short-term flips, and keep building your reputation.
                 </p>
-                <Link href="/leaderboard">
+                <Link href="/leaderboards">
                   <HoverButton size="sm" className="w-full">
                     VIEW LEADERBOARD
                   </HoverButton>
@@ -416,7 +462,7 @@ const GuideTab = () => {
             Getting Started
           </h3>
           <p className="text-[1.1rem] sm:text-[1.3rem] text-white/60 mb-[1.2rem] sm:mb-[1.5rem] max-w-[500px] mx-auto px-4">
-            Start building your rep by investing in tokens early and holding long-term.
+            Start building your reputation by executing good trades and holding long term.
           </p>
           <div className="flex flex-col gap-[1rem] sm:flex-row sm:gap-[1.2rem] justify-center">
             <Link href="/" className="w-full sm:w-auto">
@@ -435,3 +481,8 @@ const GuideTab = () => {
 };
 
 export default GuideTab;
+
+
+
+
+

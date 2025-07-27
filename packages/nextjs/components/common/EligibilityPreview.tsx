@@ -105,7 +105,7 @@ const EligibilityPreview = () => {
           <span className="text-white/60 text-xs sm:text-sm font-medium uppercase tracking-wider">Not Eligible</span>
         </div>
 
-        <h2 className="text-xl sm:text-2xl font-semibold text-white">Not a Diamond Hands Holder Yet</h2>
+        <h2 className="text-xl sm:text-2xl font-semibold text-white">Not a Diamond Hands Holder</h2>
         <p className="text-white/70 text-base sm:text-lg leading-relaxed max-w-md mx-auto px-4 sm:px-0">
           You haven&apos;t reached diamond hands status yet. Build your reputation through strategic trading to unlock exclusive pre-buy access.
         </p>
@@ -173,7 +173,7 @@ const EligibilityPreview = () => {
           </div>
           <div className="flex justify-between items-center">
             <span className="text-white/70 text-sm">Status:</span>
-            <span className="text-green-400 font-medium">Diamond Hands Verified</span>
+            <span className="text-green-400 font-medium">Diamond Hands List</span>
           </div>
         </div>
 
@@ -334,7 +334,7 @@ const EligibilityPreview = () => {
           <span className="text-white/60 text-xs sm:text-sm font-medium uppercase tracking-wider">Not Eligible</span>
         </div>
 
-        <h2 className="text-xl sm:text-2xl font-semibold text-white">Not a Diamond Hands Holder Yet</h2>
+        <h2 className="text-xl sm:text-2xl font-semibold text-white">Not a Diamond Hands Holder</h2>
         <p className="text-white/70 text-base sm:text-lg leading-relaxed max-w-md mx-auto px-4 sm:px-0">
           You haven&apos;t reached diamond hands status yet. Build your reputation through strategic trading to unlock exclusive pre-buy access.
         </p>
@@ -384,7 +384,7 @@ const EligibilityPreview = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Eligible State */}
+          {/* Eligible */}
           <div className="bg-primary-300 border border-white/20 rounded-lg p-8">
             <div className="text-center mb-6">
               <h2 className="text-xl font-semibold text-white mb-2">Eligible State</h2>

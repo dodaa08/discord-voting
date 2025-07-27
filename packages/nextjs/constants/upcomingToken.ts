@@ -13,10 +13,10 @@ export interface UpcomingTokenData {
 // Update this object to change the upcoming token across the entire app
 export const upcomingToken: UpcomingTokenData = {
   id: "gmonad",
-  name: "GMonad",
+  name: "GMONAD",
   symbol: "GMONAD",
   image: "/gmonad.jpeg",
-  description: "The next generation token launching on CULT. Stay tuned for more details and early access opportunities.",
+  description: "The most memeable official gmonad coin on Monad",
   timeLeft: "TBA",
   launchDate: "Coming Soon",
   status: "upcoming"
