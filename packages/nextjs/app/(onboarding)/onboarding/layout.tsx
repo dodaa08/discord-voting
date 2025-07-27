@@ -28,12 +28,10 @@ const areaBlack = localFont({
 
 export default function OnboardingLayout({ children }: { children: ReactNode }) {
   return (
-    <html suppressHydrationWarning>
-      <body className={`${manrope.variable} ${areaBlack.variable} ${ibmPlexMono.variable}`}>
-        <ThemeProvider enableSystem>
-          <Suspense fallback={null}>{children}</Suspense>
-        </ThemeProvider>
-      </body>
-    </html>
+    <ThemeProvider enableSystem>
+      <div className={`${manrope.variable} ${areaBlack.variable} ${ibmPlexMono.variable}`}>
+        <Suspense fallback={null}>{children}</Suspense>
+      </div>
+    </ThemeProvider>
   );
 } 
