@@ -6,20 +6,22 @@ import { useRouter } from "next-nprogress-bar";
 
 const ONBOARDINGS = [
   {
-    text: "With reputation alone, you can stand out and win. Hold tokens to grow your reputation score: the longer you hold and support the price action, the higher your score climbs. Show your loyalty to the Cult, and let your on-chain actions speak for you",
+    text: "The holders. The risk-takers. The ones who see value where others see noise. Cult Recognizes you, We Value You.",
     sprite: "sprite-coin",
     imgPos: "right",
+    showFlowchart: undefined,
   },
   {
-    text: "Climb leaderboards by increasing your reputation score. The higher score you get, the better your chances of getting on a diamond hands list that refreshes every day.",
+    text: "Climb the leaderboards not with luck, or insider connects but with your Reputation. Higher score gives you a higher chance to get into the diamond hands list that refreshes every day.",
     sprite: "sprite-trophy",
     imgPos: "left",
+    showFlowchart: undefined,
   },
   {
-    text: "Once you exceed a certain reputation, you become a Diamond Hand holder, unlocking early access to tokens before the rest of the world catches on.",
+    text: "Diamond handers get early access to tokens before the rest of the world catches on. Be a Diamond Hander. We Welcome You To Cult",
     sprite: "sprite-smile",
     imgPos: "center",
-    showFlowchart: true,
+    showFlowchart: undefined,
   },
 ];
 
