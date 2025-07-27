@@ -15,7 +15,8 @@ import { useTokenStore } from "~~/stores/tokenStore";
 import { CultToken, TokenMetadata, TradeOptions } from "~~/types/types";
 import { useAuth } from "~~/components/AuthProvider";
 import { useMarketCap } from "~~/hooks/useMarketCap";
-import { Twitter, Globe } from "lucide-react";
+import { Globe } from "lucide-react";
+import { XIcon } from "~~/icons/socials";
 const MINIMUM_MARKETCAP_USD = 100000;
 
 const CoinCard = ({ className, stage, token }: { className?: string; stage: "Prebuy" | "Live"; token: CultToken }) => {
@@ -28,9 +29,8 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
   // Dynamic market cap calculation
   const { marketCap, isLoading: marketCapLoading } = useMarketCap(token.id, isLivePhase);
 
-  // FIXED LAUNCH TIME - Set this to your actual launch time
-  // This is approximately 28 hours from deployment time (adjust as needed)
-  const LAUNCH_TIME = new Date('2025-01-29T04:00:00Z').getTime(); // ~28 hours from now
+  // FIXED LAUNCH TIME - Set to July 28th, 1:00 PM EST (6:00 PM UTC)
+  const LAUNCH_TIME = new Date('2025-07-28T18:00:00Z').getTime(); // July 28th, 1:00 PM EST
 
   // Calculate initial time remaining
   const calculateTimeRemaining = () => {
@@ -240,7 +240,7 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
                       className="flex items-center justify-center w-7 h-7 bg-white/5 hover:bg-blue-500/20 border border-white/10 hover:border-blue-500/30 rounded-lg transition-all duration-200 group"
                       title="Twitter"
                     >
-                      <Twitter className="w-3.5 h-3.5 text-white/60 group-hover:text-blue-400 transition-colors" />
+                      <XIcon className="w-3.5 h-3.5 text-white/60 group-hover:text-blue-400 transition-colors" />
                     </Link>
                   )}
                   {token.socials?.website && (
