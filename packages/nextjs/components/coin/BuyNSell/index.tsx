@@ -207,7 +207,7 @@ function Trade({
         />
       ) : (
         <ConnectWalletButton className="bg-accent-500 w-full text-[0.8rem] text-primary-800 hover:bg-accent-600">
-          Connect wallet to trade
+          Connect wallet to buy
         </ConnectWalletButton>
       )}
     </div>

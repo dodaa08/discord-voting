@@ -129,7 +129,7 @@ const LeaderboardsTab = () => {
     async function fetchLeaderboard() {
       try {
         const data = await getLeaderboardData();
-        
+
         const mappedData: LeaderboardEntry[] = data.map((item: any, index: number) => ({
           name: shortenAddress(item?.id) || `Holder ${index + 1}`,
           address: item?.id,
@@ -260,109 +260,113 @@ const LeaderboardsTab = () => {
         notFound={searchNotFound}
         searchTerm={lastSearchTerm}
       />
-      
+
       <div className="w-auto sm:w-[960px] mx-auto px-[1.6rem]">
-      <div className="text-center mb-[3.2rem]">
-        <h2 className="font-bold text-[2.4rem] sm:text-[3.2rem] mb-2">
-          <span>Leaderboard</span>
-        </h2>
-        
-      </div>
-
-      {/* Search Form */}
-      <div className="mb-[2rem]">
-        <form onSubmit={handleSearch} className="flex items-center">
-          <div className="relative flex-grow">
-            <input
-              type="text"
-              value={searchAddress}
-              onChange={e => setSearchAddress(e.target.value)}
-              placeholder="0x464122290781c576BFEffadF401D5eBe426DF470"
-              className="w-full bg-[#1a1a1a] border border-[#333] rounded-l-md px-[1.2rem] py-[1rem] text-[1.4rem] focus:outline-none text-white"
-            />
-            {searchAddress && (
-              <button
-                type="button"
-                onClick={clearSearch}
-                className="absolute right-[1rem] top-1/2 -translate-y-1/2 text-white/50 hover:text-white"
-              >
-                ✕
-              </button>
-            )}
-          </div>
-          <button
-            type="submit"
-            disabled={isSearching || !searchAddress.trim()}
-            className="bg-slate-700/50 hover:bg-slate-600/50 disabled:bg-slate-700/30 text-white font-medium px-[2rem] py-[1rem] rounded-r-md flex items-center justify-center border border-slate-600/30 transition-colors"
-          >
-            {isSearching ? (
-              <Spinner className="size-[1.6rem]" />
-            ) : (
-              <>
-                <Search className="size-[1.6rem] mr-2" />
-                <span>Search</span>
-              </>
-            )}
-          </button>
-        </form>
-      </div>
-
-      {/* User's Rank */}
-      {accountAddress && (
-        <div className="mb-[2rem] text-center text-white bg-white/5 border border-white/10 px-6 py-4 rounded-md">
-          <p className="text-[1.6rem] font-bold mb-1">Your Rank</p>
-          {loadingUserRank ? (
-            <div className="flex justify-center">
-              <Spinner className="size-[1.6rem]" />
-            </div>
-          ) : userRankData ? (
-            <p className="text-[1.4rem]">
-              Rank: #{userRankData.position} | Score: {userRankData.reputation}
-            </p>
-          ) : (
-            <p className="text-[1.4rem] text-white/70">
-              You do not have a score yet. Trade tokens launched on Cult to get a score.
+        <div className="text-center mb-[3.2rem]">
+          <h2 className="font-bold text-[2.4rem] sm:text-[3.2rem] mb-2">
+            <span>Leaderboard</span>
+          </h2>
+          {!loadingLeaderboard && leaderboardData.length > 0 && (
+            <p className="text-white/60 text-[1.2rem]">
+              Showing all {leaderboardData.length.toLocaleString()} ranked users
             </p>
           )}
         </div>
-      )}
 
-      {paginatedData.length === 0 && loadingLeaderboard && (
-        <div className="tabs-wrapper w-[400px] sm:w-auto h-[40rem] sm:h-[60rem] grid place-content-center">
-          <Spinner />
-        </div>
-      )}
-
-      {paginatedData.length === 0 && !loadingLeaderboard && (
-        <div className="tabs-wrapper h-[20rem] grid place-content-center">
-          <p className="text-[1.6rem] text-white/60">No leaderboard data available</p>
-        </div>
-      )}
-
-      {paginatedData.length !== 0 && (
-        <div className="tabs-wrapper">
-          {/* Refresh timer - blends with table */}
-          <div className="text-right mb-[0.8rem] text-white/50 text-[0.8rem] font-mono">
-            Refreshes in {String(timeUntilRefresh.hours).padStart(2, "0")}:
-            {String(timeUntilRefresh.minutes).padStart(2, "0")}:{String(timeUntilRefresh.seconds).padStart(2, "0")}
-          </div>
-
-          <Table values={paginatedData} columns={columns} highlightedRowId={searchResult?.id} />
-          
-          {/* Pagination with additional info */}
-          <div className="flex flex-col sm:flex-row justify-between items-center mt-4 gap-4">
-            <div className="text-white/60 text-sm">
-              Showing {((currentPage - 1) * ITEMS_PER_PAGE) + 1}-{Math.min(currentPage * ITEMS_PER_PAGE, leaderboardData.length)} of {leaderboardData.length.toLocaleString()} users
+        {/* Search Form */}
+        <div className="mb-[2rem]">
+          <form onSubmit={handleSearch} className="flex items-center">
+            <div className="relative flex-grow">
+              <input
+                type="text"
+                value={searchAddress}
+                onChange={e => setSearchAddress(e.target.value)}
+                placeholder="0x464122290781c576BFEffadF401D5eBe426DF470"
+                className="w-full bg-[#1a1a1a] border border-[#333] rounded-l-md px-[1.2rem] py-[1rem] text-[1.4rem] focus:outline-none text-white"
+              />
+              {searchAddress && (
+                <button
+                  type="button"
+                  onClick={clearSearch}
+                  className="absolute right-[1rem] top-1/2 -translate-y-1/2 text-white/50 hover:text-white"
+                >
+                  ✕
+                </button>
+              )}
             </div>
-            <Pagination
-              currentPage={currentPage}
-              onPageChange={page => setCurrentPage(page)}
-              sibling={1}
-              totalPages={totalPages}
-            />
-          </div>
+            <button
+              type="submit"
+              disabled={isSearching || !searchAddress.trim()}
+              className="bg-slate-700/50 hover:bg-slate-600/50 disabled:bg-slate-700/30 text-white font-medium px-[2rem] py-[1rem] rounded-r-md flex items-center justify-center border border-slate-600/30 transition-colors"
+            >
+              {isSearching ? (
+                <Spinner className="size-[1.6rem]" />
+              ) : (
+                <>
+                  <Search className="size-[1.6rem] mr-2" />
+                  <span>Search</span>
+                </>
+              )}
+            </button>
+          </form>
         </div>
-      )}
+
+        {/* User's Rank */}
+        {accountAddress && (
+          <div className="mb-[2rem] text-center text-white bg-white/5 border border-white/10 px-6 py-4 rounded-md">
+            <p className="text-[1.6rem] font-bold mb-1">Your Rank</p>
+            {loadingUserRank ? (
+              <div className="flex justify-center">
+                <Spinner className="size-[1.6rem]" />
+              </div>
+            ) : userRankData ? (
+              <p className="text-[1.4rem]">
+                Rank: #{userRankData.position} | Score: {userRankData.reputation}
+              </p>
+            ) : (
+              <p className="text-[1.4rem] text-white/70">
+                You do not have a score yet. Trade tokens launched on Cult to get a score.
+              </p>
+            )}
+          </div>
+        )}
+
+        {paginatedData.length === 0 && loadingLeaderboard && (
+          <div className="tabs-wrapper w-[400px] sm:w-auto h-[40rem] sm:h-[60rem] grid place-content-center">
+            <Spinner />
+          </div>
+        )}
+
+        {paginatedData.length === 0 && !loadingLeaderboard && (
+          <div className="tabs-wrapper h-[20rem] grid place-content-center">
+            <p className="text-[1.6rem] text-white/60">No leaderboard data available</p>
+          </div>
+        )}
+
+        {paginatedData.length !== 0 && (
+          <div className="tabs-wrapper">
+            {/* Refresh timer - blends with table */}
+            <div className="text-right mb-[0.4rem] text-white/50 text-[1rem] font-mono">
+              Refreshes in {String(timeUntilRefresh.hours).padStart(2, "0")}:
+              {String(timeUntilRefresh.minutes).padStart(2, "0")}:{String(timeUntilRefresh.seconds).padStart(2, "0")}
+            </div>
+
+            <Table values={paginatedData} columns={columns} highlightedRowId={searchResult?.id} />
+
+            {/* Pagination with additional info */}
+            <div className="flex flex-col sm:flex-row justify-between items-center mt-4 gap-4">
+              <div className="text-white/60 text-sm">
+                Showing {((currentPage - 1) * ITEMS_PER_PAGE) + 1}-{Math.min(currentPage * ITEMS_PER_PAGE, leaderboardData.length)} of {leaderboardData.length.toLocaleString()} users
+              </div>
+              <Pagination
+                currentPage={currentPage}
+                onPageChange={page => setCurrentPage(page)}
+                sibling={1}
+                totalPages={totalPages}
+              />
+            </div>
+          </div>
+        )}
       </div>
     </>
   );

@@ -14,6 +14,7 @@ import { cn, formatWeiValues } from "~~/lib/utils";
 import { useTokenStore } from "~~/stores/tokenStore";
 import { CultToken, TokenMetadata, TradeOptions } from "~~/types/types";
 import { useAuth } from "~~/components/AuthProvider";
+import { useMarketCap } from "~~/hooks/useMarketCap";
 import { Twitter, Globe } from "lucide-react";
 const MINIMUM_MARKETCAP_USD = 100000;
 
@@ -24,18 +25,50 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
   const isPreBuyPhase = stage === "Prebuy";
   const isLivePhase = stage === "Live";
 
-  // HARDCODED TIMER SETTINGS - Easy to adjust
-  const TOTAL_PREBUY_HOURS = 24; // Total duration of pre-buy phase
-  const REMAINING_HOURS = 18; // How many hours are left (you can change this)
-  const REMAINING_MINUTES = 45; // How many minutes are left (you can change this)
+  // Dynamic market cap calculation
+  const { marketCap, isLoading: marketCapLoading } = useMarketCap(token.id, isLivePhase);
+
+  // TIMER SETTINGS - 28 hours countdown
+  const TOTAL_PREBUY_HOURS = 28; // Total duration of pre-buy phase
+
+  // Initialize timer with persistent storage
+  const initializeTimer = () => {
+    const storageKey = `timer-${token.id}`;
+    const stored = localStorage.getItem(storageKey);
+    
+    if (stored) {
+      const { startTime } = JSON.parse(stored);
+      const now = Date.now();
+      const elapsedSeconds = Math.floor((now - startTime) / 1000);
+      const totalSeconds = TOTAL_PREBUY_HOURS * 3600;
+      const remainingSeconds = Math.max(0, totalSeconds - elapsedSeconds);
+      
+      const hours = Math.floor(remainingSeconds / 3600);
+      const minutes = Math.floor((remainingSeconds % 3600) / 60);
+      const seconds = remainingSeconds % 60;
+      
+      return {
+        hours,
+        minutes,
+        seconds,
+        totalSeconds: remainingSeconds,
+      };
+    } else {
+      // First time - store start time
+      const startTime = Date.now();
+      localStorage.setItem(storageKey, JSON.stringify({ startTime }));
+      
+      return {
+        hours: TOTAL_PREBUY_HOURS,
+        minutes: 0,
+        seconds: 0,
+        totalSeconds: TOTAL_PREBUY_HOURS * 3600,
+      };
+    }
+  };
 
   // Timer state for pre-buy phase countdown
-  const [timeRemaining, setTimeRemaining] = useState({
-    hours: REMAINING_HOURS,
-    minutes: REMAINING_MINUTES,
-    seconds: 0,
-    totalSeconds: REMAINING_HOURS * 3600 + REMAINING_MINUTES * 60,
-  });
+  const [timeRemaining, setTimeRemaining] = useState(initializeTimer);
   const { isValidchain } = useAuth();
   useEffect(() => {
     if (!isPreBuyPhase) return;
@@ -194,7 +227,15 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
                 {/* Market Cap */}
                 <div className="font-bold text-[1.2rem] md:text-[1.4rem] flex justify-between text-white">
                   <span>Market Cap</span>
-                  <span className="text-accent-500">${formatWeiValues(token.marketCap)}</span>
+                  <span className="text-accent-500">
+                    {marketCapLoading ? (
+                      <span className="animate-pulse">Loading...</span>
+                    ) : marketCap > 0 ? (
+                      `$${formatWeiValues(BigInt(Math.floor(marketCap * 1e18)))}`
+                    ) : (
+                      "$0"
+                    )}
+                  </span>
                 </div>
               </div>
             ) : (
@@ -373,22 +414,22 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
             </Dialog>
           )}
 
-          {/* Trade Button - Always visible, disabled in pre-buy stage */}
+          {/* BUY Button - Always visible, disabled in pre-buy stage */}
           {isPreBuyPhase ? (
             <Button
               variant="outline"
               size="sm"
               disabled
               className="cursor-help"
-              title="Trading Locked - Currently in pre-buy phase for diamond hands holders only"
+              title="Buy Locked - Currently in pre-buy phase for diamond hands holders only"
             >
-              Trade
+              BUY
             </Button>
           ) : (
             <Dialog onOpenChange={open => open && handleTradeDialogOpen()}>
               <DialogTrigger asChild>
                 <HoverButton size="sm" className="bg-accent-500 hover:bg-accent-600 text-black font-bold">
-                  Trade
+                  BUY
                 </HoverButton>
               </DialogTrigger>
               <DialogContent className="bg-primary-300 w-[90vw] rounded-sm sm:w-full sm:max-w-2xl border-white/20 border">
