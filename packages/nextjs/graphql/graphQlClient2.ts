@@ -19,7 +19,7 @@ import { parseIPFSMetadata } from "~~/utils/externalAPIs/ipfs";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL
   ? `${process.env.NEXT_PUBLIC_API_BASE_URL}/api`
-  : "https://cult-backend-v2.onrender.com/api";
+  : "https://cult-backend-v2-1.onrender.com/api";
 const envioEndpoint = process.env.NEXT_PUBLIC_ENVIO_ENDPOINT;
 // This is to get latest coins for homepage
 export const cultTokensQuery = gql`
