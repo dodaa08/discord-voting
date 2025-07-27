@@ -68,11 +68,11 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
     return () => clearInterval(interval);
   }, [isPreBuyPhase, LAUNCH_TIME]);
 
-  // Calculate progress percentage (0-100)
-  const totalPrebuySeconds = TOTAL_PREBUY_HOURS * 3600;
-  const elapsedSeconds = totalPrebuySeconds - timeRemaining.totalSeconds;
+  // Calculate progress percentage (0-100) based on remaining time
+  const totalSeconds = 28 * 3600; // 28 hours total
+  const elapsedSeconds = totalSeconds - timeRemaining.totalSeconds;
   const progressPercentage = isPreBuyPhase
-    ? Math.max(0, Math.min(100, (elapsedSeconds / totalPrebuySeconds) * 100))
+    ? Math.max(0, Math.min(100, (elapsedSeconds / totalSeconds) * 100))
     : 100;
 
   // Function to set token data when opening trade dialog
