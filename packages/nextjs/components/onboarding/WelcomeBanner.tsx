@@ -50,34 +50,37 @@ const WelcomeBanner: React.FC = () => {
     <div
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-500 ${isClosing ? "translate-y-[-100%] opacity-0" : "translate-y-0 opacity-100"}`}
     >
-      <div className="bg-gradient-to-r from-accent-500/8 via-accent-500/4 to-accent-500/8 border-b border-accent-500/15 backdrop-blur-md">
+      <div className="bg-gradient-to-r from-accent-500/20 via-accent-500/15 to-accent-500/20 border-b-2 border-accent-500/40 backdrop-blur-md shadow-lg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between py-2.5">
-            <div className="flex items-center gap-3">
-              <div className="w-7 h-7 bg-gradient-to-br from-accent-500 to-accent-600 rounded-full flex items-center justify-center flex-shrink-0">
-                <Sparkles className="w-3.5 h-3.5 text-black" />
+          <div className="flex items-center justify-between py-4 sm:py-5">
+            <div className="flex items-center gap-4">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-accent-500 to-accent-600 rounded-full flex items-center justify-center flex-shrink-0 animate-pulse">
+                <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-black" />
               </div>
-              <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-2">
-                <p className="text-white font-medium text-sm">
-                  Welcome to <span className="text-accent-500">CULT</span>
+              <div className="flex flex-col gap-1">
+                <p className="text-white font-bold text-base sm:text-lg">
+                   Welcome to <span className="text-accent-500">CULT</span>!
                 </p>
-                <p className="text-white/60 text-xs sm:text-sm">Take our quick tour to get started</p>
+                <p className="text-white/80 text-sm sm:text-base font-medium">
+                  Take our <span className="text-accent-500">2-minute tour</span> to learn how everything works
+                </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
               <button
                 onClick={handleTakeTour}
-                className="bg-accent-500/20 hover:bg-accent-500 text-accent-500 hover:text-black border border-accent-500/30 hover:border-accent-500 px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 hover:scale-105"
+                className="bg-gradient-to-r from-accent-500 to-accent-600 hover:from-accent-400 hover:to-accent-500 text-black font-bold px-4 py-2.5 sm:px-6 sm:py-3 rounded-full text-sm sm:text-base transition-all duration-200 hover:scale-105 shadow-lg hover:shadow-xl flex items-center gap-2"
               >
-                Start Tour
+                <Sparkles className="w-4 h-4" />
+                <span>Start Tour</span>
               </button>
               <button
                 onClick={handleClose}
-                className="p-1 text-white/50 hover:text-white/70 hover:bg-white/5 rounded-md transition-colors"
+                className="p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-full transition-colors"
                 aria-label="Close welcome banner"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
             </div>
           </div>

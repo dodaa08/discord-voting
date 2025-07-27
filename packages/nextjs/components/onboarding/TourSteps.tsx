@@ -22,17 +22,20 @@ export const tourSteps: Step[] = [
     disableBeacon: true,
   },
   {
-    target: ".check-eligibility-button",
+    target: "[data-tour='reputation-score']",
     content: (
       <div>
-        <h3 className="text-[1.4rem] font-semibold text-white mb-[1rem] leading-tight">Check Your Status</h3>
-        <p className="text-[1rem] text-white/80 mb-[1rem] leading-relaxed">
-          Click the "Prebuy" button on any token card to check if you're a diamond hands holder and eligible for pre-buy
-          access.
+        <h3 className="text-[1.4rem] font-semibold text-white mb-[1rem] leading-tight">Your Reputation Score</h3>
+        <p className="text-[1rem] text-white/80 mb-[1.2rem] leading-relaxed">
+          This shows your current reputation score based on your trading activity. The higher your score, the better your access to exclusive pre-buy opportunities!
         </p>
-        <div className="bg-white/[0.02] border border-white/[0.08] rounded-md p-[0.75rem]">
-          <p className="text-[0.875rem] text-white/60 leading-relaxed">
-            💎 Build your reputation by trading to unlock future opportunities!
+        <div className="bg-gradient-to-r from-purple-500/10 to-violet-500/10 border border-purple-500/20 rounded-md p-[0.75rem]">
+          <div className="flex items-center gap-[0.5rem] mb-[0.5rem]">
+            <div className="w-[0.75rem] h-[0.75rem] bg-purple-400 rounded-full animate-pulse"></div>
+            <span className="text-purple-400 font-medium text-[0.875rem]">Live Score</span>
+          </div>
+          <p className="text-[0.875rem] text-white/70 leading-relaxed">
+            Your score updates in real-time based on your trading behavior and diamond hands holding patterns.
           </p>
         </div>
       </div>
@@ -41,38 +44,30 @@ export const tourSteps: Step[] = [
     disableBeacon: true,
   },
   {
-    target: ".token-card:first-child",
+    target: "button[data-tour='check-eligibility']",
     content: (
       <div>
-        <h3 className="text-[1.4rem] font-semibold text-white mb-[1rem] leading-tight">Token Cards</h3>
+        <h3 className="text-[1.4rem] font-semibold text-white mb-[1rem] leading-tight">Check Eligibility</h3>
         <p className="text-[1rem] text-white/80 mb-[1.2rem] leading-relaxed">
-          Each token shows its current phase and relevant information.
+          Click this button to check if you're a diamond hands holder and eligible for exclusive pre-buy access to new tokens.
         </p>
-        <div className="space-y-[0.75rem]">
-          <div className="flex items-start gap-[0.75rem]">
-            <div className="w-[0.375rem] h-[0.375rem] bg-yellow-400 rounded-full mt-[0.5rem] flex-shrink-0"></div>
-            <p className="text-[0.875rem] text-white/70 leading-relaxed">
-              <span className="text-yellow-400 font-medium">Pre-buy phase:</span> Shows status and access info
-            </p>
-          </div>
-          <div className="flex items-start gap-[0.75rem]">
-            <div className="w-[0.375rem] h-[0.375rem] bg-green-400 rounded-full mt-[0.5rem] flex-shrink-0"></div>
-            <p className="text-[0.875rem] text-white/70 leading-relaxed">
-              <span className="text-green-400 font-medium">Live phase:</span> Shows market cap and holder count
-            </p>
-          </div>
+        <div className="bg-white/[0.02] border border-white/[0.08] rounded-md p-[0.75rem]">
+          <p className="text-[0.875rem] text-white/60 leading-relaxed">
+            💎 Diamond hands holders get early access with better prices and exclusive opportunities!
+          </p>
         </div>
       </div>
     ),
-    placement: "left",
+    placement: "bottom",
+    disableBeacon: true,
   },
   {
-    target: ".token-phase-indicator",
+    target: "article[data-tour='token-card']:first-child",
     content: (
       <div>
-        <h3 className="text-[1.4rem] font-semibold text-white mb-[1rem] leading-tight">Token Phases</h3>
+        <h3 className="text-[1.4rem] font-semibold text-white mb-[1rem] leading-tight">Token Cards & Actions</h3>
         <p className="text-[1rem] text-white/80 mb-[1.2rem] leading-relaxed">
-          Tokens have two distinct phases with different information available:
+          Each token card shows essential information and has three action buttons. The buttons work differently based on the token's phase:
         </p>
         <div className="space-y-[0.75rem] mb-[1.2rem]">
           <div className="bg-yellow-400/10 border border-yellow-400/20 rounded-md p-[0.75rem]">
@@ -81,7 +76,8 @@ export const tourSteps: Step[] = [
               <span className="text-yellow-400 font-medium">Pre-buy Phase</span>
             </div>
             <p className="text-[0.8rem] text-white/70 leading-relaxed">
-              Diamond hands only • No market cap yet • Exclusive access
+              • <strong>Prebuy:</strong> Active for early access (diamond hands only)<br/>
+              • <strong>Chart & Trade:</strong> Disabled until token goes live
             </p>
           </div>
           <div className="bg-green-400/10 border border-green-400/20 rounded-md p-[0.75rem]">
@@ -90,61 +86,59 @@ export const tourSteps: Step[] = [
               <span className="text-green-400 font-medium">Live Trading</span>
             </div>
             <p className="text-[0.8rem] text-white/70 leading-relaxed">
-              Open to everyone • Market cap & holders • Full trading
+              • <strong>Chart & Trade:</strong> Active for everyone to use<br/>
+              • <strong>Prebuy:</strong> Disabled (phase ended)
             </p>
           </div>
         </div>
-        <div className="bg-accent-500/10 border border-accent-500/20 rounded-md p-[0.75rem]">
-          <p className="text-[0.875rem] text-white/80 leading-relaxed">
-            💡 The animated dot shows the current active phase
+        <div className="bg-white/[0.02] border border-white/[0.08] rounded-md p-[0.75rem]">
+          <p className="text-[0.875rem] text-white/60 leading-relaxed">
+            💡 Pre-buy gives you early access at better prices before tokens go public!
           </p>
         </div>
       </div>
     ),
-    placement: "top",
+    placement: "left",
   },
   {
-    target: ".token-stage-buttons",
+    target: "body",
     content: (
       <div>
-        <h3 className="text-[1.4rem] font-semibold text-white mb-[1rem] leading-tight">Token Actions</h3>
+        <h3 className="text-[1.4rem] font-semibold text-white mb-[1rem] leading-tight">Build Your Reputation</h3>
         <p className="text-[1rem] text-white/80 mb-[1.2rem] leading-relaxed">
-          Each token has different available actions based on its current phase:
+          Trade tokens to build your reputation score. Higher reputation gives you better access to future pre-buy opportunities and exclusive benefits.
         </p>
         <div className="space-y-[0.75rem] mb-[1.2rem]">
           <div className="flex items-start gap-[0.75rem]">
-            <div className="w-[0.375rem] h-[0.375rem] bg-yellow-400 rounded-full mt-[0.5rem] flex-shrink-0"></div>
-            <div>
-              <span className="text-yellow-400 font-medium text-[0.875rem]">Pre-buy phase:</span>
-              <span className="text-white/70 text-[0.875rem] ml-[0.5rem]">Only Prebuy button active</span>
-            </div>
+            <div className="w-[0.375rem] h-[0.375rem] bg-accent-500 rounded-full mt-[0.5rem] flex-shrink-0"></div>
+            <p className="text-[0.875rem] text-white/70 leading-relaxed">
+              <strong>Hold tokens longer</strong> to increase your diamond hands score
+            </p>
           </div>
           <div className="flex items-start gap-[0.75rem]">
-            <div className="w-[0.375rem] h-[0.375rem] bg-green-400 rounded-full mt-[0.5rem] flex-shrink-0"></div>
-            <div>
-              <span className="text-green-400 font-medium text-[0.875rem]">Live phase:</span>
-              <span className="text-white/70 text-[0.875rem] ml-[0.5rem]">Chart and Trade buttons active</span>
-            </div>
+            <div className="w-[0.375rem] h-[0.375rem] bg-accent-500 rounded-full mt-[0.5rem] flex-shrink-0"></div>
+            <p className="text-[0.875rem] text-white/70 leading-relaxed">
+              <strong>Trade consistently</strong> to show active participation
+            </p>
           </div>
-        </div>
-        <div className="bg-accent-500/10 border border-accent-500/20 rounded-md p-[0.75rem]">
-          <p className="text-[0.875rem] text-white/80 leading-relaxed">
-            💡 Hover over disabled buttons to see why they're locked!
-          </p>
+          <div className="flex items-start gap-[0.75rem]">
+            <div className="w-[0.375rem] h-[0.375rem] bg-accent-500 rounded-full mt-[0.5rem] flex-shrink-0"></div>
+            <p className="text-[0.875rem] text-white/70 leading-relaxed">
+              <strong>Support price action</strong> by buying during dips
+            </p>
+          </div>
         </div>
       </div>
     ),
-    placement: "top",
-    disableBeacon: true,
+    placement: "center",
   },
   {
-    target: ".leaderboard-link",
+    target: "a[data-tour='leaderboard-link']",
     content: (
       <div>
-        <h3 className="text-[1.4rem] font-semibold text-white mb-[1rem] leading-tight">Reputation System</h3>
+        <h3 className="text-[1.4rem] font-semibold text-white mb-[1rem] leading-tight">Leaderboards</h3>
         <p className="text-[1rem] text-white/80 mb-[1.2rem] leading-relaxed">
-          Check the leaderboards to see top traders and your current rank. Higher reputation = better access to future
-          pre-buys!
+          Check the leaderboards to see top traders, your current rank, and how you compare to other diamond hands holders in the community.
         </p>
         <div className="bg-gradient-to-r from-accent-500/10 to-accent-600/5 border border-accent-500/20 rounded-md p-[0.75rem]">
           <div className="flex items-center gap-[0.5rem] mb-[0.5rem]">
@@ -154,7 +148,7 @@ export const tourSteps: Step[] = [
             <span className="text-accent-500 font-medium text-[0.875rem]">Pro Tip</span>
           </div>
           <p className="text-[0.875rem] text-white/70 leading-relaxed">
-            You can search for any user's rank, even outside the top 100
+            You can search for any user's rank and reputation score, even if they're not in the top 100!
           </p>
         </div>
       </div>
@@ -169,28 +163,32 @@ export const tourSteps: Step[] = [
           <div className="w-[3rem] h-[3rem] bg-gradient-to-br from-accent-500 to-accent-600 rounded-full flex items-center justify-center mx-auto mb-[1rem]">
             <span className="text-black text-[1.5rem]">🎉</span>
           </div>
-          <h3 className="text-[1.4rem] font-semibold text-white mb-[0.5rem] leading-tight">You're All Set!</h3>
+          <h3 className="text-[1.4rem] font-semibold text-white mb-[0.5rem] leading-tight">You're Ready to Start!</h3>
         </div>
         <p className="text-[1rem] text-white/80 mb-[1.2rem] leading-relaxed text-center">
-          Now you understand how CULT works:
+          Now you understand the complete CULT ecosystem:
         </p>
         <div className="space-y-[0.75rem] mb-[1.5rem]">
           <div className="flex items-center gap-[0.75rem]">
             <div className="w-[0.375rem] h-[0.375rem] bg-accent-500 rounded-full flex-shrink-0"></div>
-            <span className="text-[0.875rem] text-white/80">Trade to build reputation</span>
+            <span className="text-[0.875rem] text-white/80">Check your reputation score and eligibility</span>
           </div>
           <div className="flex items-center gap-[0.75rem]">
             <div className="w-[0.375rem] h-[0.375rem] bg-accent-500 rounded-full flex-shrink-0"></div>
-            <span className="text-[0.875rem] text-white/80">Get early access to pre-buys</span>
+            <span className="text-[0.875rem] text-white/80">Get early access to pre-buy opportunities</span>
           </div>
           <div className="flex items-center gap-[0.75rem]">
             <div className="w-[0.375rem] h-[0.375rem] bg-accent-500 rounded-full flex-shrink-0"></div>
-            <span className="text-[0.875rem] text-white/80">Earn from being a diamond hands holder</span>
+            <span className="text-[0.875rem] text-white/80">Trade tokens to build your reputation</span>
+          </div>
+          <div className="flex items-center gap-[0.75rem]">
+            <div className="w-[0.375rem] h-[0.375rem] bg-accent-500 rounded-full flex-shrink-0"></div>
+            <span className="text-[0.875rem] text-white/80">Climb the leaderboards as a diamond hands holder</span>
           </div>
         </div>
         <div className="bg-gradient-to-r from-accent-500/10 to-accent-600/5 border border-accent-500/20 rounded-md p-[1rem] text-center">
           <p className="text-[0.875rem] text-white/80 leading-relaxed">
-            Ready to start your journey? Check your eligibility first!
+            Ready to start your diamond hands journey? Check your eligibility first!
           </p>
         </div>
       </div>

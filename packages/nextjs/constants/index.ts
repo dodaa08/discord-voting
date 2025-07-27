@@ -29,6 +29,12 @@ export const tokens: CultToken[] = [
     // Visual elements
     imageUrl: "/cultLogo.jpg",
     description: "The CLAWNAD token represents the diamond hand community on CULT.",
+
+    // Social links
+    socials: {
+      twitter: "https://twitter.com/culttrade",
+      website: "https://culttrade.com",
+    },
   },
   {
     // Basic token info - essential for identification
@@ -54,6 +60,12 @@ export const tokens: CultToken[] = [
     // Visual elements
     imageUrl: "/diamondHands.png",
     description: "The FROST token represents the cool side of the CULT ecosystem.",
+
+    // Social links
+    socials: {
+      twitter: "https://twitter.com/frosttoken",
+      website: "https://frosttoken.io",
+    },
   },
   {
     // Basic token info - essential for identification
@@ -79,6 +91,12 @@ export const tokens: CultToken[] = [
     // Visual elements
     imageUrl: "/diamondHands.png", // You may want to add a specific MOKAI image
     description: "MOKAI token - The newest addition to the CULT ecosystem.",
+
+    // Social links
+    socials: {
+      twitter: "https://twitter.com/mokaitoken",
+      website: "https://mokai.finance",
+    },
   },
   {
     // Dummy token for testing pre-buy stage
@@ -104,5 +122,11 @@ export const tokens: CultToken[] = [
     // Visual elements
     imageUrl: "/diamondHands.png",
     description: "DIAMOND token - Currently in pre-buy phase for diamond hands holders only.",
+
+    // Social links
+    socials: {
+      twitter: "https://twitter.com/diamondtoken",
+      website: "https://diamond.cult",
+    },
   },
 ];

@@ -5,11 +5,11 @@ import CopyAddressToClipboard from "../common/CopyAddressToClipboard";
 import Pagination from "../common/Pagination";
 import { Spinner } from "../common/Spinner";
 import Table, { TableColumnInterface, TableValueInterface } from "../common/Table";
+import SearchResultModal from "./SearchResultModal";
 import { usePrivy } from "@privy-io/react-auth";
 import { Search } from "lucide-react";
 import { getLeaderboardData, getUserRank } from "~~/hooks/api-hooks";
 import { shortenAddress } from "~~/utils/addressShort";
-import { notification } from "~~/utils/scaffold-eth";
 
 export enum ColumnType {
   NAME = "name",
@@ -84,43 +84,6 @@ const columns = [POSITION_COLUMN, HOLDER_COLUMN, PERCENTAGE_COLUMN];
 
 const ITEMS_PER_PAGE = 10;
 
-// Custom notification content for search results
-const SearchResultNotification = ({
-  address,
-  rank,
-  score,
-  isOutsideTop100,
-}: {
-  address: string;
-  rank: number;
-  score: string;
-  isOutsideTop100?: boolean;
-}) => {
-  return (
-    <div className="flex flex-col ml-1">
-      <p className="text-[1.4rem] font-bold mb-1">Search Result</p>
-      <p className="text-[1.2rem]">
-        <span className="font-semibold">Address:</span> {shortenAddress(address)} &nbsp;|&nbsp;
-        <span className="font-semibold">Rank:</span> #{rank} &nbsp;|&nbsp;
-        <span className="font-semibold">Score:</span> {score}
-      </p>
-      {isOutsideTop100 && <p className="text-[1rem] text-yellow-400 mt-1">* This user is ranked outside the top 100</p>}
-    </div>
-  );
-};
-
-// Custom notification content for not found
-const NotFoundNotification = ({ searchTerm }: { searchTerm: string }) => {
-  return (
-    <div className="flex flex-col ml-1">
-      <p className="text-[1.4rem] font-bold mb-1">Address Not Found</p>
-      <p className="text-[1.2rem]">
-        <span className="font-semibold">{shortenAddress(searchTerm)}</span> is not in the reputation list.
-      </p>
-    </div>
-  );
-};
-
 const LeaderboardsTab = () => {
   const { user } = usePrivy();
   const accountAddress = user?.wallet?.address;
@@ -131,6 +94,9 @@ const LeaderboardsTab = () => {
   const [searchAddress, setSearchAddress] = useState("");
   const [searchResult, setSearchResult] = useState<LeaderboardEntry | null>(null);
   const [isSearching, setIsSearching] = useState(false);
+  const [showSearchModal, setShowSearchModal] = useState(false);
+  const [searchNotFound, setSearchNotFound] = useState(false);
+  const [lastSearchTerm, setLastSearchTerm] = useState("");
 
   // Countdown timer state
   const [timeUntilRefresh, setTimeUntilRefresh] = useState({ hours: 0, minutes: 0, seconds: 0 });
@@ -163,6 +129,7 @@ const LeaderboardsTab = () => {
     async function fetchLeaderboard() {
       try {
         const data = await getLeaderboardData();
+        
         const mappedData: LeaderboardEntry[] = data.map((item: any, index: number) => ({
           name: shortenAddress(item?.id) || `Holder ${index + 1}`,
           address: item?.id,
@@ -172,7 +139,7 @@ const LeaderboardsTab = () => {
         }));
         setLeaderboardData(mappedData);
       } catch (err) {
-        console.error("Failed to fetch leaderboard:", err);
+        // Error handled silently
       } finally {
         setLoadingLeaderboard(false);
       }
@@ -198,11 +165,9 @@ const LeaderboardsTab = () => {
   useEffect(() => {
     if (!accountAddress) return;
 
-    console.log("👤 Fetching user rank for:", accountAddress);
     setLoadingUserRank(true);
     getUserRank(accountAddress)
       .then(rankData => {
-        console.log("👤 User rank API response:", rankData);
         if (rankData && rankData.global_rank && rankData.reputation !== undefined && rankData.reputation !== null) {
           const userData = {
             id: accountAddress,
@@ -211,15 +176,12 @@ const LeaderboardsTab = () => {
             reputation: parseFloat(rankData.reputation.toString()).toFixed(2),
             position: rankData.global_rank,
           };
-          console.log("👤 Setting user rank data:", userData);
           setUserRankData(userData);
         } else {
-          console.log("👤 No valid user rank data - user has no score");
           setUserRankData(null);
         }
       })
       .catch(error => {
-        console.error("👤 Failed to fetch user rank:", error);
         setUserRankData(null);
       })
       .finally(() => {
@@ -233,12 +195,11 @@ const LeaderboardsTab = () => {
 
     setIsSearching(true);
     const searchTerm = searchAddress.trim();
-    console.log("🔍 Starting API search for:", searchTerm);
+    setLastSearchTerm(searchTerm);
 
     try {
       // Always use the new API endpoint for search
       const rankData = await getUserRank(searchTerm);
-      console.log("📡 API Response:", rankData);
 
       if (rankData && rankData.global_rank && rankData.reputation !== undefined && rankData.reputation !== null) {
         const result = {
@@ -249,37 +210,23 @@ const LeaderboardsTab = () => {
           position: rankData.global_rank,
         };
         setSearchResult(result);
-
-        console.log("✅ Found via API:", result);
-
-        // Determine if user is outside top 100
-        const isOutsideTop100 = rankData.global_rank > 100;
-
-        // Show success notification
-        notification.success(
-          <SearchResultNotification
-            address={result.address}
-            rank={result.position}
-            score={result.reputation}
-            isOutsideTop100={isOutsideTop100}
-          />,
-          { duration: 5000 },
-        );
+        setSearchNotFound(false);
+        setShowSearchModal(true);
 
         // If user is in top 100, navigate to their page in the leaderboard
-        if (!isOutsideTop100) {
+        if (rankData.global_rank <= 100) {
           const resultPage = Math.ceil(rankData.global_rank / ITEMS_PER_PAGE);
           setCurrentPage(resultPage);
         }
       } else {
-        console.log("❌ No valid data from API");
         setSearchResult(null);
-        notification.error(<NotFoundNotification searchTerm={searchTerm} />, { duration: 5000 });
+        setSearchNotFound(true);
+        setShowSearchModal(true);
       }
     } catch (apiError) {
-      console.error("❌ API search error:", apiError);
       setSearchResult(null);
-      notification.error(<NotFoundNotification searchTerm={searchTerm} />, { duration: 5000 });
+      setSearchNotFound(true);
+      setShowSearchModal(true);
     } finally {
       setIsSearching(false);
     }
@@ -288,13 +235,43 @@ const LeaderboardsTab = () => {
   const clearSearch = () => {
     setSearchAddress("");
     setSearchResult(null);
+    setSearchNotFound(false);
+    setLastSearchTerm("");
   };
 
+  const closeSearchModal = () => {
+    setShowSearchModal(false);
+  };
+
+  // Prepare modal data
+  const modalResult = searchResult ? {
+    address: searchResult.address,
+    rank: searchResult.position,
+    score: searchResult.reputation,
+    isOutsideTop100: searchResult.position > 100,
+  } : null;
+
   return (
-    <div className="w-auto sm:w-[960px] mx-auto px-[1.6rem]">
-      <h2 className="font-bold text-[2.4rem] sm:text-[3.2rem] mb-[3.2rem] text-center">
-        <span>Leaderboard</span>
-      </h2>
+    <>
+      <SearchResultModal
+        isOpen={showSearchModal}
+        onClose={closeSearchModal}
+        result={modalResult}
+        notFound={searchNotFound}
+        searchTerm={lastSearchTerm}
+      />
+      
+      <div className="w-auto sm:w-[960px] mx-auto px-[1.6rem]">
+      <div className="text-center mb-[3.2rem]">
+        <h2 className="font-bold text-[2.4rem] sm:text-[3.2rem] mb-2">
+          <span>Leaderboard</span>
+        </h2>
+        {!loadingLeaderboard && leaderboardData.length > 0 && (
+          <p className="text-white/60 text-[1.2rem]">
+            Showing all {leaderboardData.length.toLocaleString()} ranked users
+          </p>
+        )}
+      </div>
 
       {/* Search Form */}
       <div className="mb-[2rem]">
@@ -320,7 +297,7 @@ const LeaderboardsTab = () => {
           <button
             type="submit"
             disabled={isSearching || !searchAddress.trim()}
-            className="bg-[#c1ff00] hover:bg-[#d4ff4d] disabled:bg-[#c1ff00]/50 text-black font-bold px-[2rem] py-[1rem] rounded-r-md flex items-center justify-center"
+            className="bg-slate-700/50 hover:bg-slate-600/50 disabled:bg-slate-700/30 text-white font-medium px-[2rem] py-[1rem] rounded-r-md flex items-center justify-center border border-slate-600/30 transition-colors"
           >
             {isSearching ? (
               <Spinner className="size-[1.6rem]" />
@@ -375,15 +352,23 @@ const LeaderboardsTab = () => {
           </div>
 
           <Table values={paginatedData} columns={columns} highlightedRowId={searchResult?.id} />
-          <Pagination
-            currentPage={currentPage}
-            onPageChange={page => setCurrentPage(page)}
-            sibling={1}
-            totalPages={totalPages}
-          />
+          
+          {/* Pagination with additional info */}
+          <div className="flex flex-col sm:flex-row justify-between items-center mt-4 gap-4">
+            <div className="text-white/60 text-sm">
+              Showing {((currentPage - 1) * ITEMS_PER_PAGE) + 1}-{Math.min(currentPage * ITEMS_PER_PAGE, leaderboardData.length)} of {leaderboardData.length.toLocaleString()} users
+            </div>
+            <Pagination
+              currentPage={currentPage}
+              onPageChange={page => setCurrentPage(page)}
+              sibling={1}
+              totalPages={totalPages}
+            />
+          </div>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 };
 

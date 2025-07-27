@@ -13,7 +13,7 @@ const AirdropProbability = () => {
   if (!isConnected || !ready || !authenticated) return null;
   
   return (
-    <div className="group relative">
+    <div className="group relative" data-tour="reputation-score">
       {/* Main Container */}
       <div className="flex items-center gap-3 bg-gradient-to-r from-slate-900/90 to-slate-800/90 hover:from-slate-800/95 hover:to-slate-700/95 border border-slate-700/50 hover:border-slate-600/60 rounded-2xl px-4 py-3 transition-all duration-300 backdrop-blur-md shadow-xl hover:shadow-2xl">
         

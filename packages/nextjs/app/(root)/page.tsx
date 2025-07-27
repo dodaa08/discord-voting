@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import AddTokenButton from "~~/components/common/AddTokenButton";
+
 import { Spinner } from "~~/components/common/Spinner";
 import CoinCard from "~~/components/home/DiscoverCoins/CoinCard";
 import UpcomingMarquee from "~~/components/reputation/UpcomingMarquee";
@@ -118,7 +118,7 @@ const FeaturedTokensSection = () => (
       <span>Featured</span>
       <span className="text-accent-500">tokens</span>
     </SectionHeader>
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-[1.6rem] justify-items-center">
+    <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-[1.6rem]">
       {tokens.map((token, i) => (
         <CoinCard
           stage={token.isGraduated ? "Live" : "Prebuy"}
@@ -254,7 +254,7 @@ const ReputationPage = () => {
           </button>
         </DialogContent>
       </Dialog> */}
-      <AddTokenButton />
+
     </div>
   );
 };

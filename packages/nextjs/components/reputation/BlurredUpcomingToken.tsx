@@ -6,7 +6,7 @@ const BlurredUpcomingToken = ({ className }: { className?: string }) => {
   return (
     <article
       className={cn(
-        "bg-primary-400 w-full max-w-[320px] mx-auto relative rounded-sm p-[1.2rem] border border-white/10",
+        "bg-primary-400 w-full relative rounded-sm p-[1.2rem] border border-white/10",
         className,
       )}
     >

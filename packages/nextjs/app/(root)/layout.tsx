@@ -4,6 +4,8 @@ import Footer from "~~/components/Footer";
 import MobileTopbar from "~~/components/MobileTopbar";
 import Topbar from "~~/components/Topbar";
 import Navigation from "~~/components/reputation/Navigation";
+import AddTokenButton from "~~/components/common/AddTokenButton";
+import TourFloatingButton from "~~/components/onboarding/TourFloatingButton";
 import "~~/styles/globals.css";
 import { getMetadata } from "~~/utils/scaffold-eth/getMetadata";
 
@@ -20,6 +22,8 @@ const ScaffoldEthApp = ({ children }: { children: React.ReactNode }) => {
           {children}
         </main>
         <Footer />
+        <AddTokenButton />
+        <TourFloatingButton />
       </div>
     </Suspense>
   );

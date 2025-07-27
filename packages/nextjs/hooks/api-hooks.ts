@@ -149,11 +149,35 @@ export function useGetDiamondHands() {
 }
 
 export async function getLeaderboardData() {
-  try {
-    const response = await axiosInstance.get("/accounts/ranking");
-    return response.data;
-  } catch (error: any) {
-    throw new Error(error.response?.data || error.message);
+  // Try different approaches to fetch all available data
+  const attempts = [
+    // Try with high limit
+    () => axiosInstance.get("/accounts/ranking?limit=50000"),
+    // Try with no limit parameter
+    () => axiosInstance.get("/accounts/ranking?limit=0"),
+    // Try with size parameter (some APIs use 'size' instead of 'limit')
+    () => axiosInstance.get("/accounts/ranking?size=50000"),
+    // Try with all parameter
+    () => axiosInstance.get("/accounts/ranking?all=true"),
+    // Fallback to original call
+    () => axiosInstance.get("/accounts/ranking"),
+  ];
+
+  for (let i = 0; i < attempts.length; i++) {
+    try {
+      const response = await attempts[i]();
+      const dataLength = response.data.length;
+      
+      // If we got more than 100 results, we likely succeeded in getting all data
+      if (dataLength > 100 || i === attempts.length - 1) {
+        return response.data;
+      }
+    } catch (error: any) {
+      // Continue to next attempt
+      if (i === attempts.length - 1) {
+        throw new Error(error.response?.data || error.message);
+      }
+    }
   }
 }
 

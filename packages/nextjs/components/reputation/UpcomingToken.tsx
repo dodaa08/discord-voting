@@ -1,6 +1,8 @@
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ZapIcon } from "~~/icons/symbols";
+import { XIcon } from "~~/icons/socials";
 import { cn } from "~~/lib/utils";
 import { getCurrentUpcomingToken } from "~~/constants/upcomingToken";
 
@@ -10,7 +12,7 @@ const UpcomingToken = ({ className }: { className?: string }) => {
   return (
     <article
       className={cn(
-        "bg-primary-400 w-full max-w-[320px] mx-auto relative rounded-sm p-[1.2rem] border border-white/10",
+        "bg-primary-400 w-full relative rounded-sm p-[1.2rem] border border-white/10",
         className,
       )}
     >
@@ -35,6 +37,23 @@ const UpcomingToken = ({ className }: { className?: string }) => {
                 <p>Upcoming</p>
               </div>
             </div>
+            
+            {/* Social Links */}
+            {token.twitter && (
+              <div className="flex items-center gap-2">
+                <span className="text-[0.8rem] text-white/60 font-medium">Links:</span>
+                <Link
+                  href={token.twitter}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center w-7 h-7 bg-white/5 hover:bg-blue-500/20 border border-white/10 hover:border-blue-500/30 rounded-lg transition-all duration-200 group"
+                  title="Twitter/X"
+                >
+                  <XIcon className="w-3.5 h-3.5 text-white/60 group-hover:text-blue-400 transition-colors" />
+                </Link>
+              </div>
+            )}
+            
             <div className="bg-white/5 border border-white/10 text-[1rem] sm:text-[1.2rem] font-mono w-full  p-[0.8rem] leading-tight rounded-xs flex gap-[1.2rem]">
               <div>
                 <p className="text-white/60">Time Left:</p>

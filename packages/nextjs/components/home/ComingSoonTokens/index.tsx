@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { XIcon } from "~~/icons/socials";
 import { cn } from "~~/lib/utils";
+import { getCurrentUpcomingToken } from "~~/constants/upcomingToken";
 
 const ComingSoonTokens = ({
   className,
@@ -14,6 +15,8 @@ const ComingSoonTokens = ({
   direction?: "vertical" | "horizontal";
   className?: string;
 }) => {
+  const token = getCurrentUpcomingToken();
+  
   return (
     <div className={cn("flex justify-start", className)}>
       <article
@@ -26,20 +29,36 @@ const ComingSoonTokens = ({
             Coming Soon
           </p>
           <Image
-            src="/gmonad.jpeg"
+            src={token.image}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw"
             className="object-cover h-full w-full"
-            alt="GMonad Token"
+            alt={`${token.name} Token`}
           />
         </span>
         <div className="pl-[0.8rem] flex flex-col gap-[1.2rem]">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-[1.6rem] font-bold text-white">GMonad</h3>
+              <h3 className="text-[1.6rem] font-bold text-white">{token.name}</h3>
               <p className="text-white/60 text-[1rem]">Coming soon to CULT</p>
             </div>
           </div>
+          
+          {/* Social Links */}
+          {token.twitter && (
+            <div className="flex items-center gap-2">
+              <span className="text-[0.8rem] text-white/60 font-medium">Links:</span>
+              <Link
+                href={token.twitter}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center w-7 h-7 bg-white/5 hover:bg-blue-500/20 border border-white/10 hover:border-blue-500/30 rounded-lg transition-all duration-200 group"
+                title="Twitter/X"
+              >
+                <XIcon className="w-3.5 h-3.5 text-white/60 group-hover:text-blue-400 transition-colors" />
+              </Link>
+            </div>
+          )}
         </div>
         <Link href="/" className="rounded-full bg-black w-fit px-[1.2rem] py-[0.4rem] ml-auto block">
           <XIcon className="w-6 h-6" />

@@ -34,6 +34,11 @@ const TourComponent: React.FC = () => {
       // Small delay to ensure DOM is ready
       const timer = setTimeout(() => {
         // Add targeting classes to elements
+        const reputationScore = document.querySelector('[data-tour="reputation-score"]');
+        if (reputationScore) {
+          reputationScore.classList.add("reputation-score-display");
+        }
+
         const checkEligibilityBtn = document.querySelector('[data-tour="check-eligibility"]');
         if (checkEligibilityBtn) {
           checkEligibilityBtn.classList.add("check-eligibility-button");
@@ -79,10 +84,11 @@ const TourComponent: React.FC = () => {
       // Cleanup classes when tour ends
       document
         .querySelectorAll(
-          ".check-eligibility-button, .token-card, .token-phase-indicator, .prebuy-stage-buttons, .live-stage-buttons, .token-stage-buttons, .leaderboard-link",
+          ".reputation-score-display, .check-eligibility-button, .token-card, .token-phase-indicator, .prebuy-stage-buttons, .live-stage-buttons, .token-stage-buttons, .leaderboard-link",
         )
         .forEach(el => {
           el.classList.remove(
+            "reputation-score-display",
             "check-eligibility-button",
             "token-card",
             "token-phase-indicator",

@@ -8,7 +8,7 @@ import { TooltipProvider } from "./common/ToolTip";
 import AutoWalletConnect from "./onboarding/AutoWalletConnect";
 import TourComponent from "./onboarding/TourComponent";
 import { TourProvider } from "./onboarding/TourContext";
-import TourTrigger from "./onboarding/TourTrigger";
+
 import WelcomeBanner from "./onboarding/WelcomeBanner";
 import { PrivyProvider } from "@privy-io/react-auth";
 import { WagmiProvider } from "@privy-io/wagmi";
@@ -53,7 +53,6 @@ export const ScaffoldEthAppWithProviders = ({ children }: { children: React.Reac
                   <AutoWalletConnect />
                   {children}
                   <TourComponent />
-                  <TourTrigger />
                   <Toaster
                     toastOptions={{
                       style: {

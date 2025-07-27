@@ -7,6 +7,7 @@ export interface UpcomingTokenData {
   timeLeft: string;
   launchDate: string;
   status: "upcoming" | "launching" | "launched";
+  twitter?: string;
 }
 
 // Single source of truth for upcoming token
@@ -15,11 +16,12 @@ export const upcomingToken: UpcomingTokenData = {
   id: "gmonad",
   name: "GMONAD",
   symbol: "GMONAD",
-  image: "/gmonad.jpeg",
+  image: "/gmonad1.jpeg",
   description: "The most memeable official gmonad coin on Monad",
   timeLeft: "TBA",
-  launchDate: "Coming Soon",
-  status: "upcoming"
+  launchDate: "TBA",
+  status: "upcoming",
+  twitter: "https://twitter.com/gmonadofficial"
 };
 
 // Helper function to get the current upcoming token
