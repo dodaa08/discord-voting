@@ -2,7 +2,7 @@ import Image from "next/image";
 import EligibilityDialog from "~~/components/coin/BuyNSell/EligibilityDialog";
 import HoverButton from "~~/components/common/HoverButton";
 import { TableColumnInterface, TableValueInterface } from "~~/components/common/Table";
-import { Address } from "~~/components/scaffold-eth/Address/Address";
+import { AddressCopyIcon } from "~~/components/scaffold-eth/Address/AddressCopyIcon";
 import { formatWeiValues } from "~~/lib/utils";
 import { TradeOptions } from "~~/types/types";
 
@@ -17,7 +17,7 @@ export function getColumns({ type = "tokens" }: { type?: "tokens" | "airdroppedT
       title: "ID",
       accessor: (rowData: TableValueInterface) => rowData[ID],
       widthPercentage: 20,
-      renderer: (value: string) => <Address address={value} format="short" onlyEnsOrAddress={true} />,
+      renderer: (value: string) => <AddressCopyIcon address={value} />,
     },
     {
       title: "Name",
