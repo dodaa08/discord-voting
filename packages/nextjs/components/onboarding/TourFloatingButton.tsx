@@ -1,12 +1,14 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useRouter } from "next-nprogress-bar";
 import { useTour } from "./TourContext";
 import { HelpCircle, Sparkles } from "lucide-react";
 import { useOnboardingComplete } from "~~/hooks/useOnboardingComplete";
 
 const TourFloatingButton: React.FC = () => {
   const { restartTour, tourState } = useTour();
+  const router = useRouter();
   const { justCompletedOnboarding } = useOnboardingComplete();
   const [isVisible, setIsVisible] = useState(false);
   const [isPulsing, setIsPulsing] = useState(false);
@@ -31,9 +33,31 @@ const TourFloatingButton: React.FC = () => {
     }
   }, [justCompletedOnboarding]);
 
-  const handleStartTour = () => {
+  const handleStartTour = async () => {
     setIsPulsing(false);
-    restartTour();
+
+    const isHomePage = typeof window !== "undefined" && window.location.pathname === "/";
+
+    if (isHomePage) {
+      // Already on home page, start tour directly
+      restartTour();
+    } else {
+      // Mark intent to start tour after redirect
+      try {
+        localStorage.setItem("cult-start-tour", "true");
+      } catch (e) {
+        // ignore if storage unavailable
+      }
+
+      // Redirect to home page first
+      try {
+        await router.push("/");
+      } catch (e) {
+        console.error("Failed to navigate to '/' before starting tour", e);
+        // Fallback – start tour on current page
+        restartTour();
+      }
+    }
   };
 
   // Don't show if tour is active or button is not visible

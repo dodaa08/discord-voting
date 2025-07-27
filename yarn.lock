@@ -17204,6 +17204,28 @@ __metadata:
   languageName: node
   linkType: hard
 
+"framer-motion@npm:^12.23.9":
+  version: 12.23.9
+  resolution: "framer-motion@npm:12.23.9"
+  dependencies:
+    motion-dom: ^12.23.9
+    motion-utils: ^12.23.6
+    tslib: ^2.4.0
+  peerDependencies:
+    "@emotion/is-prop-valid": "*"
+    react: ^18.0.0 || ^19.0.0
+    react-dom: ^18.0.0 || ^19.0.0
+  peerDependenciesMeta:
+    "@emotion/is-prop-valid":
+      optional: true
+    react:
+      optional: true
+    react-dom:
+      optional: true
+  checksum: c8af3717cf20390492e1eb3fedc3822cd6b340f79a009a3d7a440842df15476348baf83768a2df264b4d105233a5b1a295de38c9a3a5541e184a116fdb994d82
+  languageName: node
+  linkType: hard
+
 "fresh@npm:0.5.2":
   version: 0.5.2
   resolution: "fresh@npm:0.5.2"
@@ -20196,6 +20218,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"lucide-react@npm:^0.526.0":
+  version: 0.526.0
+  resolution: "lucide-react@npm:0.526.0"
+  peerDependencies:
+    react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
+  checksum: ee0e04a53674359af98ae711e71efa92b7c7da653165af18e0701488ad8c35c6c438fab37d508c7ee152126437cb2bfc21b44a6b8486ebdbd91f35f640dc1d2e
+  languageName: node
+  linkType: hard
+
 "make-dir@npm:^2.0.0, make-dir@npm:^2.1.0":
   version: 2.1.0
   resolution: "make-dir@npm:2.1.0"
@@ -20989,6 +21020,22 @@ __metadata:
   version: 1.1.0
   resolution: "modern-ahocorasick@npm:1.1.0"
   checksum: 78b99840c9af086c1e36a594ee85bebd8c19d48e2ef31a67d1bad0e673ac12fc931e5961abb5b16daaf820af4923e700f76b1793b7413e18782230162866a0af
+  languageName: node
+  linkType: hard
+
+"motion-dom@npm:^12.23.9":
+  version: 12.23.9
+  resolution: "motion-dom@npm:12.23.9"
+  dependencies:
+    motion-utils: ^12.23.6
+  checksum: 88ddcabb64a73f802d3efd6fb3bdc21b4580b41155e775035b99a3990a54197c9cc1f4d64a8df5e9676207abf17b6b62c60888e8037215af82079bc05065cc2e
+  languageName: node
+  linkType: hard
+
+"motion-utils@npm:^12.23.6":
+  version: 12.23.6
+  resolution: "motion-utils@npm:12.23.6"
+  checksum: e7c0b1d7a893c5979eab529f2bd269031f71f8d23cbf8be2ec8785558544ee45b9ba7b23390f9a46f2f0a493903b6adc0666229de3b05e977a0bfc3c5fb13d8b
   languageName: node
   linkType: hard
 
@@ -24113,6 +24160,7 @@ __metadata:
     "@types/js-cookie": ^3
     bignumber.js: ^9.3.0
     canvas-confetti: ^1.9.3
+    framer-motion: ^12.23.9
     graphql: ^16.11.0
     graphql-request: ^7.2.0
     gs: ^0.0.2
@@ -24120,6 +24168,7 @@ __metadata:
     husky: ~8.0.3
     js-cookie: ^3.0.5
     lint-staged: ~13.2.2
+    lucide-react: ^0.526.0
   languageName: unknown
   linkType: soft
 

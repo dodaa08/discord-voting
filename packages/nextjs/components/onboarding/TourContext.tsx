@@ -66,6 +66,18 @@ export const TourProvider: React.FC<TourProviderProps> = ({ children }) => {
     }
   }, []);
 
+  // Start tour automatically if intent flag is set (e.g., after redirect from another page)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const shouldStart = localStorage.getItem("cult-start-tour");
+    if (shouldStart) {
+      // Remove flag to avoid repeated auto-starts
+      localStorage.removeItem("cult-start-tour");
+      startTour();
+    }
+  }, []);
+
   // Auto-start tour for users who completed onboarding and are on platform pages
   useEffect(() => {
     const hasCompletedOnboarding = document.cookie.includes("hasSeenOnboarding=true");
