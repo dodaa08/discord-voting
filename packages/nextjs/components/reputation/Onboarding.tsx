@@ -64,14 +64,14 @@ const Onboarding = ({
 }) => {
   // console.log(currentStep);
   return (
-    <div className="min-h-screen text-accent-500 grid place-content-center fixed z-0 top-0 bg-primary-800 px-[var(--container-px)]">
+    <div className="min-h-screen w-full text-accent-500 grid place-content-center fixed z-0 top-0 bg-primary-800 px-[var(--container-px)]">
       <div className="absolute top-[3.2rem] left-1/2 -translate-x-1/2">
         <LogoLightTextSvg />
       </div>
       <Noise className="opacity-[0.05]" />
       <div
         className={cn(
-          "absolute top-1/2 -translate-y-1/2  mix-blend-difference pointer-events-none",
+          "absolute top-1/2 -translate-y-1/2 mix-blend-difference pointer-events-none opacity-50",
           imgPos === "right" && "right-[-16vw]",
           imgPos === "left" && "left-[-16vw]",
           imgPos === "center" && "left-1/2 -translate-x-1/2",
@@ -80,15 +80,17 @@ const Onboarding = ({
         <div className={cn("sprite", sprite)}></div>
         {/* <Image src={imgSrc} alt="" width={1130} height={1080} /> */}
       </div>
-      <div className="flex flex-col items-center justify-center gap-[3.2rem] max-w-[90vw] sm:max-w-[80vw]">
-        <h2 className="font-area uppercase text-center text-[3.2rem] sm:text-[4.8rem] leading-tight">{text}</h2>
+      <div className="flex flex-col items-center justify-center gap-[3.2rem] max-w-[90vw] sm:max-w-[70vw]">
+        <h2 className="font-area uppercase text-center text-[3.2rem] sm:text-[4.8rem] leading-[1.1] text-white font-bold text-shadow-lg">
+          {text}
+        </h2>
 
         {/* Show flowchart only on the third screen */}
         {showFlowchart && <Flowchart />}
 
         <button onClick={handleNextStep} className="font-mono text-[2.4rem] font-bold group">
           <span>[</span>
-          <span className="group-hover:underline">
+          <span className="group-hover:underline text-white">
             {currentStep === MAX_STEP ? "Join the cult" : `Next(${currentStep}/3)`}
           </span>
           <span>]</span>
