@@ -11,13 +11,7 @@ import { tokens } from "~~/constants";
 import { getLeaderboardData } from "~~/hooks/api-hooks";
 import { StarIcon, TrophyOutlineIcon, ZapIcon } from "~~/icons/symbols";
 import { shortenAddress } from "~~/utils/addressShort";
-// import { useAuth } from "~~/components/AuthProvider";
-// import { Dialog, DialogContent, DialogTrigger } from "~~/components/common/Dialog";
-// import { useSwitchChain } from "wagmi";
-// import { wagmiConfig } from "~~/services/web3/wagmiConfig";
-// import { monadTestnet } from "viem/chains";
-// import { Unplug } from "lucide-react";
-// import toast from "react-hot-toast";
+
 interface LeaderboardUser {
   id: string;
   reputation: string;

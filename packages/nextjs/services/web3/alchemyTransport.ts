@@ -1,7 +1,0 @@
-import { alchemy, monadTestnet } from "@account-kit/infra";
-
-export const alchemyTransport = alchemy({
-  apiKey: process.env.NEXT_PUBLIC_ALCHEMY_API_KEY!,
-});
-
-export const monadChain = monadTestnet;

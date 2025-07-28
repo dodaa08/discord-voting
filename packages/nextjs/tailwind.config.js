@@ -1,7 +1,7 @@
 /** @type {import('tailwindcss').Config} */
-import { createColorSet, withAccountKitUi } from "@account-kit/react/tailwind";
 
-module.exports = withAccountKitUi({
+
+module.exports = {
   content: [
     "./app/**/*.{js,ts,jsx,tsx}",
     "./components/**/*.{js,ts,jsx,tsx}",
@@ -92,4 +92,4 @@ module.exports = withAccountKitUi({
       },
     },
   },
-});
+};
