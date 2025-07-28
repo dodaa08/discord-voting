@@ -240,8 +240,6 @@ const ReputationPage = () => {
     );
   }
 
-  // const { isValidChain } = useAuth();
-  // const { switchChain } = useSwitchChain({ config: wagmiConfig });
   return (
     <div>
       <div className="px-[var(--container-px)]">
@@ -249,30 +247,7 @@ const ReputationPage = () => {
         <UpcomingTokensSection />
         <LeaderboardsPreviewSection />
       </div>
-      {/* <Dialog open={!isValidChain} onOpenChange={() => { }}>
-        <DialogContent
-          className="bg-primary-300 rounded-sm border-white/20 border text-center py-10 px-6 max-w-sm mx-auto"
-          onInteractOutside={(e) => e.preventDefault()}
-          onEscapeKeyDown={(e) => e.preventDefault()}
-        >
-          <h3 className="text-xl font-semibold text-red-400 mb-4">Wrong Network</h3>
-          <p className="text-white/80 text-base">
-            Please switch your chain to Monad Testnet to continue.
-          </p>
-          <button
-            onClick={() => {
-              switchChain({ chainId: monadTestnet.id });
-              toast.success("Switching to Monad Testnet...");
-            }}
-            className="w-full py-[0.7rem] px-[1rem] bg-white/[0.02] hover:bg-white/[0.05] border border-white/[0.06] hover:border-red-500/30 text-white/70 hover:text-red-400 rounded-lg transition-all duration-200 group"
-          >
-            <div className="flex items-center justify-center gap-[0.6rem] text-sm">
-              <Unplug className="w-3.5 h-3.5 group-hover:text-red-400 transition-colors" />
-              <span className="font-medium text-red-400">Switch Chain</span>
-            </div>
-          </button>
-        </DialogContent>
-      </Dialog> */}
+     
 
     </div>
   );

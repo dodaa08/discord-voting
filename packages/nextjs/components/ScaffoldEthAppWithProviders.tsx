@@ -67,7 +67,7 @@ export const ScaffoldEthAppWithProviders = ({ children }: { children: React.Reac
                     }}
                   />
                   <Noise />
-                  {/* <InitAnimations /> */}
+       
                 </TooltipProvider>
               </TourProvider>
             </AuthProvider>
