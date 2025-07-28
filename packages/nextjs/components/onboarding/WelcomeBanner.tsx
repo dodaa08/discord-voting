@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import HoverButton from "../common/HoverButton";
 import { useTour } from "./TourContext";
 import { Sparkles, X } from "lucide-react";
 import { useOnboardingComplete } from "~~/hooks/useOnboardingComplete";
