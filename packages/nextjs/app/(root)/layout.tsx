@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import "@rainbow-me/rainbowkit/styles.css";
 import Footer from "~~/components/Footer";
 import MobileTopbar from "~~/components/MobileTopbar";
 import Topbar from "~~/components/Topbar";

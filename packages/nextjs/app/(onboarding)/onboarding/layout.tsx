@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import type { ReactNode } from "react";
 import { IBM_Plex_Mono, Manrope } from "next/font/google";
 import localFont from "next/font/local";
-import "@rainbow-me/rainbowkit/styles.css";
 import { ThemeProvider } from "~~/components/ThemeProvider";
 import "~~/styles/globals.css";
 
