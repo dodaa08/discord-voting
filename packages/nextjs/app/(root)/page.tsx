@@ -66,16 +66,16 @@ const LeaderboardPosition = ({ user, rank }: { user: LeaderboardUser; rank: numb
       case 1:
         return "mt-0"; // Highest position
       case 2:
-        return "mt-[3rem]"; // Lower than 1st
+        return "mt-[1.5rem] sm:mt-[2rem] lg:mt-[3rem]"; // Lower than 1st
       case 3:
-        return "mt-[4rem]"; // Lowest position
+        return "mt-[2rem] sm:mt-[2.5rem] lg:mt-[4rem]"; // Lowest position
       default:
-        return "mt-[4rem]";
+        return "mt-[2rem] sm:mt-[2.5rem] lg:mt-[4rem]";
     }
   };
 
   const getAvatarSize = (rank: number) => {
-    return rank === 1 ? 112 : 96; // Larger avatar for 1st place
+    return rank === 1 ? 80 : 64; // Responsive avatar sizes - smaller for mobile
   };
 
   return (
@@ -85,18 +85,18 @@ const LeaderboardPosition = ({ user, rank }: { user: LeaderboardUser; rank: numb
       <div className="relative">
         <BlockieAvatar size={getAvatarSize(rank)} address={user.id} />
       </div>
-      <div className="bg-white/5 hover:bg-white/10 transition-colors px-[1.6rem] py-[0.8rem] rounded-full border border-white/10">
-        <p className="text-white font-mono text-sm">{user.displayAddress}</p>
+      <div className="bg-white/5 hover:bg-white/10 transition-colors px-[0.8rem] sm:px-[1.2rem] lg:px-[1.6rem] py-[0.4rem] sm:py-[0.6rem] lg:py-[0.8rem] rounded-full border border-white/10">
+        <p className="text-white font-mono text-xs sm:text-sm">{user.displayAddress}</p>
       </div>
       <div className="flex flex-col gap-[0.8rem] items-center">
         <div className="text-center">
-          <p className={`font-bold text-accent-500 ${rank === 1 ? "text-[2.4rem]" : "text-[2rem]"}`}>
+          <p className={`font-bold text-accent-500 ${rank === 1 ? "text-[1.5rem] sm:text-[2rem] lg:text-[2.4rem]" : "text-[1.3rem] sm:text-[1.8rem] lg:text-[2rem]"}`}>
             {parseFloat(user.reputation).toLocaleString()}
           </p>
-          <p className="text-white/60 text-sm">Reputation</p>
+          <p className="text-white/60 text-xs sm:text-sm">Reputation</p>
         </div>
         <div
-          className={`${rank === 1 ? "w-[4.5rem] h-[4.5rem]" : "w-[4rem] h-[4rem]"} rounded-full grid place-content-center font-bold text-lg ${getRankBadgeStyle(rank)}`}
+          className={`${rank === 1 ? "w-[3rem] h-[3rem] sm:w-[3.5rem] sm:h-[3.5rem] lg:w-[4.5rem] lg:h-[4.5rem]" : "w-[2.5rem] h-[2.5rem] sm:w-[3rem] sm:h-[3rem] lg:w-[4rem] lg:h-[4rem]"} rounded-full grid place-content-center font-bold text-sm sm:text-base lg:text-lg ${getRankBadgeStyle(rank)}`}
         >
           {rank}
         </div>
@@ -181,7 +181,7 @@ const LeaderboardsPreviewSection = () => {
           <Spinner className="w-8 h-8" />
         </div>
       ) : (
-        <div className="flex items-end gap-[3.2rem] justify-center flex-wrap">
+        <div className="flex items-end gap-[1.6rem] sm:gap-[2.4rem] lg:gap-[3.2rem] justify-center flex-wrap max-w-4xl mx-auto">
           {/* Olympic podium order: 2nd, 1st, 3rd */}
           {topUsers.find(user => user.rank === 2) && (
             <LeaderboardPosition
@@ -215,6 +215,31 @@ const LeaderboardsPreviewSection = () => {
 };
 
 const ReputationPage = () => {
+  const [shouldShowPage, setShouldShowPage] = useState(false);
+
+  useEffect(() => {
+    // Check if user has completed onboarding
+    const hasSeenOnboarding = document.cookie.includes("hasSeenOnboarding=true");
+    
+    if (!hasSeenOnboarding) {
+      // Redirect to onboarding if they haven't seen it
+      window.location.href = "/onboarding";
+      return;
+    }
+    
+    // User has seen onboarding, show the main page
+    setShouldShowPage(true);
+  }, []);
+
+  // Don't render anything until we've checked onboarding status
+  if (!shouldShowPage) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Spinner className="w-8 h-8" />
+      </div>
+    );
+  }
+
   // const { isValidChain } = useAuth();
   // const { switchChain } = useSwitchChain({ config: wagmiConfig });
   return (

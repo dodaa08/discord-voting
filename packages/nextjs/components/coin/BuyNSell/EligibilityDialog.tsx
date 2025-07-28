@@ -183,7 +183,7 @@ const EligibilityDialog = ({
                     <span className="text-white/60 text-xs sm:text-sm font-medium uppercase tracking-wider">Not Eligible</span>
                   </div>
                   
-                  <h2 className="text-xl sm:text-2xl font-semibold text-white">Not a Diamond Hands Holder Yet</h2>
+                  <h2 className="text-xl sm:text-2xl font-semibold text-white">Not a Diamond Hands Holder</h2>
                   <p className="text-white/70 text-base sm:text-lg leading-relaxed max-w-md mx-auto px-4 sm:px-0">
                     You haven&apos;t reached diamond hands status yet. Build your reputation through strategic trading to unlock exclusive pre-buy access.
                   </p>
@@ -261,13 +261,8 @@ const EligibilityDialog = ({
             {!isLoading && authenticated && eligibilityState === "eligible" && (
               <div className="text-center space-y-6 sm:space-y-8">
                 {/* Success Icon */}
-                <div className="relative">
-                  <div className="w-20 h-20 sm:w-24 sm:h-24 mx-auto bg-gradient-to-br from-accent-500 to-accent-600 rounded-2xl flex items-center justify-center shadow-lg shadow-accent-500/20">
-                    <Check className="w-10 h-10 sm:w-12 sm:h-12 text-black" />
-                  </div>
-                  <div className="absolute -top-1 -right-1 sm:-top-2 sm:-right-2 w-6 h-6 sm:w-8 sm:h-8 bg-green-500 rounded-full flex items-center justify-center">
-                    <Check className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
-                  </div>
+                <div className="w-20 h-20 sm:w-24 sm:h-24 mx-auto bg-gradient-to-br from-accent-500 to-accent-600 rounded-2xl flex items-center justify-center shadow-lg shadow-accent-500/20">
+                  <Check className="w-10 h-10 sm:w-12 sm:h-12 text-black" />
                 </div>
 
                 {/* Content */}

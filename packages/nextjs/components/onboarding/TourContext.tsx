@@ -78,42 +78,7 @@ export const TourProvider: React.FC<TourProviderProps> = ({ children }) => {
     }
   }, []);
 
-  // Auto-start tour for users who completed onboarding and are on platform pages
-  useEffect(() => {
-    const hasCompletedOnboarding = document.cookie.includes("hasSeenOnboarding=true");
-    const hasSeenWelcome = localStorage.getItem("cult-welcome-banner-seen");
-    const hasTriggeredAutoConnect = localStorage.getItem("cult-auto-wallet-connect-triggered");
-    const isOnPlatformPage =
-      typeof window !== "undefined" &&
-      window.location.pathname.startsWith("/") &&
-      !window.location.pathname.includes("/onboarding");
-
-    // Only auto-start if:
-    // 1. User completed the 3-screen onboarding
-    // 2. They're on a platform page (not onboarding)
-    // 3. It's their first visit to the platform
-    // 4. They haven't completed the tour
-    // 5. They haven't seen the welcome banner (fallback)
-    // 6. Auto wallet connect has been triggered (so they've had a chance to connect)
-    if (
-      hasCompletedOnboarding &&
-      isOnPlatformPage &&
-      tourState.isFirstVisit &&
-      !tourState.hasCompletedTour &&
-      !hasSeenWelcome &&
-      hasTriggeredAutoConnect
-    ) {
-      // Longer delay to let wallet connection dialog show first, then welcome banner
-      const timer = setTimeout(() => {
-        // Double-check they haven't dismissed the banner or started tour manually
-        const currentWelcomeState = localStorage.getItem("cult-welcome-banner-seen");
-        if (!currentWelcomeState) {
-          startTour();
-        }
-      }, 8000); // 8 seconds to give time for wallet connection + welcome banner interaction
-      return () => clearTimeout(timer);
-    }
-  }, [tourState.isFirstVisit, tourState.hasCompletedTour]);
+  // Removed auto-start tour logic - tour only starts from welcome banner or manual trigger
 
   const saveTourState = (newState: Partial<TourState>) => {
     const updatedState = { ...tourState, ...newState };
@@ -142,8 +107,9 @@ export const TourProvider: React.FC<TourProviderProps> = ({ children }) => {
       isFirstVisit: false,
     });
 
-    // Also mark welcome banner as seen if user skips tour
+    // Mark welcome banner as seen and prevent any future tour prompts
     localStorage.setItem("cult-welcome-banner-seen", "true");
+    localStorage.setItem("cult-tour-dismissed", "true");
   };
 
   const restartTour = () => {
@@ -168,8 +134,9 @@ export const TourProvider: React.FC<TourProviderProps> = ({ children }) => {
       isFirstVisit: false,
     });
 
-    // Also mark welcome banner as seen if user completes tour
+    // Mark welcome banner as seen and tour as completed
     localStorage.setItem("cult-welcome-banner-seen", "true");
+    localStorage.setItem("cult-tour-dismissed", "true");
   };
 
   return (

@@ -168,25 +168,25 @@ const GuideTab = () => {
             filter: 'blur(1px)'
           }} />
 
-        <div className="relative p-6">
+        <div className="relative p-4 sm:p-6">
           {/* Compact header */}
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg flex items-center justify-center"
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center flex-shrink-0"
                 style={{ backgroundColor: `${metric.color}20` }}>
-                <IconComponent className="w-5 h-5" style={{ color: metric.color }} />
+                <IconComponent className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: metric.color }} />
               </div>
-              <div>
-                <h3 className="font-semibold text-white text-base leading-tight">
+              <div className="min-w-0 flex-1">
+                <h3 className="font-semibold text-white text-sm sm:text-base leading-tight">
                   {metric.metric}
                 </h3>
-                <div className={`inline-flex items-center gap-1 mt-1 text-sm font-medium px-2 py-0.5 rounded-full ${metric.impact === "High"
+                <div className={`inline-flex items-center gap-1 mt-1 text-xs sm:text-sm font-medium px-2 py-0.5 rounded-full ${metric.impact === "High"
                   ? "bg-orange-500/10 text-orange-400"
                   : metric.impact === "Medium"
                     ? "bg-yellow-500/10 text-yellow-400"
                     : "bg-blue-500/10 text-blue-400"
                   }`}>
-                  <div className={`w-1.5 h-1.5 rounded-full ${metric.impact === "High" ? "bg-orange-400" :
+                  <div className={`w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full ${metric.impact === "High" ? "bg-orange-400" :
                     metric.impact === "Medium" ? "bg-yellow-400" : "bg-blue-400"
                     }`} />
                   {metric.impact} Impact
@@ -196,7 +196,7 @@ const GuideTab = () => {
           </div>
 
           {/* Description */}
-          <p className="text-white/60 text-base leading-relaxed mb-4">
+          <p className="text-white/60 text-sm sm:text-base leading-relaxed mb-4">
             {metric.description}
           </p>
 
@@ -266,7 +266,7 @@ const GuideTab = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8 max-w-7xl mx-auto">
             {OnboardingFlow.map((phase, index) => {
               const IconComponent = phase.icon;
               const isActive = phase.status === "active";
@@ -340,15 +340,15 @@ const GuideTab = () => {
             </p>
           </div>
 
-          {/* Compact grid with better spacing - centered bottom row */}
-          <div className="max-w-6xl mx-auto">
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {/* Responsive grid with better spacing */}
+          <div className="max-w-6xl mx-auto px-4 sm:px-0">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {ReputationMetrics.slice(0, 3).map((metric) => (
                 <MetricCard key={metric.id} metric={metric} />
               ))}
             </div>
             {ReputationMetrics.length > 3 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 max-w-2xl mx-auto">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mt-4 sm:mt-6 max-w-2xl mx-auto">
                 {ReputationMetrics.slice(3).map((metric) => (
                   <MetricCard key={metric.id} metric={metric} />
                 ))}
@@ -359,31 +359,31 @@ const GuideTab = () => {
 
 
           {/* Real-time Analysis */}
-          <div className="mt-8 sm:mt-12 p-4 sm:p-6 lg:p-10 bg-gradient-to-r from-white/[0.02] to-white/[0.04] border border-white/[0.08] rounded-lg text-center">
+          <div className="mt-8 sm:mt-12 p-4 sm:p-6 lg:p-10 bg-gradient-to-r from-white/[0.02] to-white/[0.04] border border-white/[0.08] rounded-lg text-center max-w-5xl mx-auto">
             <div className="flex flex-col items-center">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 bg-accent-500/10 rounded-lg flex items-center justify-center mb-4 sm:mb-6">
-                <Activity className="w-8 h-8 sm:w-10 sm:h-10 text-accent-500" />
+              <div className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 bg-accent-500/10 rounded-lg flex items-center justify-center mb-4 sm:mb-6">
+                <Activity className="w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 text-accent-500" />
               </div>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 mb-4">
-                <h3 className="font-medium text-white text-xl sm:text-2xl lg:text-[2rem] text-center">Real-time Analysis Engine</h3>
-                <div className="w-3 h-3 sm:w-4 sm:h-4 bg-accent-500 rounded-full animate-pulse" />
+                <h3 className="font-medium text-white text-lg sm:text-xl lg:text-2xl text-center">Real-time Analysis Engine</h3>
+                <div className="w-2 h-2 sm:w-3 sm:h-3 lg:w-4 lg:h-4 bg-accent-500 rounded-full animate-pulse" />
               </div>
-              <p className="text-white/60 text-sm sm:text-base lg:text-[1.5rem] leading-relaxed mb-6 sm:mb-8 max-w-4xl px-2 sm:px-0">
+              <p className="text-white/60 text-sm sm:text-base lg:text-lg leading-relaxed mb-6 sm:mb-8 max-w-3xl px-2 sm:px-0">
                 Smart algorithms track your trading behavior to identify thoughtful trading.
                 The system rewards diamond hand holders and penalizes short-term flippers.
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 text-center w-full max-w-2xl sm:max-w-none">
-                <div className="p-4 sm:p-6 bg-white/[0.02] rounded-lg">
-                  <div className="text-white font-mono text-xl sm:text-2xl lg:text-[2rem] mb-1 sm:mb-2">24/7</div>
-                  <div className="text-white/50 text-sm sm:text-base lg:text-[1.3rem]">Monitoring</div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 text-center w-full max-w-2xl">
+                <div className="p-3 sm:p-4 lg:p-6 bg-white/[0.02] rounded-lg">
+                  <div className="text-white font-mono text-lg sm:text-xl lg:text-2xl mb-1 sm:mb-2">24/7</div>
+                  <div className="text-white/50 text-xs sm:text-sm lg:text-base">Monitoring</div>
                 </div>
-                <div className="p-4 sm:p-6 bg-white/[0.02] rounded-lg">
-                  <div className="text-white font-mono text-xl sm:text-2xl lg:text-[2rem] mb-1 sm:mb-2">5</div>
-                  <div className="text-white/50 text-sm sm:text-base lg:text-[1.3rem]">Factors</div>
+                <div className="p-3 sm:p-4 lg:p-6 bg-white/[0.02] rounded-lg">
+                  <div className="text-white font-mono text-lg sm:text-xl lg:text-2xl mb-1 sm:mb-2">5</div>
+                  <div className="text-white/50 text-xs sm:text-sm lg:text-base">Factors</div>
                 </div>
-                <div className="p-4 sm:p-6 bg-white/[0.02] rounded-lg">
-                  <div className="text-white font-mono text-xl sm:text-2xl lg:text-[2rem] mb-1 sm:mb-2">💎</div>
-                  <div className="text-white/50 text-sm sm:text-base lg:text-[1.3rem]">Diamond Status</div>
+                <div className="p-3 sm:p-4 lg:p-6 bg-white/[0.02] rounded-lg">
+                  <div className="text-white font-mono text-lg sm:text-xl lg:text-2xl mb-1 sm:mb-2">💎</div>
+                  <div className="text-white/50 text-xs sm:text-sm lg:text-base">Diamond Status</div>
                 </div>
               </div>
             </div>

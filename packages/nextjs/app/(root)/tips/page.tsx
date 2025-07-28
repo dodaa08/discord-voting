@@ -15,11 +15,11 @@ const TipsPage = () => {
             <span className="text-accent-500 font-medium text-sm">Coming Soon</span>
           </div>
 
-          <h1 className="text-[3rem] sm:text-[4rem] font-bold text-white mb-4">Cult Trade</h1>
+          <h1 className="text-[2rem] sm:text-[3rem] lg:text-[4rem] font-bold text-white mb-4">Cult Trade</h1>
 
-          <p className="text-[1.2rem] text-white/70 max-w-2xl mx-auto leading-relaxed">
-            You're using our <span className="text-accent-500 font-semibold">reputation engine</span> with limited token launches. <br />
-            Soon, we're unlocking permissionless token creation with bonding curves <br />
+          <p className="text-[1rem] sm:text-[1.1rem] lg:text-[1.2rem] text-white/70 max-w-2xl mx-auto leading-relaxed px-4 sm:px-0">
+            You're using our <span className="text-accent-500 font-semibold">reputation engine</span> with limited token launches. <br className="hidden sm:block" />
+            Soon, we're unlocking permissionless token creation with bonding curves <br className="hidden sm:block" />
             and powerful features designed for users and communities.
           </p>
         </div>
@@ -48,15 +48,15 @@ const TipsPage = () => {
         </div>
 
         {/* Call to Action */}
-        <div className="text-center">
-          <div className="bg-gradient-to-r from-white/5 to-accent-500/5 border border-white/10 rounded-xl p-12">
+        <div className="text-center px-4 sm:px-0">
+          <div className="bg-gradient-to-r from-white/5 to-accent-500/5 border border-white/10 rounded-xl p-6 sm:p-8 lg:p-12">
             <div className="max-w-md mx-auto">
-              <div className="inline-flex items-center gap-3 bg-accent-500/10 border border-accent-500/20 rounded-full px-8 py-4 mb-6">
-                <div className="w-3 h-3 bg-accent-500 rounded-full animate-pulse"></div>
-                <span className="text-accent-500 font-semibold text-lg">Stay tuned for updates</span>
+              <div className="inline-flex items-center gap-2 sm:gap-3 bg-accent-500/10 border border-accent-500/20 rounded-full px-4 sm:px-6 lg:px-8 py-2 sm:py-3 lg:py-4 mb-4 sm:mb-6">
+                <div className="w-2 h-2 sm:w-3 sm:h-3 bg-accent-500 rounded-full animate-pulse"></div>
+                <span className="text-accent-500 font-semibold text-sm sm:text-base lg:text-lg">Stay tuned for updates</span>
               </div>
 
-              <p className="text-white/60 text-lg leading-relaxed">
+              <p className="text-white/60 text-sm sm:text-base lg:text-lg leading-relaxed">
                 Keep building your reputation to get early access to the full platform
               </p>
             </div>

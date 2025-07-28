@@ -9,13 +9,8 @@ const EligibilityPreview = () => {
   const PrebuyEligibleState = () => (
     <div className="text-center space-y-6 sm:space-y-8">
       {/* Success Icon */}
-      <div className="relative">
-        <div className="w-20 h-20 sm:w-24 sm:h-24 mx-auto bg-gradient-to-br from-accent-500 to-accent-600 rounded-2xl flex items-center justify-center shadow-lg shadow-accent-500/20">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 text-black text-2xl font-bold">✓</div>
-        </div>
-        <div className="absolute -top-1 -right-1 sm:-top-2 sm:-right-2 w-6 h-6 sm:w-8 sm:h-8 bg-green-500 rounded-full flex items-center justify-center">
-          <div className="w-3 h-3 sm:w-4 sm:h-4 text-white text-xs font-bold">✓</div>
-        </div>
+      <div className="w-20 h-20 sm:w-24 sm:h-24 mx-auto bg-gradient-to-br from-accent-500 to-accent-600 rounded-2xl flex items-center justify-center shadow-lg shadow-accent-500/20">
+        <div className="w-10 h-10 sm:w-12 sm:h-12 text-black text-2xl font-bold">✓</div>
       </div>
 
       {/* Content */}
@@ -236,13 +231,8 @@ const EligibilityPreview = () => {
   const EligibleState = () => (
     <div className="text-center space-y-6 sm:space-y-8">
       {/* Success Icon */}
-      <div className="relative">
-        <div className="w-20 h-20 sm:w-24 sm:h-24 mx-auto bg-gradient-to-br from-accent-500 to-accent-600 rounded-2xl flex items-center justify-center shadow-lg shadow-accent-500/20">
-          <Check className="w-10 h-10 sm:w-12 sm:h-12 text-black" />
-        </div>
-        <div className="absolute -top-1 -right-1 sm:-top-2 sm:-right-2 w-6 h-6 sm:w-8 sm:h-8 bg-green-500 rounded-full flex items-center justify-center">
-          <Check className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
-        </div>
+      <div className="w-20 h-20 sm:w-24 sm:h-24 mx-auto bg-gradient-to-br from-accent-500 to-accent-600 rounded-2xl flex items-center justify-center shadow-lg shadow-accent-500/20">
+        <Check className="w-10 h-10 sm:w-12 sm:h-12 text-black" />
       </div>
 
       {/* Content */}

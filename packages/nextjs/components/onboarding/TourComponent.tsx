@@ -3,21 +3,35 @@
 import React, { useEffect } from "react";
 import { useTour } from "./TourContext";
 import { tourSteps, tourStyles } from "./TourSteps";
-import Joyride, { CallBackProps, EVENTS, STATUS } from "react-joyride";
+import Joyride, { CallBackProps, EVENTS, STATUS, ACTIONS } from "react-joyride";
 
 const TourComponent: React.FC = () => {
   const { tourState, setTourStep, completeTour, skipTour } = useTour();
 
   const handleJoyrideCallback = (data: CallBackProps) => {
-    const { status, type, index } = data;
+    const { status, type, index, action } = data;
+
+    // Debug logging to understand what's happening
+    console.log('Tour callback:', { status, type, index, action });
 
     if (type === EVENTS.STEP_AFTER) {
       setTourStep(index + 1);
     }
 
-    if (status === STATUS.FINISHED || status === STATUS.SKIPPED) {
-      completeTour();
+    // Handle all ways the tour can end - treat them all as dismissals to prevent green dots
+    if (status === STATUS.FINISHED) {
+      completeTour(); // Only completed tours get the "completed" treatment
+    } else if (status === STATUS.SKIPPED) {
+      skipTour(); // Skip button clicked
+    } else if (action === ACTIONS.CLOSE) {
+      skipTour(); // Close button (X) clicked
+    } else if (status === STATUS.ERROR) {
+      console.warn('Tour error:', data);
+      skipTour(); // Handle errors
     }
+    
+    // Don't handle TARGET_NOT_FOUND here as it's part of normal tour flow
+    // React Joyride will handle missing targets gracefully
 
     // Handle special navigation steps
     if (index === 6 && type === EVENTS.STEP_AFTER) {
@@ -25,6 +39,8 @@ const TourComponent: React.FC = () => {
       // This would be handled by your routing system
     }
   };
+
+  // Removed aggressive unmount cleanup that was interfering with normal tour flow
 
   // Add CSS classes to elements for tour targeting
   useEffect(() => {
@@ -138,6 +154,9 @@ const TourComponent: React.FC = () => {
       scrollToFirstStep={true}
       scrollOffset={100}
       spotlightPadding={4}
+      debug={false}
+      disableCloseOnEsc={false}
+      disableOverlay={false}
     />
   );
 };

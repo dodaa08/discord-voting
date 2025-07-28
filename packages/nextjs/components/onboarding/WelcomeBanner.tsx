@@ -16,6 +16,8 @@ const WelcomeBanner: React.FC = () => {
     const hasSeenWelcome = localStorage.getItem("cult-welcome-banner-seen");
     const hasCompletedTour = localStorage.getItem("cult-tour-state");
 
+    // Only show if user just completed onboarding and hasn't seen welcome banner or completed tour
+    // Note: We don't check tourDismissed here because that would prevent new users from seeing the welcome banner
     if (justCompletedOnboarding && !hasSeenWelcome && !hasCompletedTour) {
       // Small delay to let page load and feel natural
       const timer = setTimeout(() => {
@@ -30,6 +32,7 @@ const WelcomeBanner: React.FC = () => {
     setTimeout(() => {
       setIsVisible(false);
       localStorage.setItem("cult-welcome-banner-seen", "true");
+      localStorage.setItem("cult-tour-dismissed", "true"); // Prevent any future tour prompts
     }, 300);
   };
 
