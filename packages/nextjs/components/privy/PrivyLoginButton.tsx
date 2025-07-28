@@ -7,19 +7,17 @@ import CopyAddressToClipboard from "../common/CopyAddressToClipboard";
 import { usePrivy } from "@privy-io/react-auth";
 import { ChevronDown, Unplug, UserRound } from "lucide-react";
 import { monadTestnet } from "viem/chains";
-import { useBalance, useSwitchChain } from "wagmi";
-import { wagmiConfig } from "~~/services/web3/wagmiConfig";
+import { usePrivyBalance } from "~~/hooks/scaffold-eth/usePrivyBalance";
+import { usePrivyChainSwitch } from "~~/hooks/scaffold-eth/usePrivyChainSwitch";
 import { useAuth } from "../AuthProvider";
 
 export const PrivyLoginButton = () => {
   const { ready, authenticated, logout, user } = usePrivy();
   const { isValidChain } = useAuth();
   const address = user?.wallet?.address as `0x${string}`;
-  const { data: balance } = useBalance({
-    address,
-  });
+  const { data: balance } = usePrivyBalance(address);
 
-  const { switchChain } = useSwitchChain({ config: wagmiConfig });
+  const { switchToMonadTestnet } = usePrivyChainSwitch();
 
 
   const truncated = address ? `${address.slice(0, 6)}...${address.slice(-4)}` : "No wallet connected";
@@ -138,7 +136,7 @@ export const PrivyLoginButton = () => {
             {/* Switch Chain Button (if needed) */}
             {!isValidChain && (
               <button
-                onClick={() => switchChain({ chainId: monadTestnet.id })}
+                onClick={() => switchToMonadTestnet()}
                 className="w-full py-2.5 sm:py-3 px-3 sm:px-4 bg-gradient-to-r from-amber-500/10 to-orange-500/10 hover:from-amber-500/20 hover:to-orange-500/20 border border-amber-500/30 hover:border-amber-400/50 text-amber-300 hover:text-amber-200 rounded-lg sm:rounded-xl transition-all duration-300 group shadow-lg hover:shadow-amber-500/10"
               >
                 <div className="flex items-center justify-center gap-2 sm:gap-2.5 text-xs sm:text-sm font-semibold">

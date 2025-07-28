@@ -1,7 +1,8 @@
 import { getPublicClient } from "@wagmi/core";
 import { Hash, SendTransactionParameters, TransactionReceipt, WalletClient } from "viem";
-import { Config, useWalletClient } from "wagmi";
+import { Config } from "wagmi";
 import { SendTransactionMutate } from "wagmi/query";
+import { usePrivyWalletClient } from "./usePrivyWalletClient";
 import { wagmiConfig } from "~~/services/web3/wagmiConfig";
 import { getBlockExplorerTxLink, getParsedError, notification } from "~~/utils/scaffold-eth";
 import { TransactorFuncOptions } from "~~/utils/scaffold-eth/contract";
@@ -49,11 +50,11 @@ const TxnNotification = ({
 
 /**
  * Runs Transaction passed in to returned function showing UI feedback.
- * @param _walletClient - Optional wallet client to use. If not provided, will use the one from useWalletClient.
+ * @param _walletClient - Optional wallet client to use. If not provided, will use the one from Privy.
  * @returns function that takes in transaction function as callback, shows UI feedback for transaction and returns a promise of the transaction hash
  */
 export const useTransactor = (_walletClient?: WalletClient): TransactionFunc => {
-  const { data: walletData } = useWalletClient();
+  const { data: walletData } = usePrivyWalletClient();
 
   const walletClient = _walletClient ?? walletData;
 

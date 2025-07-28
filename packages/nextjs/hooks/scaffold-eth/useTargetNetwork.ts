@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from "react";
-import { useAccount } from "wagmi";
+import { usePrivyAccount } from "./usePrivyAccount";
 import scaffoldConfig from "~~/scaffold.config";
 import { useGlobalState } from "~~/services/store/store";
 import { ChainWithAttributes } from "~~/utils/scaffold-eth";
@@ -7,9 +7,10 @@ import { NETWORKS_EXTRA_DATA } from "~~/utils/scaffold-eth";
 
 /**
  * Retrieves the connected wallet's network from scaffold.config or defaults to the 0th network in the list if the wallet is not connected.
+ * Updated to use Privy authentication instead of wagmi.
  */
 export function useTargetNetwork(): { targetNetwork: ChainWithAttributes } {
-  const { chain } = useAccount();
+  const { chain } = usePrivyAccount();
   const targetNetwork = useGlobalState(({ targetNetwork }) => targetNetwork);
   const setTargetNetwork = useGlobalState(({ setTargetNetwork }) => setTargetNetwork);
 
