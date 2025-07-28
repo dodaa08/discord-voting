@@ -11,7 +11,7 @@ interface AirdropClaimDialogProps {
   airdropAddress: `0x${string}`;
 }
 
-const AirdropClaimDialog = ({ isOpen, onOpenChange, tokenAddress, airdropAddress }: AirdropClaimDialogProps) => {
+const AirdropClaimDialog = ({ isOpen, onOpenChange }: AirdropClaimDialogProps) => {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="bg-primary-300 rounded-sm border-white/20 pt-[2.4rem] border w-[90vw] sm:w-auto min-w-[300px] mx-auto">

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import AirdropClaimDialog from "./AirdropClaimDialog";
 import PrebuyDialog from "./PrebuyDialog";
 import { usePrivy } from "@privy-io/react-auth";
 import { useQuery } from "@tanstack/react-query";

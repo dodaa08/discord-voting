@@ -14,7 +14,7 @@ import { fetchAirdrop } from "~~/graphql/graphQlClient2";
 import { useTokenStore } from "~~/stores/tokenStore";
 
 function AirdropSection() {
-  const { subgraphData, isLoading, metadata, tokenAddress } = useTokenStore();
+  const {  isLoading, metadata, tokenAddress } = useTokenStore();
 
   // Hardcoded mapping of token addresses to their airdrop contracts
   const getAirdropAddress = (tokenAddr: string): `0x${string}` => {
