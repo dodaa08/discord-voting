@@ -218,17 +218,29 @@ const ReputationPage = () => {
   const [shouldShowPage, setShouldShowPage] = useState(false);
 
   useEffect(() => {
-    // Check if user has completed onboarding
-    const hasSeenOnboarding = document.cookie.includes("hasSeenOnboarding=true");
-    
-    if (!hasSeenOnboarding) {
-      // Redirect to onboarding if they haven't seen it
-      window.location.href = "/onboarding";
-      return;
-    }
-    
-    // User has seen onboarding, show the main page
-    setShouldShowPage(true);
+    const checkOnboardingStatus = () => {
+      try {
+        // Check if user has completed onboarding
+        const hasSeenOnboarding = document.cookie.includes("hasSeenOnboarding=true");
+        
+        if (!hasSeenOnboarding) {
+          // Use Next.js router instead of window.location for better handling
+          window.location.replace("/onboarding");
+          return;
+        }
+        
+        // User has seen onboarding, show the main page
+        setShouldShowPage(true);
+      } catch (error) {
+        console.error("Error checking onboarding status:", error);
+        // If there's an error, default to showing onboarding
+        window.location.replace("/onboarding");
+      }
+    };
+
+    // Add a small delay to ensure proper hydration, especially on mobile
+    const timer = setTimeout(checkOnboardingStatus, 50);
+    return () => clearTimeout(timer);
   }, []);
 
   // Don't render anything until we've checked onboarding status

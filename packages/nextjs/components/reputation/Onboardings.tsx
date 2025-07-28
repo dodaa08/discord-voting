@@ -4,58 +4,7 @@ import React, { useEffect, useState } from "react";
 import Onboarding from "./Onboarding";
 import { useRouter } from "next-nprogress-bar";
 
-// Mobile detection utility
-const isMobileDevice = () => {
-  if (typeof window === "undefined") return false;
-  return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 768;
-};
-
-// Mobile Coming Soon Component
-const MobileComingSoon = () => (
-  <div className="min-h-screen bg-primary-500 flex items-center justify-center px-6 py-8">
-    <div className="max-w-md mx-auto text-center space-y-8">
-      {/* Icon */}
-      <div className="w-20 h-20 mx-auto bg-accent-500/10 border border-accent-500/30 rounded-2xl flex items-center justify-center">
-        <svg
-          className="w-10 h-10 text-accent-500"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"
-          />
-        </svg>
-      </div>
-
-      {/* Content */}
-      <div className="space-y-4">
-        <h1 className="text-2xl font-bold text-white">Mobile Version Coming Soon</h1>
-        <p className="text-white/70 text-base leading-relaxed">
-          We're working hard to bring you an optimized mobile experience. The mobile version of CULT will be available very soon.
-        </p>
-        <p className="text-white/60 text-sm">
-          For the best experience, please visit us on desktop.
-        </p>
-      </div>
-
-      {/* Info Section */}
-      <div className="bg-white/5 border border-white/10 rounded-lg p-4">
-        <p className="text-white/80 text-sm font-medium mb-2">Coming Features:</p>
-        <ul className="text-white/60 text-xs space-y-1">
-          <li>• Optimized mobile interface</li>
-          <li>• Touch-friendly trading</li>
-          <li>• Mobile wallet integration</li>
-          <li>• Responsive token charts</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-);
+// Mobile coming soon removed - mobile is now fully supported
 
 const ONBOARDINGS = [
   {
@@ -83,20 +32,32 @@ const Onboardings = () => {
   const [currentStep, setCurrentStep] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
-  const [showMobileMessage, setShowMobileMessage] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Detect mobile device
-    setIsMobile(isMobileDevice());
-    
-    // Check if onboarding cookie exists
-    const hasSeen = document.cookie.includes("hasSeenOnboarding=true");
-    if (!hasSeen) {
-      setShowOnboarding(true);
-    } else {
-      router.push("/"); // Already seen onboarding
-    }
+    // Add a small delay to ensure proper hydration
+    const checkOnboarding = () => {
+      try {
+        // Check if onboarding cookie exists
+        const hasSeen = document.cookie.includes("hasSeenOnboarding=true");
+        if (!hasSeen) {
+          setShowOnboarding(true);
+        } else {
+          // Use replace instead of push to avoid back button issues
+          window.location.replace("/");
+        }
+      } catch (error) {
+        console.error("Error checking onboarding status:", error);
+        // Default to showing onboarding if there's an error
+        setShowOnboarding(true);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    // Small delay to ensure proper hydration on mobile
+    const timer = setTimeout(checkOnboarding, 150);
+    return () => clearTimeout(timer);
   }, [router]);
 
   const activeOnboarding = ONBOARDINGS[currentStep];
@@ -106,14 +67,9 @@ const Onboardings = () => {
       // ✅ Set cookie
       document.cookie = "hasSeenOnboarding=true; path=/; max-age=31536000"; // 1 year
       
-      // Check if mobile - show mobile message instead of redirecting
-      if (isMobile) {
-        setShowOnboarding(false);
-        setShowMobileMessage(true);
-        return;
-      }
-      
-      router.push("/");
+      // Redirect to main platform (mobile is now fully supported)
+      // Use replace to avoid back button issues
+      window.location.replace("/");
       return;
     }
 
@@ -125,9 +81,31 @@ const Onboardings = () => {
     }, 100); // match any CSS transitions
   };
 
+  // Show loading state while checking onboarding status
+  if (isLoading) {
+    return (
+      <div className="min-h-screen w-full bg-primary-800 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-8 h-8 border-2 border-accent-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-white/60 text-sm">Checking onboarding status...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // If not showing onboarding and not loading, something went wrong
+  if (!showOnboarding && !isLoading) {
+    return (
+      <div className="min-h-screen w-full bg-primary-800 flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-white/60 text-sm">Redirecting...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div>
-      {showMobileMessage && <MobileComingSoon />}
       {showOnboarding && (
         <Onboarding
           handleNextStep={handleNextStep}
