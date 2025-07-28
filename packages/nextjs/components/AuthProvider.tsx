@@ -6,18 +6,14 @@ import { usePrivy, useWallets } from "@privy-io/react-auth";
 import { monadTestnet } from "viem/chains";
 
 type AuthContextType = {
-  isNewUser: boolean;
   user: any;
   ready: boolean;
-  isLoading: boolean;
   isValidChain: boolean;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [isNewUser, setIsNewUser] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const [isValidChain, setIsValidChain] = useState(false);
 
   const { ready, user, logout } = usePrivy();
@@ -39,10 +35,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const accounts: string[] = await provider.request({ method: "eth_accounts" });
         const chainIdHex: string = await provider.request({ method: "eth_chainId" });
         const chainId = parseInt(chainIdHex, 16);
-        console.log("Current chain ID:", chainId);
-        console.log(monadTestnet.id, "Monad Testnet ID");
+
+
         if (chainId !== monadTestnet.id) {
-          console.log("Switching to Monad Testnet");
           await desiredWallet.switchChain(monadTestnet.id);
         }
         if ((!accounts || accounts.length === 0) && user) {
@@ -63,7 +58,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         provider.on("accountsChanged", handleAccountsChanged);
         provider.on("chainChanged", handleChainChanged);
       } catch (err) {
-        console.error("checkChainAndAccount error", err);
         router.replace("/onboarding");
       }
     };
@@ -97,10 +91,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   return (
     <AuthContext.Provider
       value={{
-        isNewUser,
         user,
         ready,
-        isLoading,
         isValidChain,
       }}
     >

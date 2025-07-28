@@ -13,11 +13,9 @@ import { Button } from "~~/components/common/button";
 import { cn, formatWeiValues } from "~~/lib/utils";
 import { useTokenStore } from "~~/stores/tokenStore";
 import { CultToken, TokenMetadata, TradeOptions } from "~~/types/types";
-import { useAuth } from "~~/components/AuthProvider";
 import { useMarketCap } from "~~/hooks/useMarketCap";
 import { Globe } from "lucide-react";
 import { XIcon } from "~~/icons/socials";
-const MINIMUM_MARKETCAP_USD = 100000;
 
 const CoinCard = ({ className, stage, token }: { className?: string; stage: "Prebuy" | "Live"; token: CultToken }) => {
   const containerRef = useRef<HTMLElement>(null);
@@ -51,7 +49,7 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
 
   // Timer state for pre-buy phase countdown
   const [timeRemaining, setTimeRemaining] = useState(calculateTimeRemaining);
-  const { isValidchain } = useAuth();
+
   useEffect(() => {
     if (!isPreBuyPhase) return;
 
