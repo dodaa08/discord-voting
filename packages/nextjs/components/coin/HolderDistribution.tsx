@@ -4,12 +4,12 @@ import { useState } from "react";
 import CopyAddressToClipboard from "../common/CopyAddressToClipboard";
 import Pagination from "../common/Pagination";
 import { Spinner } from "../common/Spinner";
-import { Address } from "../scaffold-eth";
+
 import { useQuery } from "@tanstack/react-query";
-import { Address as AddressType, formatEther } from "viem";
+
 import Table, { TableColumnInterface, TableValueInterface } from "~~/components/common/Table";
-import { fetchHolderDistribution, fetchTopHolders } from "~~/graphql/graphQlClient2";
-import { UserIcon } from "~~/icons/symbols";
+import { fetchHolderDistribution } from "~~/graphql/graphQlClient2";
+
 import { useTokenStore } from "~~/stores/tokenStore";
 
 export enum ColumnType {

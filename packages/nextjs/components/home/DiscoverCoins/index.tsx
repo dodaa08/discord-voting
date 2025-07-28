@@ -2,13 +2,12 @@
 
 import React, { useEffect, useState } from "react";
 import CoinCard from "./CoinCard";
-import DiscoverFilters from "./Filters";
 import LoadMoreButton from "./LoadMoreButton";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { ArrowUpIcon } from "lucide-react";
 import HoverButton from "~~/components/common/HoverButton";
 import { fetchDiscoverTokenData } from "~~/graphql/graphQlClient2";
-import { RefreshIcon, SettingsIcon } from "~~/icons/actions";
+import {  SettingsIcon } from "~~/icons/actions";
 import { cn } from "~~/lib/utils";
 import { CultTokensResponse } from "~~/types/types";
 
