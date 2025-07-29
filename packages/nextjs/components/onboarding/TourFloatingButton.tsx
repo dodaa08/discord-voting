@@ -66,7 +66,7 @@ const TourFloatingButton: React.FC = () => {
   }
 
   return (
-    <div className="fixed bottom-6 left-6 z-50 sm:bottom-6 sm:left-6">
+    <div className="fixed bottom-6 left-6 z-50 sm:bottom-6 sm:left-6 hidden sm:block">
       <button
         onClick={handleStartTour}
         className={`group relative bg-gradient-to-br from-accent-500 to-accent-600 hover:from-accent-400 hover:to-accent-500 text-black font-semibold px-3 py-2 sm:px-4 sm:py-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 flex items-center gap-1 sm:gap-2 ${

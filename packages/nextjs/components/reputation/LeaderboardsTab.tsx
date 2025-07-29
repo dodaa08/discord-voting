@@ -39,7 +39,9 @@ const POSITION_COLUMN: TableColumnInterface = {
     else if (value === 3) bgClass = "bg-yellow-500 text-black font-semibold";
 
     return (
-      <div className={`size-[1.4rem] sm:size-[3rem] rounded-full grid place-content-center ${bgClass}`}>{value}</div>
+      <div className={`size-6 sm:size-[3rem] rounded-full grid place-content-center text-xs sm:text-base ${bgClass}`}>
+        {value}
+      </div>
     );
   },
 };
@@ -72,10 +74,16 @@ const PERCENTAGE_COLUMN: TableColumnInterface = {
       className = "font-semibold text-yellow-500 bg-yellow-900/50 border border-yellow-500";
     }
 
+    // Format large numbers for mobile display
+    const numericValue = parseFloat(value);
+    const displayValue = numericValue >= 1000 
+      ? numericValue.toLocaleString() 
+      : value;
+
     return (
-      <p className={`sm:px-[1.6rem] px-[0.8rem] inline-block rounded-full py-[0.4rem] sm:py-[0.6rem] ${className}`}>
-        {value}
-      </p>
+      <div className={`px-2 sm:px-[1.6rem] inline-block rounded-full py-1 sm:py-[0.6rem] text-xs sm:text-base ${className}`}>
+        <span className="whitespace-nowrap">{displayValue}</span>
+      </div>
     );
   },
 };
@@ -261,34 +269,34 @@ const LeaderboardsTab = () => {
         searchTerm={lastSearchTerm}
       />
 
-      <div className="w-auto sm:w-[960px] mx-auto px-[1.6rem]">
-        <div className="text-center mb-[3.2rem]">
-          <h2 className="font-bold text-[2.4rem] sm:text-[3.2rem] mb-2">
+      <div className="w-full max-w-[960px] mx-auto px-3 sm:px-[1.6rem]">
+        <div className="text-center mb-6 sm:mb-[3.2rem]">
+          <h2 className="font-bold text-[1.8rem] sm:text-[2.4rem] lg:text-[3.2rem] mb-2">
             <span>Leaderboard</span>
           </h2>
           {!loadingLeaderboard && leaderboardData.length > 0 && (
-            <p className="text-white/60 text-[1.2rem]">
+            <p className="text-white/60 text-[1rem] sm:text-[1.2rem]">
               Be in top 1000 to make it to the diamond hands list
             </p>
           )}
         </div>
 
         {/* Search Form */}
-        <div className="mb-[2rem]">
+        <div className="mb-4 sm:mb-[2rem]">
           <form onSubmit={handleSearch} className="flex items-center">
             <div className="relative flex-grow">
               <input
                 type="text"
                 value={searchAddress}
                 onChange={e => setSearchAddress(e.target.value)}
-                placeholder="0x464122290781c576BFEffadF401D5eBe426DF470"
-                className="w-full bg-[#1a1a1a] border border-[#333] rounded-l-md px-[1.2rem] py-[1rem] text-[1.4rem] focus:outline-none text-white"
+                placeholder="Search wallet address..."
+                className="w-full bg-[#1a1a1a] border border-[#333] rounded-l-md px-3 sm:px-[1.2rem] py-2 sm:py-[1rem] text-sm sm:text-[1.4rem] focus:outline-none text-white placeholder:text-white/40"
               />
               {searchAddress && (
                 <button
                   type="button"
                   onClick={clearSearch}
-                  className="absolute right-[1rem] top-1/2 -translate-y-1/2 text-white/50 hover:text-white"
+                  className="absolute right-2 sm:right-[1rem] top-1/2 -translate-y-1/2 text-white/50 hover:text-white text-sm"
                 >
                   ✕
                 </button>
@@ -297,14 +305,14 @@ const LeaderboardsTab = () => {
             <button
               type="submit"
               disabled={isSearching || !searchAddress.trim()}
-              className="bg-slate-700/50 hover:bg-slate-600/50 disabled:bg-slate-700/30 text-white font-medium px-[2rem] py-[1rem] rounded-r-md flex items-center justify-center border border-slate-600/30 transition-colors"
+              className="bg-slate-700/50 hover:bg-slate-600/50 disabled:bg-slate-700/30 text-white font-medium px-3 sm:px-[2rem] py-2 sm:py-[1rem] rounded-r-md flex items-center justify-center border border-slate-600/30 transition-colors"
             >
               {isSearching ? (
-                <Spinner className="size-[1.6rem]" />
+                <Spinner className="size-4 sm:size-[1.6rem]" />
               ) : (
                 <>
-                  <Search className="size-[1.6rem] mr-2" />
-                  <span>Search</span>
+                  <Search className="size-4 sm:size-[1.6rem] sm:mr-2" />
+                  <span className="hidden sm:inline">Search</span>
                 </>
               )}
             </button>
@@ -313,18 +321,24 @@ const LeaderboardsTab = () => {
 
         {/* User's Rank */}
         {accountAddress && (
-          <div className="mb-[2rem] text-center text-white bg-white/5 border border-white/10 px-6 py-4 rounded-md">
-            <p className="text-[1.6rem] font-bold mb-1">Your Rank</p>
+          <div className="mb-4 sm:mb-[2rem] text-center text-white bg-white/5 border border-white/10 px-3 sm:px-6 py-3 sm:py-4 rounded-md">
+            <p className="text-sm sm:text-[1.6rem] font-bold mb-1">Your Rank</p>
             {loadingUserRank ? (
               <div className="flex justify-center">
-                <Spinner className="size-[1.6rem]" />
+                <Spinner className="size-4 sm:size-[1.6rem]" />
               </div>
             ) : userRankData ? (
-              <p className="text-[1.4rem]">
-                Rank: #{userRankData.position} | Score: {userRankData.reputation}
-              </p>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
+                <span className="text-xs sm:text-[1.4rem] whitespace-nowrap">
+                  Rank: #{userRankData.position.toLocaleString()}
+                </span>
+                <span className="hidden sm:inline text-[1.4rem]">|</span>
+                <span className="text-xs sm:text-[1.4rem] whitespace-nowrap">
+                  Score: {parseFloat(userRankData.reputation).toLocaleString()}
+                </span>
+              </div>
             ) : (
-              <p className="text-[1.4rem] text-white/70">
+              <p className="text-xs sm:text-[1.4rem] text-white/70 px-2">
                 You do not have a score yet. Trade tokens launched on Cult to get a score.
               </p>
             )}
@@ -332,21 +346,21 @@ const LeaderboardsTab = () => {
         )}
 
         {paginatedData.length === 0 && loadingLeaderboard && (
-          <div className="tabs-wrapper w-[400px] sm:w-auto h-[40rem] sm:h-[60rem] grid place-content-center">
+          <div className="tabs-wrapper w-full h-[20rem] sm:h-[40rem] grid place-content-center">
             <Spinner />
           </div>
         )}
 
         {paginatedData.length === 0 && !loadingLeaderboard && (
-          <div className="tabs-wrapper h-[20rem] grid place-content-center">
-            <p className="text-[1.6rem] text-white/60">No leaderboard data available</p>
+          <div className="tabs-wrapper h-[15rem] sm:h-[20rem] grid place-content-center">
+            <p className="text-sm sm:text-[1.6rem] text-white/60 text-center px-4">No leaderboard data available</p>
           </div>
         )}
 
         {paginatedData.length !== 0 && (
           <div className="tabs-wrapper">
             {/* Refresh timer - blends with table */}
-            <div className="text-right mb-[0.4rem] text-white/50 text-[1rem] font-mono">
+            <div className="text-right mb-2 text-white/50 text-xs sm:text-[1rem] font-mono">
               Refreshes in {String(timeUntilRefresh.hours).padStart(2, "0")}:
               {String(timeUntilRefresh.minutes).padStart(2, "0")}:{String(timeUntilRefresh.seconds).padStart(2, "0")}
             </div>
@@ -354,16 +368,18 @@ const LeaderboardsTab = () => {
             <Table values={paginatedData} columns={columns} highlightedRowId={searchResult?.id} />
 
             {/* Pagination with additional info */}
-            <div className="flex flex-col sm:flex-row justify-between items-center mt-4 gap-4">
-              <div className="text-white/60 text-sm">
+            <div className="flex flex-col sm:flex-row justify-between items-center mt-3 sm:mt-4 gap-2 sm:gap-4">
+              <div className="text-white/60 text-xs sm:text-sm order-2 sm:order-1">
                 Showing {((currentPage - 1) * ITEMS_PER_PAGE) + 1}-{Math.min(currentPage * ITEMS_PER_PAGE, leaderboardData.length)} of {leaderboardData.length.toLocaleString()} users
               </div>
-              <Pagination
-                currentPage={currentPage}
-                onPageChange={page => setCurrentPage(page)}
-                sibling={1}
-                totalPages={totalPages}
-              />
+              <div className="order-1 sm:order-2">
+                <Pagination
+                  currentPage={currentPage}
+                  onPageChange={page => setCurrentPage(page)}
+                  sibling={1}
+                  totalPages={totalPages}
+                />
+              </div>
             </div>
           </div>
         )}

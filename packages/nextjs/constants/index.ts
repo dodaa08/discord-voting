@@ -10,7 +10,7 @@ export const tokens: CultToken[] = [
     id: "0x0fba475e92cFEf19f7DBAda8eC2CCE4ad7BbC0D9",
     name: "CULT",
     symbol: "CULT",
-    tokenCreator: "0xb6bbEEd123DC28472FAB2E99D412e697E5A41d4B",
+    tokenCreator: "0x71af57dfde2420426440b5cbcd5ab6695195925b",
 
     // Contract addresses - needed for functionality
     airdropContract: "0xddd77e91C222e36d4bd5Ca8E78682a2172314197",

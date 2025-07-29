@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Dialog, DialogContent } from "~~/components/common/Dialog";
 import HoverButton from "~~/components/common/HoverButton";
 import { Spinner } from "~~/components/common/Spinner";
@@ -12,6 +13,7 @@ import { AirdropContractABI } from "~~/constants/abis";
 import { useTransactor } from "~~/hooks/scaffold-eth";
 import { fetchAirdrop } from "~~/graphql/graphQlClient2";
 import { wagmiConfig } from "~~/services/web3/wagmiConfig";
+import { toast } from "react-hot-toast";
 
 interface PrebuyDialogProps {
   isOpen: boolean;
@@ -28,7 +30,9 @@ const PrebuyDialog = ({ isOpen, onOpenChange, tokenSymbol, eligibilityState, tok
   const [merkleProof, setMerkleProof] = useState<string[]>([]);
   const [hasClaimed, setHasClaimed] = useState<boolean>(false);
   const [tokenAmount, setTokenAmount] = useState<string>("0");
+  const [isSuccess, setIsSuccess] = useState(false);
 
+  const router = useRouter();
   const writeTx = useTransactor();
   const { writeContractAsync } = useWriteContract();
 
@@ -110,7 +114,7 @@ const PrebuyDialog = ({ isOpen, onOpenChange, tokenSymbol, eligibilityState, tok
       });
 
       if (!freshCanClaim) {
-        alert("You are not eligible to claim.");
+        toast.error("You are not eligible to claim.");
         return;
       }
 
@@ -124,10 +128,21 @@ const PrebuyDialog = ({ isOpen, onOpenChange, tokenSymbol, eligibilityState, tok
         }),
       );
 
-      // Close dialog on success
-      onOpenChange(false);
+      // Show success state
+      setIsSuccess(true);
+      
+      // Show success toast
+      toast.success(`Successfully pre-bought ${calculatedTokenAmount} ${tokenSymbol}!`);
+      
+      // Redirect to homepage after a short delay
+      setTimeout(() => {
+        onOpenChange(false);
+        router.push("/");
+      }, 2000);
+
     } catch (err) {
       console.error("Claim transaction failed:", err);
+      toast.error("Pre-buy transaction failed. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -137,11 +152,58 @@ const PrebuyDialog = ({ isOpen, onOpenChange, tokenSymbol, eligibilityState, tok
   const PrebuyInterfaceCanClaim = () => {
     const formattedAmount = calculatedTokenAmount;
 
+    // Show success state after successful pre-buy
+    if (isSuccess) {
+      return (
+        <div className="text-center space-y-6 sm:space-y-8">
+          {/* Success Icon */}
+          <div className="w-20 h-20 sm:w-24 sm:h-24 mx-auto bg-gradient-to-br from-green-500 to-green-600 rounded-2xl flex items-center justify-center shadow-lg shadow-green-500/20">
+            <svg className="w-10 h-10 sm:w-12 sm:h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+
+          {/* Content */}
+          <div className="space-y-3 sm:space-y-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-green-500/10 border border-green-500/30 rounded-full">
+              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+              <span className="text-green-400 text-xs sm:text-sm font-medium uppercase tracking-wider">Success</span>
+            </div>
+            
+            <h2 className="text-xl sm:text-2xl font-semibold text-white">Pre-buy Successful!</h2>
+            <p className="text-white/70 text-base sm:text-lg leading-relaxed max-w-md mx-auto px-4 sm:px-0">
+              You have successfully pre-bought {formattedAmount} {tokenSymbol}. Redirecting you to the homepage...
+            </p>
+            
+            <div className="flex items-center justify-center gap-2 text-white/60">
+              <Spinner className="w-4 h-4" />
+              <span className="text-sm">Redirecting...</span>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="text-center space-y-6 sm:space-y-8">
-        {/* Success Icon */}
-        <div className="w-20 h-20 sm:w-24 sm:h-24 mx-auto bg-gradient-to-br from-accent-500 to-accent-600 rounded-2xl flex items-center justify-center shadow-lg shadow-accent-500/20">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 text-black text-2xl font-bold">💎</div>
+        {/* Success Icon - Improved Diamond Design */}
+        <div className="w-20 h-20 sm:w-24 sm:h-24 mx-auto bg-gradient-to-br from-accent-500 to-accent-600 rounded-2xl flex items-center justify-center shadow-lg shadow-accent-500/20 relative overflow-hidden">
+          {/* Diamond Shape */}
+          <div className="relative">
+            <svg 
+              className="w-10 h-10 sm:w-12 sm:h-12 text-black" 
+              viewBox="0 0 24 24" 
+              fill="currentColor"
+            >
+              <path d="M6,2L18,2L22,8L12,22L2,8L6,2M12,4.33L7.5,4.33L5.5,7.17L12,4.33M16.5,4.33L12,4.33L12,4.33L18.5,7.17L16.5,4.33M5.23,9.17L10.5,9.17L12,19.5L5.23,9.17M13.5,9.17L18.77,9.17L12,19.5L13.5,9.17M12,4.33L5.5,7.17L10.5,9.17L12,4.33M12,4.33L18.5,7.17L13.5,9.17L12,4.33Z"/>
+            </svg>
+            {/* Sparkle effects */}
+            <div className="absolute -top-1 -right-1 w-2 h-2 bg-white rounded-full animate-ping opacity-60"></div>
+            <div className="absolute -bottom-1 -left-1 w-1.5 h-1.5 bg-white rounded-full animate-ping opacity-40" style={{animationDelay: '0.5s'}}></div>
+          </div>
+          
+          {/* Shine effect */}
+          <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/20 to-transparent transform -skew-x-12 translate-x-full group-hover:translate-x-[-200%] transition-transform duration-1000"></div>
         </div>
 
         {/* Content */}
