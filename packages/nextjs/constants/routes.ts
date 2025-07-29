@@ -4,6 +4,7 @@ export const enum APP_ROUTES {
   HOME = "/",
   RANKINGS = "/leaderboards",
   LAUNCH = "https://tally.so/r/3x5Zlv",
+  HIRING = "https://tally.so/r/wQlOdA",
   SUPPORT = "/support",
 }
 
@@ -22,6 +23,11 @@ export const routerItemsList: NavigationItem[] = [
     id: "rankings",
     label: "Rankings",
     href: "/leaderboards",
+  },
+  {
+    id: "hiring",
+    label: "We're hiring",
+    href: "https://tally.so/r/wQlOdA",
   },
 ];
 
