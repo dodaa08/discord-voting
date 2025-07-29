@@ -72,7 +72,7 @@ export const PrivyLoginButton = () => {
         <DropdownMenuTrigger className="group">
           <div className="relative">
             {/* Main Wallet Button */}
-            <div className="flex items-center gap-2 sm:gap-3 bg-gradient-to-r from-slate-900/90 to-slate-800/90 hover:from-slate-800/95 hover:to-slate-700/95 border border-slate-700/50 hover:border-slate-600/60 rounded-xl sm:rounded-2xl px-2.5 sm:px-4 py-2 sm:py-3 transition-all duration-300 backdrop-blur-md shadow-xl hover:shadow-2xl max-w-fit">
+            <div className="flex items-center gap-1.5 sm:gap-3 bg-gradient-to-r from-slate-900/90 to-slate-800/90 hover:from-slate-800/95 hover:to-slate-700/95 border border-slate-700/50 hover:border-slate-600/60 rounded-lg sm:rounded-2xl px-2 sm:px-4 py-1.5 sm:py-3 transition-all duration-300 backdrop-blur-md shadow-xl hover:shadow-2xl max-w-fit">
               {/* Network Status Section - Simplified for mobile */}
               {!isMobile && (
                 <div className="flex items-center gap-1.5 sm:gap-2.5">
@@ -110,9 +110,9 @@ export const PrivyLoginButton = () => {
 
               {/* Mobile: Show wallet icon instead of network status */}
               {isMobile && (
-                <div className="flex items-center gap-1.5">
-                  <div className="w-2 h-2 bg-gradient-to-r from-blue-400 to-blue-500 rounded-full shadow-lg shadow-blue-500/30"></div>
-                  <span className="font-semibold text-xs text-blue-300">Wallet</span>
+                <div className="flex items-center gap-1">
+                  <div className="w-1.5 h-1.5 bg-gradient-to-r from-blue-400 to-blue-500 rounded-full shadow-lg shadow-blue-500/30"></div>
+                  <span className="font-semibold text-[10px] text-blue-300">Wallet</span>
                 </div>
               )}
 
@@ -122,10 +122,10 @@ export const PrivyLoginButton = () => {
               )}
 
               {/* Address Section */}
-              <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+              <div className="flex items-center gap-1 sm:gap-2.5 min-w-0">
                 {/* Address Display */}
-                <div className="bg-gradient-to-r from-slate-800/80 to-slate-700/80 border border-slate-600/40 rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 sm:py-1.5 shadow-inner min-w-0">
-                  <span className="text-slate-200 text-xs sm:text-sm font-mono tabular-nums tracking-tight block truncate">
+                <div className="bg-gradient-to-r from-slate-800/80 to-slate-700/80 border border-slate-600/40 rounded-md sm:rounded-xl px-1.5 sm:px-3 py-0.5 sm:py-1.5 shadow-inner min-w-0">
+                  <span className="text-slate-200 text-[10px] sm:text-sm font-mono tabular-nums tracking-tight block truncate">
                     <span className="hidden sm:inline">{truncated}</span>
                     <span className="sm:hidden">
                       {address ? `${address.slice(0, 4)}...${address.slice(-3)}` : "No wallet"}
@@ -134,8 +134,8 @@ export const PrivyLoginButton = () => {
                 </div>
 
                 {/* Dropdown Arrow */}
-                <div className="flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-md sm:rounded-lg bg-slate-800/60 border border-slate-600/30 flex-shrink-0">
-                  <ChevronDown className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-400 group-data-[state=open]:rotate-180 transition-transform duration-300" />
+                <div className="flex items-center justify-center w-4 h-4 sm:w-6 sm:h-6 rounded-sm sm:rounded-lg bg-slate-800/60 border border-slate-600/30 flex-shrink-0">
+                  <ChevronDown className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-slate-400 group-data-[state=open]:rotate-180 transition-transform duration-300" />
                 </div>
               </div>
             </div>

@@ -14,7 +14,6 @@ import {
   TrendingUp,
   Trophy,
   Activity,
-  Database,
   Layers,
 } from "lucide-react";
 import { useGetAccount } from "~~/hooks/api-hooks";
@@ -73,19 +72,12 @@ const ReputationMetrics = [
   },
 ];
 
-// Onboarding flow with clear progression
+// Onboarding flow with clear progression - Simplified to 3 essential steps
 const OnboardingFlow = [
-  {
-    phase: "Setup",
-    title: "Connect Wallet",
-    description: "Link your wallet to begin tracking your reputation and trading activity",
-    status: "required",
-    icon: Database,
-  },
   {
     phase: "Activity",
     title: "Execute Trades",
-    description: "Buy and trade tokens launched on the CULT platform",
+    description: "Buy/Sell and hold tokens launched on cult trade to start building your reputation",
     status: "active",
     icon: Activity,
   },
@@ -264,43 +256,43 @@ const GuideTab = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8 max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 max-w-5xl mx-auto">
             {OnboardingFlow.map((phase, index) => {
               const IconComponent = phase.icon;
               const isActive = phase.status === "active";
 
               return (
                 <div key={phase.phase} className="relative">
-                  <div className={`min-h-[200px] sm:min-h-[280px] lg:min-h-[360px] p-3 sm:p-6 lg:p-8 rounded-lg border transition-all duration-200 flex flex-col ${isActive
+                  <div className={`min-h-[160px] sm:min-h-[200px] lg:min-h-[240px] p-3 sm:p-4 lg:p-5 rounded-lg border transition-all duration-200 flex flex-col ${isActive
                     ? "bg-accent-500/5 border-accent-500/20"
                     : "bg-white/[0.02] border-white/[0.06] hover:border-white/[0.12]"
                     }`}>
 
-                    {/* Header with icon and phase - Mobile optimized */}
-                    <div className="flex items-center gap-2 sm:gap-4 lg:gap-5 mb-3 sm:mb-5 lg:mb-6">
-                      <div className={`w-8 h-8 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-lg flex items-center justify-center flex-shrink-0 ${isActive ? "bg-accent-500/20" : "bg-white/[0.05]"
+                    {/* Header with icon and phase - Ultra compact */}
+                    <div className="flex items-center gap-2 sm:gap-3 lg:gap-3 mb-2 sm:mb-3 lg:mb-4">
+                      <div className={`w-7 h-7 sm:w-10 sm:h-10 lg:w-12 lg:h-12 rounded-lg flex items-center justify-center flex-shrink-0 ${isActive ? "bg-accent-500/20" : "bg-white/[0.05]"
                         }`}>
-                        <IconComponent className={`w-4 h-4 sm:w-6 sm:h-6 lg:w-7 lg:h-7 ${isActive ? "text-accent-500" : "text-white/60"
+                        <IconComponent className={`w-3.5 h-3.5 sm:w-5 sm:h-5 lg:w-6 lg:h-6 ${isActive ? "text-accent-500" : "text-white/60"
                           }`} />
                       </div>
-                      <div className="text-[0.7rem] sm:text-[0.9rem] lg:text-[1rem] font-mono text-white/40 uppercase tracking-wider leading-tight">
+                      <div className="text-[0.7rem] sm:text-[0.85rem] lg:text-[0.95rem] font-mono text-white/40 uppercase tracking-wider leading-tight">
                         {phase.phase}
                       </div>
                     </div>
 
-                    {/* Content - Mobile optimized spacing */}
+                    {/* Content - Ultra compact spacing */}
                     <div className="flex-grow flex flex-col justify-between">
-                      <div className="space-y-2 sm:space-y-3">
-                        <h3 className="font-medium text-white text-[1rem] sm:text-[1.3rem] lg:text-[1.5rem] leading-tight">
+                      <div className="space-y-1.5 sm:space-y-2">
+                        <h3 className="font-medium text-white text-[0.95rem] sm:text-[1.1rem] lg:text-[1.3rem] leading-tight">
                           {phase.title}
                         </h3>
-                        <p className="text-white/50 text-[0.85rem] sm:text-[1rem] lg:text-[1.1rem] leading-relaxed">
+                        <p className="text-white/50 text-[0.8rem] sm:text-[0.95rem] lg:text-[1.05rem] leading-relaxed">
                           {phase.description}
                         </p>
                       </div>
 
-                      {/* Status badge - Mobile optimized */}
-                      <div className={`mt-3 sm:mt-5 lg:mt-6 text-[0.7rem] sm:text-[0.9rem] lg:text-[1rem] font-mono uppercase tracking-wider ${phase.status === "required" ? "text-red-400" :
+                      {/* Status badge - Ultra compact positioning */}
+                      <div className={`mt-2 sm:mt-3 lg:mt-4 text-[0.7rem] sm:text-[0.85rem] lg:text-[0.95rem] font-mono uppercase tracking-wider ${phase.status === "required" ? "text-red-400" :
                         phase.status === "active" ? "text-accent-500" :
                           phase.status === "automated" ? "text-blue-400" :
                             "text-white/40"
