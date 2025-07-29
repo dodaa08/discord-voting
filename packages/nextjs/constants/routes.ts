@@ -15,7 +15,7 @@ export const routerItemsList: NavigationItem[] = [
   },
   {
     id: "launch",
-    label: "Launch",
+    label: "LAUNCH",
     href: "https://tally.so/r/3x5Zlv",
   },
   {

@@ -40,7 +40,7 @@ export function usePrivyBalance(address?: `0x${string}`) {
 
         // Get the Ethereum provider
         const provider = await wallet.getEthereumProvider();
-        
+
         // Get balance using the provider
         const balanceHex = await provider.request({
           method: "eth_getBalance",

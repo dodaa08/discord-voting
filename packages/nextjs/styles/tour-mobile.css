@@ -1,0 +1,134 @@
+/* Mobile optimizations for React Joyride tour */
+
+/* Ensure tour tooltips are properly positioned on mobile */
+@media (max-width: 768px) {
+  /* Override Joyride's default positioning for mobile */
+  .__floater__body {
+    max-width: calc(100vw - 32px) !important;
+    margin: 0 16px !important;
+  }
+
+  /* Ensure tooltip content is readable on small screens */
+  .__floater__content {
+    font-size: 0.875rem !important;
+    line-height: 1.5 !important;
+  }
+
+  /* Improve button spacing on mobile */
+  .__floater__footer {
+    flex-wrap: wrap !important;
+    gap: 0.5rem !important;
+  }
+
+  /* Ensure buttons are touch-friendly */
+  .__floater__footer button {
+    min-height: 44px !important;
+    min-width: 60px !important;
+    touch-action: manipulation !important;
+  }
+
+  /* Prevent horizontal scrolling */
+  .__floater {
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Adjust spotlight for mobile */
+  .__floater__spotlight {
+    border-radius: 0.25rem !important;
+  }
+
+  /* Improve close button accessibility on mobile */
+  .__floater__close {
+    min-width: 32px !important;
+    min-height: 32px !important;
+    top: 0.5rem !important;
+    right: 0.5rem !important;
+  }
+
+  /* Ensure overlay doesn't interfere with mobile navigation */
+  .__floater__overlay {
+    z-index: 9999 !important;
+  }
+
+  /* Improve arrow positioning on mobile */
+  .__floater__arrow {
+    display: none !important; /* Hide arrows on mobile for cleaner look */
+  }
+
+  /* Ensure progress indicator is visible */
+  .__floater__progress {
+    margin-bottom: 0.5rem !important;
+  }
+}
+
+/* Extra small screens (phones in portrait) */
+@media (max-width: 480px) {
+  .__floater__body {
+    max-width: calc(100vw - 24px) !important;
+    margin: 0 12px !important;
+  }
+
+  .__floater__content {
+    padding: 0.75rem !important;
+    font-size: 0.8125rem !important;
+  }
+
+  .__floater__footer {
+    padding: 0.5rem 0.75rem !important;
+  }
+
+  .__floater__footer button {
+    font-size: 0.75rem !important;
+    padding: 0.5rem 0.75rem !important;
+  }
+
+  /* Reduce title size on very small screens */
+  .__floater__content h3 {
+    font-size: 1.125rem !important;
+    margin-bottom: 0.5rem !important;
+  }
+}
+
+/* Landscape orientation adjustments */
+@media (max-width: 768px) and (orientation: landscape) {
+  .__floater__body {
+    max-height: 80vh !important;
+    overflow-y: auto !important;
+  }
+
+  .__floater__content {
+    max-height: 60vh !important;
+    overflow-y: auto !important;
+  }
+}
+
+/* High DPI screens adjustments */
+@media (max-width: 768px) and (-webkit-min-device-pixel-ratio: 2) {
+  .__floater__content {
+    -webkit-font-smoothing: antialiased !important;
+    -moz-osx-font-smoothing: grayscale !important;
+  }
+}
+
+/* Focus states for accessibility */
+@media (max-width: 768px) {
+  .__floater__footer button:focus {
+    outline: 2px solid #C2FF2C !important;
+    outline-offset: 2px !important;
+  }
+
+  .__floater__close:focus {
+    outline: 2px solid #C2FF2C !important;
+    outline-offset: 2px !important;
+  }
+}
+
+/* Prevent zoom on input focus (iOS Safari) */
+@media (max-width: 768px) {
+  .__floater__content input,
+  .__floater__content select,
+  .__floater__content textarea {
+    font-size: 16px !important;
+  }
+}

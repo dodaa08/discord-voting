@@ -24,9 +24,7 @@ export function usePrivyAccount() {
     }
 
     // Find the active wallet
-    const activeWallet = wallets.find(
-      (wallet) => wallet.address === user.wallet.address
-    );
+    const activeWallet = wallets.find(wallet => wallet.address === user.wallet.address);
 
     return {
       address: user.wallet.address as `0x${string}`,

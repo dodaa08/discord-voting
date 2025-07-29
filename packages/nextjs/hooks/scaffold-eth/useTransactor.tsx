@@ -1,8 +1,8 @@
+import { usePrivyWalletClient } from "./usePrivyWalletClient";
 import { getPublicClient } from "@wagmi/core";
 import { Hash, SendTransactionParameters, TransactionReceipt, WalletClient } from "viem";
 import { Config } from "wagmi";
 import { SendTransactionMutate } from "wagmi/query";
-import { usePrivyWalletClient } from "./usePrivyWalletClient";
 import { wagmiConfig } from "~~/services/web3/wagmiConfig";
 import { getBlockExplorerTxLink, getParsedError, notification } from "~~/utils/scaffold-eth";
 import { TransactorFuncOptions } from "~~/utils/scaffold-eth/contract";

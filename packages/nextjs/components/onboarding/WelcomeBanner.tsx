@@ -69,17 +69,18 @@ const WelcomeBanner: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3">
               <button
                 onClick={handleTakeTour}
-                className="bg-gradient-to-r from-accent-500 to-accent-600 hover:from-accent-400 hover:to-accent-500 text-black font-bold px-4 py-2.5 sm:px-6 sm:py-3 rounded-full text-sm sm:text-base transition-all duration-200 hover:scale-105 shadow-lg hover:shadow-xl flex items-center gap-2"
+                className="bg-gradient-to-r from-accent-500 to-accent-600 hover:from-accent-400 hover:to-accent-500 text-black font-bold px-3 py-2 sm:px-6 sm:py-3 rounded-full text-xs sm:text-base transition-all duration-200 hover:scale-105 shadow-lg hover:shadow-xl flex items-center gap-1 sm:gap-2 flex-shrink-0"
               >
-                <Sparkles className="w-4 h-4" />
-                <span>Start Tour</span>
+                <Sparkles className="w-3 h-3 sm:w-4 sm:h-4" />
+                <span className="hidden xs:inline">Start Tour</span>
+                <span className="xs:hidden">Tour</span>
               </button>
               <button
                 onClick={handleClose}
-                className="p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-full transition-colors"
+                className="p-1.5 sm:p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-full transition-colors flex-shrink-0"
                 aria-label="Close welcome banner"
               >
                 <X className="w-4 h-4 sm:w-5 sm:h-5" />

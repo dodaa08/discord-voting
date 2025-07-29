@@ -1,70 +1,47 @@
-import React, { useMemo, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { usePrivy, useWallets } from "@privy-io/react-auth";
-import { createWalletClient, custom, WalletClient } from "viem";
+import { WalletClient, createWalletClient, custom } from "viem";
 import { monadTestnet } from "viem/chains";
 
 /**
  * Privy-compatible replacement for wagmi's useWalletClient hook
  * Returns a wallet client using Privy's wallet system
+ * Fixed: Removed async useMemo anti-pattern for better mobile performance
  */
 export function usePrivyWalletClient(): { data: WalletClient | undefined } {
   const { ready, authenticated, user } = usePrivy();
   const { wallets } = useWallets();
-
-  const walletClient = useMemo(async () => {
-    if (!ready || !authenticated || !user?.wallet?.address) {
-      return undefined;
-    }
-
-    // Find the active wallet
-    const activeWallet = wallets.find(
-      (wallet) => wallet.address === user.wallet.address
-    );
-
-    if (!activeWallet) {
-      return undefined;
-    }
-
-    try {
-      // Get the Ethereum provider from the Privy wallet
-      const provider = await activeWallet.getEthereumProvider();
-      
-      // Create a wallet client using the provider
-      const client = createWalletClient({
-        account: user.wallet.address as `0x${string}`,
-        chain: monadTestnet,
-        transport: custom(provider),
-      });
-
-      return client;
-    } catch (error) {
-      console.error("Error creating wallet client:", error);
-      return undefined;
-    }
-  }, [ready, authenticated, user, wallets]);
-
-  // Since we need to handle async, we'll use a different approach
   const [client, setClient] = useState<WalletClient | undefined>(undefined);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     const getClient = async () => {
+      // Reset client if not ready or not authenticated
       if (!ready || !authenticated || !user?.wallet?.address) {
         setClient(undefined);
         return;
       }
 
-      const activeWallet = wallets.find(
-        (wallet) => wallet.address === user.wallet.address
-      );
-
-      if (!activeWallet) {
-        setClient(undefined);
+      // Prevent multiple simultaneous calls
+      if (isLoading) {
         return;
       }
 
+      setIsLoading(true);
+
       try {
+        // Find the active wallet
+        const activeWallet = wallets.find(wallet => wallet.address === user.wallet.address);
+
+        if (!activeWallet) {
+          setClient(undefined);
+          return;
+        }
+
+        // Get the Ethereum provider from the Privy wallet
         const provider = await activeWallet.getEthereumProvider();
-        
+
+        // Create a wallet client using the provider
         const walletClient = createWalletClient({
           account: user.wallet.address as `0x${string}`,
           chain: monadTestnet,
@@ -75,11 +52,13 @@ export function usePrivyWalletClient(): { data: WalletClient | undefined } {
       } catch (error) {
         console.error("Error creating wallet client:", error);
         setClient(undefined);
+      } finally {
+        setIsLoading(false);
       }
     };
 
     getClient();
-  }, [ready, authenticated, user, wallets]);
+  }, [ready, authenticated, user?.wallet?.address, wallets, isLoading]);
 
   return { data: client };
 }

@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { createWalletClient, http, parseEther } from "viem";
 import { hardhat } from "viem/chains";
-import { usePrivyAccount } from "~~/hooks/scaffold-eth/usePrivyAccount";
 import { BanknotesIcon } from "@heroicons/react/24/outline";
 import { useTransactor } from "~~/hooks/scaffold-eth";
+import { usePrivyAccount } from "~~/hooks/scaffold-eth/usePrivyAccount";
 import { useWatchBalance } from "~~/hooks/scaffold-eth/useWatchBalance";
 
 // Number of ETH faucet sends to an address

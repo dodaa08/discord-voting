@@ -1,12 +1,22 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useTour } from "./TourContext";
-import { tourSteps, tourStyles } from "./TourSteps";
+import { getTourSteps, tourSteps } from "./TourSteps";
+import { useMobileTour } from "~~/hooks/useMobileTour";
 import Joyride, { CallBackProps, EVENTS, STATUS, ACTIONS } from "react-joyride";
 
 const TourComponent: React.FC = () => {
   const { tourState, setTourStep, completeTour, skipTour } = useTour();
+  const { config, getTourStyles, getMobileProps } = useMobileTour();
+  const [dynamicSteps, setDynamicSteps] = useState(tourSteps);
+
+  // Update steps when screen size changes
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setDynamicSteps(getTourSteps());
+    }
+  }, [config.isMobile, config.screenWidth]);
 
   const handleJoyrideCallback = (data: CallBackProps) => {
     const { status, type, index, action } = data;
@@ -119,41 +129,45 @@ const TourComponent: React.FC = () => {
     return null;
   }
 
+  const mobileProps = getMobileProps();
+  const dynamicStyles = getTourStyles();
+
   return (
     <Joyride
-      steps={tourSteps}
+      steps={dynamicSteps}
       run={tourState.isActive}
       stepIndex={tourState.currentStep}
       callback={handleJoyrideCallback}
       continuous={true}
       showProgress={true}
       showSkipButton={true}
-      styles={tourStyles}
+      styles={dynamicStyles}
       locale={{
         back: "BACK",
         close: "CLOSE",
         last: "FINISH",
         next: "NEXT",
-        skip: "SKIP TOUR",
+        skip: config.isMobile ? "SKIP" : "SKIP TOUR", // Shorter text on mobile
       }}
       floaterProps={{
         disableAnimation: false,
-        hideArrow: false,
+        hideArrow: mobileProps.hideArrow,
         styles: {
           arrow: {
-            length: 8,
-            spread: 16,
+            length: config.isMobile ? 6 : 8,
+            spread: config.isMobile ? 12 : 16,
           },
         },
+        placement: mobileProps.placement,
       }}
       disableOverlayClose={false}
       disableScrollParentFix={true}
       spotlightClicks={true}
       hideCloseButton={false}
-      disableScrolling={false}
-      scrollToFirstStep={true}
-      scrollOffset={100}
-      spotlightPadding={4}
+      disableScrolling={mobileProps.disableScrolling}
+      scrollToFirstStep={mobileProps.scrollToFirstStep}
+      scrollOffset={mobileProps.scrollOffset}
+      spotlightPadding={mobileProps.spotlightPadding}
       debug={false}
       disableCloseOnEsc={false}
       disableOverlay={false}
