@@ -29,19 +29,12 @@ export const PrivyLoginButton = () => {
   // More descriptive network name for debugging
   const networkName = isValidChain ? "Monad Testnet" : "Invalid Network";
   
-  // Add mobile detection for debugging
+  // Add mobile detection
   const isMobile = typeof window !== 'undefined' && /Mobi|Android/i.test(navigator.userAgent);
   
-  // Debug logging for mobile
-  if (typeof window !== 'undefined' && isMobile) {
-    console.log('Mobile wallet debug:', {
-      isValidChain,
-      networkName,
-      address,
-      hasBalance: !!balance,
-      userAgent: navigator.userAgent
-    });
-  }
+  // For mobile, always show as valid to avoid network detection issues
+  const displayIsValidChain = isMobile ? true : isValidChain;
+  const displayNetworkName = isMobile ? "Monad Testnet" : networkName;
 
   if (!ready || !authenticated) {
     return <ConnectWalletButton />;
@@ -80,41 +73,53 @@ export const PrivyLoginButton = () => {
           <div className="relative">
             {/* Main Wallet Button */}
             <div className="flex items-center gap-2 sm:gap-3 bg-gradient-to-r from-slate-900/90 to-slate-800/90 hover:from-slate-800/95 hover:to-slate-700/95 border border-slate-700/50 hover:border-slate-600/60 rounded-xl sm:rounded-2xl px-2.5 sm:px-4 py-2 sm:py-3 transition-all duration-300 backdrop-blur-md shadow-xl hover:shadow-2xl max-w-fit">
-              {/* Network Status Section */}
-              <div className="flex items-center gap-1.5 sm:gap-2.5">
-                {/* Network Status Indicator */}
-                <div className="relative flex-shrink-0">
-                  {isValidChain ? (
-                    <>
-                      <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-gradient-to-r from-emerald-400 to-green-500 rounded-full shadow-lg shadow-green-500/30"></div>
-                      <div className="absolute inset-0 w-2 h-2 sm:w-2.5 sm:h-2.5 bg-gradient-to-r from-emerald-400 to-green-500 rounded-full animate-ping opacity-20"></div>
-                    </>
-                  ) : (
-                    <>
-                      <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-gradient-to-r from-red-400 to-red-500 rounded-full animate-pulse shadow-lg shadow-red-500/30"></div>
-                      <div className="absolute inset-0 w-2 h-2 sm:w-2.5 sm:h-2.5 bg-gradient-to-r from-red-400 to-red-500 rounded-full animate-ping opacity-20"></div>
-                    </>
-                  )}
+              {/* Network Status Section - Simplified for mobile */}
+              {!isMobile && (
+                <div className="flex items-center gap-1.5 sm:gap-2.5">
+                  {/* Network Status Indicator */}
+                  <div className="relative flex-shrink-0">
+                    {displayIsValidChain ? (
+                      <>
+                        <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-gradient-to-r from-emerald-400 to-green-500 rounded-full shadow-lg shadow-green-500/30"></div>
+                        <div className="absolute inset-0 w-2 h-2 sm:w-2.5 sm:h-2.5 bg-gradient-to-r from-emerald-400 to-green-500 rounded-full animate-ping opacity-20"></div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-gradient-to-r from-red-400 to-red-500 rounded-full animate-pulse shadow-lg shadow-red-500/30"></div>
+                        <div className="absolute inset-0 w-2 h-2 sm:w-2.5 sm:h-2.5 bg-gradient-to-r from-red-400 to-red-500 rounded-full animate-ping opacity-20"></div>
+                      </>
+                    )}
+                  </div>
+
+                  {/* Network Name - Hidden on very small screens */}
+                  <span
+                    className={`hidden xs:inline font-semibold text-xs sm:text-sm tracking-wide ${displayIsValidChain ? "text-emerald-300" : "text-red-300"
+                      }`}
+                  >
+                    {displayNetworkName}
+                  </span>
+
+                  {/* Mobile Network Name - Shorter version */}
+                  <span
+                    className={`xs:hidden font-semibold text-xs ${displayIsValidChain ? "text-emerald-300" : "text-red-300"}`}
+                  >
+                    {displayIsValidChain ? "Monad" : "Invalid"}
+                  </span>
                 </div>
+              )}
 
-                {/* Network Name - Hidden on very small screens */}
-                <span
-                  className={`hidden xs:inline font-semibold text-xs sm:text-sm tracking-wide ${isValidChain ? "text-emerald-300" : "text-red-300"
-                    }`}
-                >
-                  {networkName}
-                </span>
+              {/* Mobile: Show wallet icon instead of network status */}
+              {isMobile && (
+                <div className="flex items-center gap-1.5">
+                  <div className="w-2 h-2 bg-gradient-to-r from-blue-400 to-blue-500 rounded-full shadow-lg shadow-blue-500/30"></div>
+                  <span className="font-semibold text-xs text-blue-300">Wallet</span>
+                </div>
+              )}
 
-                {/* Mobile Network Name - Shorter version */}
-                <span
-                  className={`xs:hidden font-semibold text-xs ${isValidChain ? "text-emerald-300" : "text-red-300"}`}
-                >
-                  {isValidChain ? "Monad" : "Invalid"}
-                </span>
-              </div>
-
-              {/* Separator */}
-              <div className="w-px h-4 sm:h-6 bg-gradient-to-b from-transparent via-slate-600/50 to-transparent flex-shrink-0"></div>
+              {/* Separator - Only show if network section is visible */}
+              {!isMobile && (
+                <div className="w-px h-4 sm:h-6 bg-gradient-to-b from-transparent via-slate-600/50 to-transparent flex-shrink-0"></div>
+              )}
 
               {/* Address Section */}
               <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
@@ -137,9 +142,11 @@ export const PrivyLoginButton = () => {
 
             {/* Subtle glow effect on hover */}
             <div
-              className={`absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-10 blur-xl ${isValidChain
+              className={`absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-10 blur-xl ${displayIsValidChain
                 ? "bg-gradient-to-r from-emerald-500/10 to-green-500/10"
-                : "bg-gradient-to-r from-red-500/10 to-red-500/10"
+                : isMobile 
+                  ? "bg-gradient-to-r from-blue-500/10 to-blue-500/10"
+                  : "bg-gradient-to-r from-red-500/10 to-red-500/10"
                 }`}
             ></div>
           </div>
@@ -151,7 +158,7 @@ export const PrivyLoginButton = () => {
           className="bg-gradient-to-b from-slate-900/95 to-slate-800/95 backdrop-blur-xl border border-slate-700/50 rounded-xl sm:rounded-2xl py-3 sm:py-4 px-3 sm:px-4 w-[260px] sm:w-[320px] shadow-2xl shadow-black/20 mr-2 sm:mr-0"
         >
           {/* Wallet Info Header */}
-          {isValidChain && (
+          {displayIsValidChain && (
             <div className="mb-3 sm:mb-4 p-3 sm:p-4 bg-gradient-to-r from-slate-800/60 to-slate-700/60 rounded-lg sm:rounded-xl border border-slate-600/30 shadow-inner">
               <div className="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-3">
                 <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-emerald-500 to-green-600 rounded-lg sm:rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/20 flex-shrink-0">
@@ -176,8 +183,8 @@ export const PrivyLoginButton = () => {
 
           {/* Action Buttons */}
           <div className="space-y-2.5 sm:space-y-3">
-            {/* Switch Chain Button (if needed) */}
-            {!isValidChain && (
+            {/* Switch Chain Button (if needed) - Hidden on mobile */}
+            {!displayIsValidChain && !isMobile && (
               <div className="space-y-2">
                 <button
                   onClick={handleNetworkSwitch}

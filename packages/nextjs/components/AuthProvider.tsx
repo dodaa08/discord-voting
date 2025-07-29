@@ -28,41 +28,48 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     if (!desiredWallet?.address || !ready) return;
 
+    const isMobile = isMobileEnvironment();
+    
+    // For mobile: Skip network detection to avoid repeated app switching prompts
+    // Just validate that we have a connected wallet
+    if (isMobile) {
+      console.log('Mobile detected: Skipping network detection, assuming valid network');
+      
+      // Simple validation - if we have a user with wallet address, assume everything is working
+      if (user?.wallet?.address) {
+        setIsValidChain(true);
+        return;
+      } else {
+        router.replace("/onboarding");
+        return;
+      }
+    }
+
+    // Desktop: Use full network detection
     let provider: any = null;
     let retryCount = 0;
-    const maxRetries = 3;
-    const retryDelay = 1000; // 1 second
+    const maxRetries = 2; // Reduced retries for desktop
+    const retryDelay = 1000;
 
     const checkChainAndAccount = async () => {
       try {
         provider = await desiredWallet.getEthereumProvider();
-
-        // Add delay for mobile provider initialization
-        if (typeof window !== 'undefined' && /Mobi|Android/i.test(navigator.userAgent)) {
-          await new Promise(resolve => setTimeout(resolve, 500));
-        }
-
         const accounts: string[] = await provider.request({ method: "eth_accounts" });
         
-        // Use mobile-friendly network detection
-        const networkResult = await detectMobileNetwork(provider);
-        let chainId = networkResult.chainId;
+        // Simple chain ID check for desktop
+        const chainIdHex: string = await provider.request({ method: "eth_chainId" });
+        const chainId = typeof chainIdHex === 'string' && chainIdHex.startsWith('0x') 
+          ? parseInt(chainIdHex, 16) 
+          : parseInt(chainIdHex, 10);
         
-        console.log('Network detection result:', networkResult);
+        console.log('Desktop network check - Chain ID:', chainId, 'Expected:', monadTestnet.id);
 
-        // Only attempt chain switch if we're not on the correct network
-        // and if transactions are not already working
+        // Try to switch network if needed (desktop only)
         if (chainId !== monadTestnet.id) {
           try {
             await desiredWallet.switchChain(monadTestnet.id);
-            // Re-check chain ID after switch
-            const newChainIdHex = await provider.request({ method: "eth_chainId" });
-            chainId = typeof newChainIdHex === 'string' && newChainIdHex.startsWith('0x') 
-              ? parseInt(newChainIdHex, 16) 
-              : parseInt(newChainIdHex, 10);
           } catch (switchError) {
-            console.warn('Chain switch failed, but continuing if accounts are valid:', switchError);
-            // Don't fail completely if chain switch fails but we have valid accounts
+            console.warn('Chain switch failed:', switchError);
           }
         }
 
@@ -80,40 +87,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           return;
         }
 
-        // For mobile, be more lenient with network validation if accounts are working
-        const isMobile = isMobileEnvironment();
-        let isValidNetwork = networkResult.isValidNetwork;
-        
-        // If on mobile and we have valid accounts, consider the network valid even if detection is flaky
-        if (isMobile && !isValidNetwork && accounts.length > 0 && connectedAddress === expectedAddress) {
-          console.log('Mobile: Network detection failed but accounts are valid, assuming network is correct');
-          isValidNetwork = true;
-        }
-        
-        setIsValidChain(isValidNetwork);
+        // For desktop, validate network properly
+        setIsValidChain(chainId === monadTestnet.id);
         
         provider.on("accountsChanged", handleAccountsChanged);
         provider.on("chainChanged", handleChainChanged);
       } catch (err) {
-        console.error('Chain check error:', err);
+        console.error('Desktop chain check error:', err);
         retryCount++;
         if (retryCount < maxRetries) {
-          console.log(`Retrying chain check (${retryCount}/${maxRetries})...`);
+          console.log(`Retrying desktop chain check (${retryCount}/${maxRetries})...`);
           setTimeout(checkChainAndAccount, retryDelay * retryCount);
         } else {
-          // Only redirect to onboarding if we truly can't connect
           if (!user?.wallet?.address) {
             router.replace("/onboarding");
-          } else {
-            // If we have a user address and we're on mobile, assume the connection is working
-            // This prevents the "Invalid Network" issue when network detection fails but transactions work
-            const isMobile = isMobileEnvironment();
-            if (isMobile && user?.wallet?.address) {
-              console.log('Mobile fallback: Assuming network is valid due to failed detection but valid user');
-              setIsValidChain(true);
-            } else if (!user?.wallet?.address) {
-              router.replace("/onboarding");
-            }
           }
         }
       }
@@ -128,46 +115,43 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     const handleChainChanged = async (chainIdHex: string) => {
+      const isMobile = isMobileEnvironment();
+      
+      // For mobile: Don't do network detection on chain changes to avoid app switching prompts
+      if (isMobile) {
+        console.log('Mobile: Chain changed, but skipping network validation');
+        // Keep the current valid state for mobile
+        return;
+      }
+
+      // Desktop: Handle chain changes normally
       try {
-        const provider = await desiredWallet.getEthereumProvider();
-        const networkResult = await detectMobileNetwork(provider);
+        const chainId = typeof chainIdHex === 'string' && chainIdHex.startsWith('0x') 
+          ? parseInt(chainIdHex, 16) 
+          : parseInt(chainIdHex, 10);
         
-        console.log('Chain changed - Network result:', networkResult);
+        console.log('Desktop: Chain changed to:', chainId, 'Expected:', monadTestnet.id);
         
-        let isValidNetwork = networkResult.isValidNetwork;
-        
-        // For mobile, be more lenient if we have a valid user
-        const isMobile = isMobileEnvironment();
-        if (isMobile && !isValidNetwork && user?.wallet?.address) {
-          console.log('Mobile: Chain change detected but being lenient with validation');
-          // Don't immediately mark as invalid on mobile - wait for account validation
-          const accounts = await provider.request({ method: "eth_accounts" });
-          const connectedAddress = accounts[0]?.toLowerCase();
-          const expectedAddress = user?.wallet?.address?.toLowerCase();
-          
-          if (connectedAddress === expectedAddress) {
-            isValidNetwork = true;
-          }
-        }
-        
+        const isValidNetwork = chainId === monadTestnet.id;
         setIsValidChain(isValidNetwork);
         
-        // Only attempt switch if not on correct network and user has valid wallet
-        if (!isValidNetwork && user?.wallet?.address && networkResult.needsSwitch) {
+        // Try to switch back to correct network if needed (desktop only)
+        if (!isValidNetwork && user?.wallet?.address) {
           try {
             await desiredWallet.switchChain(monadTestnet.id);
           } catch (switchError) {
             console.warn('Auto chain switch failed:', switchError);
-            // Don't fail silently - keep the current state
           }
         }
       } catch (error) {
-        console.error('Chain change handler error:', error);
-        // Don't update state if we can't detect the network properly
+        console.error('Desktop chain change handler error:', error);
       }
     };
 
-    checkChainAndAccount();
+    // Only run full check for desktop
+    if (!isMobile) {
+      checkChainAndAccount();
+    }
 
     return () => {
       if (provider?.removeListener) {

@@ -272,47 +272,49 @@ const GuideTab = () => {
               const isActive = phase.status === "active";
 
               return (
-                <div key={phase.phase} className="relative h-full">
-                  <div className={`h-full p-4 sm:p-6 lg:p-8 rounded-lg border transition-all duration-200 flex flex-col ${isActive
+                <div key={phase.phase} className="relative">
+                  <div className={`min-h-[280px] sm:min-h-[320px] lg:min-h-[360px] p-4 sm:p-6 lg:p-8 rounded-lg border transition-all duration-200 flex flex-col ${isActive
                     ? "bg-accent-500/5 border-accent-500/20"
                     : "bg-white/[0.02] border-white/[0.06] hover:border-white/[0.12]"
                     }`}>
 
                     {/* Header with icon and phase */}
-                    <div className="flex items-center gap-3 sm:gap-4 lg:gap-5 mb-4 sm:mb-5 lg:mb-6">
+                    <div className="flex items-start gap-3 sm:gap-4 lg:gap-5 mb-4 sm:mb-5 lg:mb-6">
                       <div className={`w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-lg flex items-center justify-center flex-shrink-0 ${isActive ? "bg-accent-500/20" : "bg-white/[0.05]"
                         }`}>
                         <IconComponent className={`w-5 h-5 sm:w-6 sm:h-6 lg:w-7 lg:h-7 ${isActive ? "text-accent-500" : "text-white/60"
                           }`} />
                       </div>
-                      <div className="text-[0.9rem] sm:text-[1rem] lg:text-[1.1rem] font-mono text-white/40 uppercase tracking-wider">
+                      <div className="text-[0.8rem] sm:text-[0.9rem] lg:text-[1rem] font-mono text-white/40 uppercase tracking-wider leading-tight">
                         {phase.phase}
                       </div>
                     </div>
 
                     {/* Content - flex-grow to fill available space */}
-                    <div className="flex-grow flex flex-col">
-                      <h3 className="font-medium text-white text-[1.2rem] sm:text-[1.4rem] lg:text-[1.6rem] mb-2 sm:mb-3 leading-tight">
-                        {phase.title}
-                      </h3>
-                      <p className="text-white/50 text-[1rem] sm:text-[1.1rem] lg:text-[1.3rem] leading-relaxed flex-grow">
-                        {phase.description}
-                      </p>
-                    </div>
+                    <div className="flex-grow flex flex-col justify-between">
+                      <div>
+                        <h3 className="font-medium text-white text-[1.1rem] sm:text-[1.3rem] lg:text-[1.5rem] mb-2 sm:mb-3 leading-tight">
+                          {phase.title}
+                        </h3>
+                        <p className="text-white/50 text-[0.9rem] sm:text-[1rem] lg:text-[1.1rem] leading-relaxed">
+                          {phase.description}
+                        </p>
+                      </div>
 
-                    {/* Status badge - always at bottom */}
-                    <div className={`mt-4 sm:mt-5 lg:mt-6 text-[0.9rem] sm:text-[1rem] lg:text-[1.1rem] font-mono uppercase tracking-wider ${phase.status === "required" ? "text-red-400" :
-                      phase.status === "active" ? "text-accent-500" :
-                        phase.status === "automated" ? "text-blue-400" :
-                          "text-white/40"
-                      }`}>
-                      {phase.status}
+                      {/* Status badge - always at bottom */}
+                      <div className={`mt-4 sm:mt-5 lg:mt-6 text-[0.8rem] sm:text-[0.9rem] lg:text-[1rem] font-mono uppercase tracking-wider ${phase.status === "required" ? "text-red-400" :
+                        phase.status === "active" ? "text-accent-500" :
+                          phase.status === "automated" ? "text-blue-400" :
+                            "text-white/40"
+                        }`}>
+                        {phase.status}
+                      </div>
                     </div>
                   </div>
 
                   {/* Connection line between boxes - only on large screens */}
                   {index < OnboardingFlow.length - 1 && (
-                    <div className="hidden lg:block absolute top-1/2 -right-4 w-8 h-px bg-white/10 transform -translate-y-1/2" />
+                    <div className="hidden lg:block absolute top-1/2 -right-4 w-8 h-px bg-white/10 transform -translate-y-1/2 z-10" />
                   )}
                 </div>
               );
