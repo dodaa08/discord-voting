@@ -26,7 +26,11 @@ const areaBlack = localFont({
   variable: "--font-area-normal",
 });
 
-export const metadata = getMetadata({ title: "CULT", description: "CULT" });
+export const metadata = getMetadata({ 
+  title: "CULT", 
+  description: "The new meta for launching meme coins on Monad", 
+  imageRelativePath: "/cultLogo.jpg" 
+});
 
 const ScaffoldEthApp = ({ children }: { children: React.ReactNode }) => {
   return (

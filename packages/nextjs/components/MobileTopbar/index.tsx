@@ -14,29 +14,33 @@ export default function MobileTopbar() {
 
   return (
     <>
-      <nav className="py-[calc(var(--container-py)*2)] px-[var(--container-px)] flex items-center justify-between sm:hidden">
-        {/* Left side - Logo */}
-        <Link href="/" aria-label="Logo">
-          <LogoLightTextSvg />
-        </Link>
-        
-        {/* Right side - Wallet actions */}
-        <div className="flex flex-col gap-2 items-end">
-          {isWalletConnected ? (
-            <>
-              {/* Reputation Score - Mobile optimized */}
-              <div className="scale-90 origin-right">
-                <AirdropProbability />
-              </div>
-              {/* Check Eligibility Button - Mobile optimized */}
-              <div className="scale-90 origin-right">
-                <CheckEligibility />
-              </div>
-            </>
-          ) : (
+      <nav className="py-[calc(var(--container-py)*2)] px-[var(--container-px)] sm:hidden">
+        {/* Top row - Logo and Wallet Connection */}
+        <div className="flex items-center justify-between mb-3">
+          <Link href="/" aria-label="Logo">
+            <LogoLightTextSvg />
+          </Link>
+          
+          {/* Always show wallet connection area */}
+          <div className="flex items-center">
             <PrivyLoginButton />
-          )}
+          </div>
         </div>
+
+        {/* Bottom row - Reputation Score and Check Eligibility (only when connected) */}
+        {isWalletConnected && (
+          <div className="flex items-center justify-between gap-3 pt-2 border-t border-white/10">
+            {/* Reputation Score - Full size on mobile */}
+            <div className="flex-1" data-tour="reputation-score">
+              <AirdropProbability />
+            </div>
+            
+            {/* Check Eligibility Button - Full size on mobile */}
+            <div className="flex-shrink-0">
+              <CheckEligibility />
+            </div>
+          </div>
+        )}
       </nav>
     </>
   );

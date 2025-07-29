@@ -27,7 +27,7 @@ function Nabar({ navItems, className }: { navItems: NavigationItem[]; className?
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-white/60 sm:font-medium bg-transparent p-0 hover:text-white transition-colors duration-200"
+                className="text-white/60 sm:font-medium bg-transparent p-0 hover:text-white transition-colors duration-200 font-mono text-[0.8rem] sm:text-[1rem] md:text-[1.4rem] uppercase leading-none"
               >
                 {label}
               </a>

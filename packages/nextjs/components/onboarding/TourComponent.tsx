@@ -1,12 +1,22 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useTour } from "./TourContext";
-import { tourSteps, tourStyles } from "./TourSteps";
+import { getTourSteps, tourSteps } from "./TourSteps";
+import { useMobileTour } from "~~/hooks/useMobileTour";
 import Joyride, { CallBackProps, EVENTS, STATUS, ACTIONS } from "react-joyride";
 
 const TourComponent: React.FC = () => {
   const { tourState, setTourStep, completeTour, skipTour } = useTour();
+  const { config, getTourStyles, getMobileProps } = useMobileTour();
+  const [dynamicSteps, setDynamicSteps] = useState(tourSteps);
+
+  // Update steps when screen size changes
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setDynamicSteps(getTourSteps());
+    }
+  }, [config.isMobile, config.screenWidth]);
 
   const handleJoyrideCallback = (data: CallBackProps) => {
     const { status, type, index, action } = data;
@@ -16,6 +26,48 @@ const TourComponent: React.FC = () => {
 
     if (type === EVENTS.STEP_AFTER) {
       setTourStep(index + 1);
+      
+      // Handle custom scrolling for mobile when moving to specific steps
+      if (config.isMobile) {
+        const nextIndex = index + 1;
+        
+        // Step 6 is the leaderboard step (0-indexed, so step 5 going to 6)
+        if (nextIndex === 6) {
+          // Scroll to leaderboard link with a delay to ensure step transition
+          setTimeout(() => {
+            const leaderboardLink = document.querySelector('[data-tour="leaderboard-link"]');
+            if (leaderboardLink) {
+              // Calculate offset to center the element better on mobile
+              const elementRect = leaderboardLink.getBoundingClientRect();
+              const absoluteElementTop = elementRect.top + window.pageYOffset;
+              const middle = absoluteElementTop - (window.innerHeight / 2);
+              
+              window.scrollTo({
+                top: Math.max(0, middle),
+                behavior: 'smooth'
+              });
+            }
+          }, 300);
+        }
+        
+        // Handle other steps that might need scrolling
+        // Step 2 is reputation score, Step 3 is check eligibility - ensure they're visible
+        if (nextIndex === 2 || nextIndex === 3) {
+          setTimeout(() => {
+            const target = nextIndex === 2 
+              ? document.querySelector('[data-tour="reputation-score"]')
+              : document.querySelector('[data-tour="check-eligibility"]');
+            
+            if (target) {
+              target.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center',
+                inline: 'nearest'
+              });
+            }
+          }, 300);
+        }
+      }
     }
 
     // Handle all ways the tour can end - treat them all as dismissals to prevent green dots
@@ -119,41 +171,45 @@ const TourComponent: React.FC = () => {
     return null;
   }
 
+  const mobileProps = getMobileProps();
+  const dynamicStyles = getTourStyles();
+
   return (
     <Joyride
-      steps={tourSteps}
+      steps={dynamicSteps}
       run={tourState.isActive}
       stepIndex={tourState.currentStep}
       callback={handleJoyrideCallback}
       continuous={true}
       showProgress={true}
       showSkipButton={true}
-      styles={tourStyles}
+      styles={dynamicStyles}
       locale={{
         back: "BACK",
         close: "CLOSE",
         last: "FINISH",
         next: "NEXT",
-        skip: "SKIP TOUR",
+        skip: config.isMobile ? "SKIP" : "SKIP TOUR", // Shorter text on mobile
       }}
       floaterProps={{
         disableAnimation: false,
-        hideArrow: false,
+        hideArrow: mobileProps.hideArrow,
         styles: {
           arrow: {
-            length: 8,
-            spread: 16,
+            length: config.isMobile ? 6 : 8,
+            spread: config.isMobile ? 12 : 16,
           },
         },
+        placement: mobileProps.placement,
       }}
       disableOverlayClose={false}
       disableScrollParentFix={true}
       spotlightClicks={true}
       hideCloseButton={false}
-      disableScrolling={false}
-      scrollToFirstStep={true}
-      scrollOffset={100}
-      spotlightPadding={4}
+      disableScrolling={mobileProps.disableScrolling}
+      scrollToFirstStep={mobileProps.scrollToFirstStep}
+      scrollOffset={mobileProps.scrollOffset}
+      spotlightPadding={mobileProps.spotlightPadding}
       debug={false}
       disableCloseOnEsc={false}
       disableOverlay={false}

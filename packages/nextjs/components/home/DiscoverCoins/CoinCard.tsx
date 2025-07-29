@@ -27,23 +27,23 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
   // Dynamic market cap calculation
   const { marketCap, isLoading: marketCapLoading } = useMarketCap(token.id, isLivePhase);
 
-  // FIXED LAUNCH TIME - Set to July 28th, 1:00 PM EST (6:00 PM UTC)
-  const LAUNCH_TIME = new Date('2025-07-28T18:00:00Z').getTime(); // July 28th, 1:00 PM EST
+  // FIXED LAUNCH TIME - Set to July 30th, 10:00 AM EST (3:00 PM UTC)
+  const LAUNCH_TIME = new Date('2025-07-30T05:00:00Z').getTime(); // July 30th, 10:00 AM EST
 
   // Calculate initial time remaining
   const calculateTimeRemaining = () => {
     const now = Date.now();
     const timeDiff = LAUNCH_TIME - now;
-    
+
     if (timeDiff <= 0) {
       return { hours: 0, minutes: 0, seconds: 0, totalSeconds: 0 };
     }
-    
+
     const totalSeconds = Math.floor(timeDiff / 1000);
     const hours = Math.floor(totalSeconds / 3600);
     const minutes = Math.floor((totalSeconds % 3600) / 60);
     const seconds = totalSeconds % 60;
-    
+
     return { hours, minutes, seconds, totalSeconds };
   };
 
@@ -56,7 +56,7 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
     const interval = setInterval(() => {
       const newTimeRemaining = calculateTimeRemaining();
       setTimeRemaining(newTimeRemaining);
-      
+
       // Stop the timer when it reaches zero
       if (newTimeRemaining.totalSeconds <= 0) {
         clearInterval(interval);
@@ -257,94 +257,112 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
             )}
           </div>
 
-          {/* Bottom Section - Token Phase Progress Indicator */}
+          {/* Bottom Section - Token Phase Timeline */}
           <div className="mt-auto">
             <div className="flex flex-col gap-[0.9rem] pt-[1.2rem] px-[0.8rem] py-[1rem] bg-white/[0.02] rounded-md" data-tour="phase-indicator">
-              {/* Goes Live In timer - bigger and more prominent */}
-              {isPreBuyPhase && timeRemaining.totalSeconds > 0 && (
-                <div className="flex justify-end">
-                  <div className="flex items-center gap-2 text-[0.85rem] text-green-400 font-mono bg-green-400/10 px-3 py-1.5 rounded-full border border-green-400/20 shadow-lg">
-                    <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse shadow-sm shadow-green-400/50"></div>
+              {/* Phase Timeline Header */}
+              <div className="flex items-center justify-between">
+                <span className="text-[0.7rem] text-white/40 font-mono uppercase tracking-wider">Token Phases</span>
+                {/* Goes Live In timer - more integrated */}
+                {isPreBuyPhase && timeRemaining.totalSeconds > 0 && (
+                  <div className="flex items-center gap-1.5 text-[0.75rem] text-green-400 font-mono bg-green-400/10 px-2 py-1 rounded-md border border-green-400/20">
+                    <div className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></div>
                     <span className="font-semibold">
-                      Goes Live In {timeRemaining.hours}h {timeRemaining.minutes}m
+                      {timeRemaining.hours}h {timeRemaining.minutes}m to Live
                     </span>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
 
-              <div className="flex items-center gap-[0.8rem]">
+              {/* Phase Timeline */}
+              <div className="flex items-center justify-between">
                 {/* Pre-buy Phase */}
-                <div
-                  className="flex items-center gap-[0.4rem] cursor-help"
-                  title="Early Access Phase - Exclusive to diamond hands holders"
-                >
+                <div className="flex flex-col items-center gap-2 flex-1">
                   <div
                     className={cn(
-                      "w-3 h-3 rounded-full border-2 transition-all duration-300",
+                      "w-4 h-4 rounded-full border-2 transition-all duration-300 relative",
                       isPreBuyPhase
-                        ? "bg-yellow-500 border-yellow-400 animate-pulse shadow-sm shadow-yellow-400/50"
+                        ? "bg-yellow-500 border-yellow-400 shadow-lg shadow-yellow-400/30"
                         : "bg-yellow-500 border-yellow-400",
                     )}
-                  ></div>
-                  <span
-                    className={cn(
-                      "text-[0.8rem] font-medium transition-colors duration-300",
-                      isPreBuyPhase ? "text-yellow-400" : "text-white/50",
-                    )}
+                    title="Early Access Phase - Exclusive to diamond hands holders"
                   >
-                    Pre-buy
-                  </span>
-                </div>
-
-                {/* Progress Bar Container */}
-                <div className="flex-1 mx-2 relative">
-                  {/* Background track */}
-                  <div className="h-[3px] bg-white/10 rounded-full overflow-hidden">
-                    {/* Progress fill */}
-                    <div
-                      className={cn(
-                        "h-full transition-all duration-1000 ease-out rounded-full",
-                        isLivePhase
-                          ? "bg-gradient-to-r from-yellow-400 via-green-400 to-green-500"
-                          : "bg-gradient-to-r from-yellow-400 to-yellow-500",
-                      )}
-                      style={{ width: `${progressPercentage}%` }}
-                    />
-                    {/* Animated shimmer effect for active progress */}
                     {isPreBuyPhase && (
-                      <div
-                        className="absolute top-0 h-full w-8 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-pulse"
-                        style={{
-                          left: `${Math.max(0, progressPercentage - 15)}%`,
-                          opacity: progressPercentage > 10 ? 1 : 0,
-                        }}
-                      />
+                      <div className="absolute inset-0 w-4 h-4 bg-yellow-400 rounded-full animate-ping opacity-30"></div>
                     )}
+                  </div>
+                  <div className="text-center">
+                    <div className={cn(
+                      "text-[0.75rem] font-semibold transition-colors duration-300",
+                      isPreBuyPhase ? "text-yellow-400" : "text-white/50",
+                    )}>
+                      Pre-buy Phase
+                    </div>
+                    <div className="text-[0.65rem] text-white/40 mt-0.5">
+                      {isPreBuyPhase ? "Active Now" : "Completed"}
+                    </div>
                   </div>
                 </div>
 
-                {/* Live Trading Phase - aligned with Pre-buy */}
-                <div
-                  className="flex items-center gap-[0.4rem] cursor-help"
-                  title="Public Trading Phase - Open to everyone"
-                >
+                {/* Timeline Arrow */}
+                <div className="flex-1 flex items-center justify-center px-4">
+                  <div className="flex items-center gap-1">
+                    <div className={cn(
+                      "h-0.5 w-8 transition-all duration-1000",
+                      isLivePhase 
+                        ? "bg-gradient-to-r from-yellow-400 to-green-400" 
+                        : "bg-gradient-to-r from-yellow-400/60 to-white/20"
+                    )}></div>
+                    <div className={cn(
+                      "w-0 h-0 border-l-[4px] border-t-[3px] border-b-[3px] border-t-transparent border-b-transparent transition-all duration-300",
+                      isLivePhase ? "border-l-green-400" : "border-l-white/30"
+                    )}></div>
+                  </div>
+                  {/* Time remaining indicator */}
+                  {isPreBuyPhase && (
+                    <div className="absolute text-[0.6rem] text-white/50 font-mono mt-6">
+                      {timeRemaining.hours}h {timeRemaining.minutes}m
+                    </div>
+                  )}
+                </div>
+
+                {/* Live Trading Phase */}
+                <div className="flex flex-col items-center gap-2 flex-1">
                   <div
                     className={cn(
-                      "w-3 h-3 rounded-full border-2 transition-all duration-300",
+                      "w-4 h-4 rounded-full border-2 transition-all duration-300 relative",
                       isLivePhase
-                        ? "bg-green-400 border-green-300 animate-pulse shadow-sm shadow-green-400/50"
+                        ? "bg-green-400 border-green-300 shadow-lg shadow-green-400/30"
                         : "bg-transparent border-white/30",
                     )}
-                  ></div>
-                  <span
-                    className={cn(
-                      "text-[0.8rem] font-medium transition-colors duration-300",
-                      isLivePhase ? "text-green-400" : "text-white/50",
-                    )}
+                    title="Public Trading Phase - Open to everyone"
                   >
-                    Live Trading
-                  </span>
+                    {isLivePhase && (
+                      <div className="absolute inset-0 w-4 h-4 bg-green-400 rounded-full animate-ping opacity-30"></div>
+                    )}
+                  </div>
+                  <div className="text-center">
+                    <div className={cn(
+                      "text-[0.75rem] font-semibold transition-colors duration-300",
+                      isLivePhase ? "text-green-400" : "text-white/50",
+                    )}>
+                      Live Trading
+                    </div>
+                    <div className="text-[0.65rem] text-white/40 mt-0.5">
+                      {isLivePhase ? "Active Now" : "Upcoming"}
+                    </div>
+                  </div>
                 </div>
+              </div>
+
+              {/* Phase Description */}
+              <div className="text-center">
+                <p className="text-[0.65rem] text-white/50 leading-relaxed">
+                  {isPreBuyPhase 
+                    ? "Token is currently in pre-buy phase for diamond hands holders. Public trading starts when timer reaches zero."
+                    : "Token has graduated to live trading and is now available for everyone to trade."
+                  }
+                </p>
               </div>
             </div>
           </div>
@@ -383,22 +401,22 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
             </Dialog>
           )}
 
-          {/* BUY Button - Always visible, disabled in pre-buy stage */}
+          {/* Trade Button - Always visible, disabled in pre-buy stage */}
           {isPreBuyPhase ? (
             <Button
               variant="outline"
               size="sm"
               disabled
               className="cursor-help"
-              title="Buy Locked - Currently in pre-buy phase for diamond hands holders only"
+              title="Trade Locked - Currently in pre-buy phase for diamond hands holders only"
             >
-              BUY
+              Trade
             </Button>
           ) : (
             <Dialog onOpenChange={open => open && handleTradeDialogOpen()}>
               <DialogTrigger asChild>
                 <HoverButton size="sm" className="bg-accent-500 hover:bg-accent-600 text-black font-bold">
-                  BUY
+                  Trade
                 </HoverButton>
               </DialogTrigger>
               <DialogContent className="bg-primary-300 w-[90vw] rounded-sm sm:w-full sm:max-w-2xl border-white/20 border">

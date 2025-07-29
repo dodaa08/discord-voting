@@ -260,9 +260,24 @@ const EligibilityDialog = ({
 
             {!isLoading && authenticated && eligibilityState === "eligible" && (
               <div className="text-center space-y-6 sm:space-y-8">
-                {/* Success Icon */}
-                <div className="w-20 h-20 sm:w-24 sm:h-24 mx-auto bg-gradient-to-br from-accent-500 to-accent-600 rounded-2xl flex items-center justify-center shadow-lg shadow-accent-500/20">
-                  <Check className="w-10 h-10 sm:w-12 sm:h-12 text-black" />
+                {/* Success Icon - Improved Diamond Design */}
+                <div className="w-20 h-20 sm:w-24 sm:h-24 mx-auto bg-gradient-to-br from-accent-500 to-accent-600 rounded-2xl flex items-center justify-center shadow-lg shadow-accent-500/20 relative overflow-hidden">
+                  {/* Diamond Shape */}
+                  <div className="relative">
+                    <svg 
+                      className="w-10 h-10 sm:w-12 sm:h-12 text-black" 
+                      viewBox="0 0 24 24" 
+                      fill="currentColor"
+                    >
+                      <path d="M6,2L18,2L22,8L12,22L2,8L6,2M12,4.33L7.5,4.33L5.5,7.17L12,4.33M16.5,4.33L12,4.33L12,4.33L18.5,7.17L16.5,4.33M5.23,9.17L10.5,9.17L12,19.5L5.23,9.17M13.5,9.17L18.77,9.17L12,19.5L13.5,9.17M12,4.33L5.5,7.17L10.5,9.17L12,4.33M12,4.33L18.5,7.17L13.5,9.17L12,4.33Z"/>
+                    </svg>
+                    {/* Sparkle effects */}
+                    <div className="absolute -top-1 -right-1 w-2 h-2 bg-white rounded-full animate-ping opacity-60"></div>
+                    <div className="absolute -bottom-1 -left-1 w-1.5 h-1.5 bg-white rounded-full animate-ping opacity-40" style={{animationDelay: '0.5s'}}></div>
+                  </div>
+                  
+                  {/* Shine effect */}
+                  <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/20 to-transparent transform -skew-x-12 translate-x-full group-hover:translate-x-[-200%] transition-transform duration-1000"></div>
                 </div>
 
                 {/* Content */}

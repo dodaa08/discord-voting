@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { usePrivy, useWallets } from "@privy-io/react-auth";
 import { monadTestnet } from "viem/chains";
+import { detectMobileNetwork, isMobileEnvironment } from "~~/utils/mobileNetworkDetection";
 
 type AuthContextType = {
   user: any;
@@ -27,19 +28,51 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     if (!desiredWallet?.address || !ready) return;
 
+    const isMobile = isMobileEnvironment();
+    
+    // For mobile: Skip network detection to avoid repeated app switching prompts
+    // Just validate that we have a connected wallet
+    if (isMobile) {
+      console.log('Mobile detected: Skipping network detection, assuming valid network');
+      
+      // Simple validation - if we have a user with wallet address, assume everything is working
+      if (user?.wallet?.address) {
+        setIsValidChain(true);
+        return;
+      } else {
+        router.replace("/onboarding");
+        return;
+      }
+    }
+
+    // Desktop: Use full network detection
     let provider: any = null;
+    let retryCount = 0;
+    const maxRetries = 2; // Reduced retries for desktop
+    const retryDelay = 1000;
+
     const checkChainAndAccount = async () => {
       try {
         provider = await desiredWallet.getEthereumProvider();
-
         const accounts: string[] = await provider.request({ method: "eth_accounts" });
+        
+        // Simple chain ID check for desktop
         const chainIdHex: string = await provider.request({ method: "eth_chainId" });
-        const chainId = parseInt(chainIdHex, 16);
+        const chainId = typeof chainIdHex === 'string' && chainIdHex.startsWith('0x') 
+          ? parseInt(chainIdHex, 16) 
+          : parseInt(chainIdHex, 10);
+        
+        console.log('Desktop network check - Chain ID:', chainId, 'Expected:', monadTestnet.id);
 
-
+        // Try to switch network if needed (desktop only)
         if (chainId !== monadTestnet.id) {
-          await desiredWallet.switchChain(monadTestnet.id);
+          try {
+            await desiredWallet.switchChain(monadTestnet.id);
+          } catch (switchError) {
+            console.warn('Chain switch failed:', switchError);
+          }
         }
+
         if ((!accounts || accounts.length === 0) && user) {
           logout();
           router.replace("/onboarding");
@@ -54,11 +87,22 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           return;
         }
 
+        // For desktop, validate network properly
         setIsValidChain(chainId === monadTestnet.id);
+        
         provider.on("accountsChanged", handleAccountsChanged);
         provider.on("chainChanged", handleChainChanged);
       } catch (err) {
-        router.replace("/onboarding");
+        console.error('Desktop chain check error:', err);
+        retryCount++;
+        if (retryCount < maxRetries) {
+          console.log(`Retrying desktop chain check (${retryCount}/${maxRetries})...`);
+          setTimeout(checkChainAndAccount, retryDelay * retryCount);
+        } else {
+          if (!user?.wallet?.address) {
+            router.replace("/onboarding");
+          }
+        }
       }
     };
 
@@ -71,14 +115,43 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     const handleChainChanged = async (chainIdHex: string) => {
-      const chainId = parseInt(chainIdHex, 16);
-      setIsValidChain(chainId === monadTestnet.id);
-      if (chainId !== monadTestnet.id) {
-        await desiredWallet.switchChain(monadTestnet.id);
+      const isMobile = isMobileEnvironment();
+      
+      // For mobile: Don't do network detection on chain changes to avoid app switching prompts
+      if (isMobile) {
+        console.log('Mobile: Chain changed, but skipping network validation');
+        // Keep the current valid state for mobile
+        return;
+      }
+
+      // Desktop: Handle chain changes normally
+      try {
+        const chainId = typeof chainIdHex === 'string' && chainIdHex.startsWith('0x') 
+          ? parseInt(chainIdHex, 16) 
+          : parseInt(chainIdHex, 10);
+        
+        console.log('Desktop: Chain changed to:', chainId, 'Expected:', monadTestnet.id);
+        
+        const isValidNetwork = chainId === monadTestnet.id;
+        setIsValidChain(isValidNetwork);
+        
+        // Try to switch back to correct network if needed (desktop only)
+        if (!isValidNetwork && user?.wallet?.address) {
+          try {
+            await desiredWallet.switchChain(monadTestnet.id);
+          } catch (switchError) {
+            console.warn('Auto chain switch failed:', switchError);
+          }
+        }
+      } catch (error) {
+        console.error('Desktop chain change handler error:', error);
       }
     };
 
-    checkChainAndAccount();
+    // Only run full check for desktop
+    if (!isMobile) {
+      checkChainAndAccount();
+    }
 
     return () => {
       if (provider?.removeListener) {

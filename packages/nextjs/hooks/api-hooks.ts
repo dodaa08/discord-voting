@@ -149,29 +149,24 @@ export function useGetDiamondHands() {
 }
 
 export async function getLeaderboardData() {
-  // Try different approaches to fetch all available data
+  // Fetch only top 100 addresses for better performance
   const attempts = [
-    // Try with high limit
-    () => axiosInstance.get("/accounts/ranking?limit=50000"),
-    // Try with no limit parameter
-    () => axiosInstance.get("/accounts/ranking?limit=0"),
+    // Try with limit of 100
+    () => axiosInstance.get("/accounts/ranking?limit=100"),
     // Try with size parameter (some APIs use 'size' instead of 'limit')
-    () => axiosInstance.get("/accounts/ranking?size=50000"),
-    // Try with all parameter
-    () => axiosInstance.get("/accounts/ranking?all=true"),
-    // Fallback to original call
+    () => axiosInstance.get("/accounts/ranking?size=100"),
+    // Fallback to original call and slice to 100
     () => axiosInstance.get("/accounts/ranking"),
   ];
 
   for (let i = 0; i < attempts.length; i++) {
     try {
       const response = await attempts[i]();
-      const dataLength = response.data.length;
       
-      // If we got more than 100 results, we likely succeeded in getting all data
-      if (dataLength > 100 || i === attempts.length - 1) {
-        return response.data;
-      }
+      // Always limit to top 100 addresses
+      const limitedData = response.data.slice(0, 100);
+      
+      return limitedData;
     } catch (error: any) {
       // Continue to next attempt
       if (i === attempts.length - 1) {

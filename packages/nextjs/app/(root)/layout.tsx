@@ -8,7 +8,11 @@ import TourFloatingButton from "~~/components/onboarding/TourFloatingButton";
 import "~~/styles/globals.css";
 import { getMetadata } from "~~/utils/scaffold-eth/getMetadata";
 
-export const metadata = getMetadata({ title: "CULT", description: "CULT" });
+export const metadata = getMetadata({ 
+  title: "CULT", 
+  description: "The new meta for launching meme coins on Monad", 
+  imageRelativePath: "/cultLogo.jpg" 
+});
 
 const ScaffoldEthApp = ({ children }: { children: React.ReactNode }) => {
   return (

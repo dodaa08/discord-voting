@@ -1,21 +1,24 @@
 {
-  "name": "Cult Trade",
-  "short_name": "Cult",
+  "name": "CULT - The new meta for launching meme coins on Monad",
+  "short_name": "CULT",
+  "description": "The new meta for launching meme coins on Monad",
   "icons": [
     {
-      "src": "/web-app-manifest-192x192.png",
+      "src": "/cultLogo.jpg",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
+      "type": "image/jpeg",
+      "purpose": "any maskable"
     },
     {
-      "src": "/web-app-manifest-512x512.png",
+      "src": "/cultLogo.jpg",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "type": "image/jpeg",
+      "purpose": "any maskable"
     }
   ],
-  "theme_color": "#b5ff00",
-  "background_color": "#b5ff00",
-  "display": "standalone"
+  "theme_color": "#C2FF2C",
+  "background_color": "#000000",
+  "display": "standalone",
+  "start_url": "/",
+  "scope": "/"
 }

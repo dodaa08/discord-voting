@@ -66,10 +66,10 @@ const TourFloatingButton: React.FC = () => {
   }
 
   return (
-    <div className="fixed bottom-6 left-6 z-50">
+    <div className="fixed bottom-6 left-6 z-50 sm:bottom-6 sm:left-6 hidden sm:block">
       <button
         onClick={handleStartTour}
-        className={`group relative bg-gradient-to-br from-accent-500 to-accent-600 hover:from-accent-400 hover:to-accent-500 text-black font-semibold px-4 py-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 flex items-center gap-2 ${
+        className={`group relative bg-gradient-to-br from-accent-500 to-accent-600 hover:from-accent-400 hover:to-accent-500 text-black font-semibold px-3 py-2 sm:px-4 sm:py-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 flex items-center gap-1 sm:gap-2 ${
           isPulsing ? 'animate-pulse' : ''
         }`}
         aria-label="Start platform tour"
@@ -79,11 +79,11 @@ const TourFloatingButton: React.FC = () => {
           <div className="absolute inset-0 rounded-full bg-accent-500/30 animate-ping"></div>
         )}
         
-        <div className="relative flex items-center gap-2">
-          <HelpCircle className="w-5 h-5" />
-          <span className="text-sm font-medium">Take Tour</span>
+        <div className="relative flex items-center gap-1 sm:gap-2">
+          <HelpCircle className="w-4 h-4 sm:w-5 sm:h-5" />
+          <span className="text-xs sm:text-sm font-medium">Tour</span>
           {isPulsing && (
-            <Sparkles className="w-4 h-4 animate-bounce" />
+            <Sparkles className="w-3 h-3 sm:w-4 sm:h-4 animate-bounce" />
           )}
         </div>
 
