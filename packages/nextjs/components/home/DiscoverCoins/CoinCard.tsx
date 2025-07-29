@@ -383,22 +383,22 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
             </Dialog>
           )}
 
-          {/* BUY Button - Always visible, disabled in pre-buy stage */}
+          {/* Trade Button - Always visible, disabled in pre-buy stage */}
           {isPreBuyPhase ? (
             <Button
               variant="outline"
               size="sm"
               disabled
               className="cursor-help"
-              title="Buy Locked - Currently in pre-buy phase for diamond hands holders only"
+              title="Trade Locked - Currently in pre-buy phase for diamond hands holders only"
             >
-              BUY
+              Trade
             </Button>
           ) : (
             <Dialog onOpenChange={open => open && handleTradeDialogOpen()}>
               <DialogTrigger asChild>
                 <HoverButton size="sm" className="bg-accent-500 hover:bg-accent-600 text-black font-bold">
-                  BUY
+                  Trade
                 </HoverButton>
               </DialogTrigger>
               <DialogContent className="bg-primary-300 w-[90vw] rounded-sm sm:w-full sm:max-w-2xl border-white/20 border">
