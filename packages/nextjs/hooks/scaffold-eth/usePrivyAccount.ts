@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { usePrivy, useWallets } from "@privy-io/react-auth";
 import { Chain } from "viem";
 import { monadTestnet } from "viem/chains";
+import { useAuth } from "~~/components/AuthProvider";
 
 /**
  * Privy-compatible replacement for wagmi's useAccount hook
@@ -10,6 +11,7 @@ import { monadTestnet } from "viem/chains";
 export function usePrivyAccount() {
   const { ready, authenticated, user } = usePrivy();
   const { wallets } = useWallets();
+  const { isValidChain } = useAuth();
 
   const account = useMemo(() => {
     if (!ready || !authenticated || !user?.wallet?.address) {
@@ -24,18 +26,25 @@ export function usePrivyAccount() {
     }
 
     // Find the active wallet
-    const activeWallet = wallets.find(wallet => wallet.address === user.wallet.address);
+    const activeWallet = wallets.find(
+      (wallet) => wallet.address === user.wallet?.address
+    );
+
+    // Use the chain validation from AuthProvider for consistency
+    const effectiveChain = isValidChain ? monadTestnet : undefined;
+    const effectiveChainId = isValidChain ? monadTestnet.id : undefined;
 
     return {
       address: user.wallet.address as `0x${string}`,
       isConnected: true,
       isConnecting: false,
       isDisconnected: false,
-      chain: monadTestnet as Chain,
-      chainId: monadTestnet.id,
+      chain: effectiveChain as Chain,
+      chainId: effectiveChainId,
       wallet: activeWallet,
+      isValidChain,
     };
-  }, [ready, authenticated, user, wallets]);
+  }, [ready, authenticated, user, wallets, isValidChain]);
 
   return account;
 }

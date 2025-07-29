@@ -1,12 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { useAuth } from "../AuthProvider";
 import ConnectWalletButton from "../common/ConnectWalletButton";
 import CopyAddressToClipboard from "../common/CopyAddressToClipboard";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "../common/DropdownMenu";
 import HoverButton from "../common/HoverButton";
 import { usePrivy } from "@privy-io/react-auth";
-import { ChevronDown, Unplug, UserRound } from "lucide-react";
+import { ChevronDown, Unplug, UserRound, Loader2 } from "lucide-react";
 import { monadTestnet } from "viem/chains";
 import { usePrivyBalance } from "~~/hooks/scaffold-eth/usePrivyBalance";
 import { usePrivyChainSwitch } from "~~/hooks/scaffold-eth/usePrivyChainSwitch";
@@ -18,11 +19,29 @@ export const PrivyLoginButton = () => {
   const { data: balance } = usePrivyBalance(address);
 
   const { switchToMonadTestnet } = usePrivyChainSwitch();
+  const [isSwitching, setIsSwitching] = useState(false);
+  const [switchError, setSwitchError] = useState<string | null>(null);
 
   const truncated = address ? `${address.slice(0, 6)}...${address.slice(-4)}` : "No wallet connected";
 
   const monadBalance = balance ? `${parseFloat(balance.formatted).toFixed(2)} ${balance.symbol}` : "--";
+  
+  // More descriptive network name for debugging
   const networkName = isValidChain ? "Monad Testnet" : "Invalid Network";
+  
+  // Add mobile detection for debugging
+  const isMobile = typeof window !== 'undefined' && /Mobi|Android/i.test(navigator.userAgent);
+  
+  // Debug logging for mobile
+  if (typeof window !== 'undefined' && isMobile) {
+    console.log('Mobile wallet debug:', {
+      isValidChain,
+      networkName,
+      address,
+      hasBalance: !!balance,
+      userAgent: navigator.userAgent
+    });
+  }
 
   if (!ready || !authenticated) {
     return <ConnectWalletButton />;
@@ -30,6 +49,28 @@ export const PrivyLoginButton = () => {
 
   const handleDisconnect = function () {
     logout();
+  };
+
+  const handleNetworkSwitch = async () => {
+    setIsSwitching(true);
+    setSwitchError(null);
+    
+    try {
+      await switchToMonadTestnet();
+      // Give some time for the network to update
+      setTimeout(() => {
+        setIsSwitching(false);
+      }, 1000);
+    } catch (error) {
+      console.error('Network switch failed:', error);
+      setIsSwitching(false);
+      setSwitchError(error instanceof Error ? error.message : 'Network switch failed');
+      
+      // Clear error after 5 seconds
+      setTimeout(() => {
+        setSwitchError(null);
+      }, 5000);
+    }
   };
 
   return (
@@ -58,9 +99,8 @@ export const PrivyLoginButton = () => {
 
                 {/* Network Name - Hidden on very small screens */}
                 <span
-                  className={`hidden xs:inline font-semibold text-xs sm:text-sm tracking-wide ${
-                    isValidChain ? "text-emerald-300" : "text-red-300"
-                  }`}
+                  className={`hidden xs:inline font-semibold text-xs sm:text-sm tracking-wide ${isValidChain ? "text-emerald-300" : "text-red-300"
+                    }`}
                 >
                   {networkName}
                 </span>
@@ -97,11 +137,10 @@ export const PrivyLoginButton = () => {
 
             {/* Subtle glow effect on hover */}
             <div
-              className={`absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-10 blur-xl ${
-                isValidChain
-                  ? "bg-gradient-to-r from-emerald-500/10 to-green-500/10"
-                  : "bg-gradient-to-r from-red-500/10 to-red-500/10"
-              }`}
+              className={`absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-10 blur-xl ${isValidChain
+                ? "bg-gradient-to-r from-emerald-500/10 to-green-500/10"
+                : "bg-gradient-to-r from-red-500/10 to-red-500/10"
+                }`}
             ></div>
           </div>
         </DropdownMenuTrigger>
@@ -139,15 +178,37 @@ export const PrivyLoginButton = () => {
           <div className="space-y-2.5 sm:space-y-3">
             {/* Switch Chain Button (if needed) */}
             {!isValidChain && (
-              <button
-                onClick={() => switchToMonadTestnet()}
-                className="w-full py-2.5 sm:py-3 px-3 sm:px-4 bg-gradient-to-r from-amber-500/10 to-orange-500/10 hover:from-amber-500/20 hover:to-orange-500/20 border border-amber-500/30 hover:border-amber-400/50 text-amber-300 hover:text-amber-200 rounded-lg sm:rounded-xl transition-all duration-300 group shadow-lg hover:shadow-amber-500/10"
-              >
-                <div className="flex items-center justify-center gap-2 sm:gap-2.5 text-xs sm:text-sm font-semibold">
-                  <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 bg-amber-400 rounded-full animate-pulse flex-shrink-0"></div>
-                  <span className="truncate">Switch to Monad Testnet</span>
-                </div>
-              </button>
+              <div className="space-y-2">
+                <button
+                  onClick={handleNetworkSwitch}
+                  disabled={isSwitching}
+                  className="w-full py-2.5 sm:py-3 px-3 sm:px-4 bg-gradient-to-r from-amber-500/10 to-orange-500/10 hover:from-amber-500/20 hover:to-orange-500/20 border border-amber-500/30 hover:border-amber-400/50 text-amber-300 hover:text-amber-200 rounded-lg sm:rounded-xl transition-all duration-300 group shadow-lg hover:shadow-amber-500/10 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <div className="flex items-center justify-center gap-2 sm:gap-2.5 text-xs sm:text-sm font-semibold">
+                    {isSwitching ? (
+                      <Loader2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-spin flex-shrink-0" />
+                    ) : (
+                      <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 bg-amber-400 rounded-full animate-pulse flex-shrink-0"></div>
+                    )}
+                    <span className="truncate">
+                      {isSwitching ? "Switching..." : "Switch to Monad Testnet"}
+                    </span>
+                  </div>
+                </button>
+                
+                {/* Mobile-specific help text */}
+                {isMobile && (
+                  <div className="text-xs text-slate-400 text-center px-2">
+                    If you're already on Monad Testnet, try refreshing the page or switching networks manually in your wallet app.
+                  </div>
+                )}
+                
+                {switchError && (
+                  <div className="text-xs text-red-400 text-center px-2 py-1 bg-red-500/10 border border-red-500/20 rounded-lg">
+                    {switchError}
+                  </div>
+                )}
+              </div>
             )}
 
             {/* Divider */}
