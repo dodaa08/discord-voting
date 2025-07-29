@@ -46,7 +46,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         
         // Use mobile-friendly network detection
         const networkResult = await detectMobileNetwork(provider);
-        const chainId = networkResult.chainId;
+        let chainId = networkResult.chainId;
         
         console.log('Network detection result:', networkResult);
 
