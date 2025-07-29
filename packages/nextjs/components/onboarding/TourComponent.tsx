@@ -26,6 +26,48 @@ const TourComponent: React.FC = () => {
 
     if (type === EVENTS.STEP_AFTER) {
       setTourStep(index + 1);
+      
+      // Handle custom scrolling for mobile when moving to specific steps
+      if (config.isMobile) {
+        const nextIndex = index + 1;
+        
+        // Step 6 is the leaderboard step (0-indexed, so step 5 going to 6)
+        if (nextIndex === 6) {
+          // Scroll to leaderboard link with a delay to ensure step transition
+          setTimeout(() => {
+            const leaderboardLink = document.querySelector('[data-tour="leaderboard-link"]');
+            if (leaderboardLink) {
+              // Calculate offset to center the element better on mobile
+              const elementRect = leaderboardLink.getBoundingClientRect();
+              const absoluteElementTop = elementRect.top + window.pageYOffset;
+              const middle = absoluteElementTop - (window.innerHeight / 2);
+              
+              window.scrollTo({
+                top: Math.max(0, middle),
+                behavior: 'smooth'
+              });
+            }
+          }, 300);
+        }
+        
+        // Handle other steps that might need scrolling
+        // Step 2 is reputation score, Step 3 is check eligibility - ensure they're visible
+        if (nextIndex === 2 || nextIndex === 3) {
+          setTimeout(() => {
+            const target = nextIndex === 2 
+              ? document.querySelector('[data-tour="reputation-score"]')
+              : document.querySelector('[data-tour="check-eligibility"]');
+            
+            if (target) {
+              target.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center',
+                inline: 'nearest'
+              });
+            }
+          }, 300);
+        }
+      }
     }
 
     // Handle all ways the tour can end - treat them all as dismissals to prevent green dots

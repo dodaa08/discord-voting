@@ -106,29 +106,81 @@ const LeaderboardsTab = () => {
   const [searchNotFound, setSearchNotFound] = useState(false);
   const [lastSearchTerm, setLastSearchTerm] = useState("");
 
-  // Countdown timer state
-  const [timeUntilRefresh, setTimeUntilRefresh] = useState({ hours: 0, minutes: 0, seconds: 0 });
+  // Countdown timer state - using same logic as trading cards
+  const [timeUntilRefresh, setTimeUntilRefresh] = useState({ hours: 0, minutes: 0, seconds: 0, totalSeconds: 0 });
 
-  // Calculate time until next refresh (24 hours from now - you can adjust this)
+  // Calculate time until next refresh (8PM and 8AM PST daily) - Vercel-compatible
   useEffect(() => {
-    const calculateTimeUntilRefresh = () => {
-      // For demo purposes, let's say refresh happens at midnight UTC every day
-      // You can adjust this logic based on your actual refresh schedule
+    const getNextRefreshTime = () => {
       const now = new Date();
-      const tomorrow = new Date(now);
-      tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
-      tomorrow.setUTCHours(0, 0, 0, 0); // Set to midnight UTC
-
-      const timeDiff = tomorrow.getTime() - now.getTime();
-      const hours = Math.floor(timeDiff / (1000 * 60 * 60));
-      const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((timeDiff % (1000 * 60)) / 1000);
-
-      setTimeUntilRefresh({ hours, minutes, seconds });
+      
+      // Create a date object representing "now" in PST timezone
+      const nowInPST = new Date(now.toLocaleString("en-US", {timeZone: "America/Los_Angeles"}));
+      const currentPSTHour = nowInPST.getHours();
+      
+      // Determine next refresh time in PST
+      let nextRefreshHour: number;
+      let nextRefreshDay = 0; // 0 = today, 1 = tomorrow
+      
+      if (currentPSTHour < 8) {
+        // Next refresh is today at 8AM PST
+        nextRefreshHour = 8;
+        nextRefreshDay = 0;
+      } else if (currentPSTHour < 20) {
+        // Next refresh is today at 8PM PST
+        nextRefreshHour = 20;
+        nextRefreshDay = 0;
+      } else {
+        // Next refresh is tomorrow at 8AM PST
+        nextRefreshHour = 8;
+        nextRefreshDay = 1;
+      }
+      
+      // Create the next refresh time in PST
+      const nextRefreshInPST = new Date(nowInPST);
+      nextRefreshInPST.setDate(nextRefreshInPST.getDate() + nextRefreshDay);
+      nextRefreshInPST.setHours(nextRefreshHour, 0, 0, 0);
+      
+      // Convert back to user's local timezone
+      // The trick is to get the time difference between PST and local time
+      const localNow = new Date();
+      const pstNow = new Date(localNow.toLocaleString("en-US", {timeZone: "America/Los_Angeles"}));
+      const timezoneOffset = localNow.getTime() - pstNow.getTime();
+      
+      // Apply the timezone offset to get the correct local time
+      return nextRefreshInPST.getTime() + timezoneOffset;
     };
 
-    calculateTimeUntilRefresh();
-    const interval = setInterval(calculateTimeUntilRefresh, 1000);
+    const calculateTimeUntilRefresh = () => {
+      const now = Date.now();
+      const refreshTime = getNextRefreshTime();
+      const timeDiff = refreshTime - now;
+
+      if (timeDiff <= 0) {
+        return { hours: 0, minutes: 0, seconds: 0, totalSeconds: 0 };
+      }
+
+      const totalSeconds = Math.floor(timeDiff / 1000);
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      return { hours, minutes, seconds, totalSeconds };
+    };
+
+    const updateTimer = () => {
+      const newTimeRemaining = calculateTimeUntilRefresh();
+      setTimeUntilRefresh(newTimeRemaining);
+
+      // Reset timer when it reaches zero (recalculate next refresh time)
+      if (newTimeRemaining.totalSeconds <= 0) {
+        // Recalculate for the next refresh cycle
+        setTimeout(updateTimer, 1000);
+      }
+    };
+
+    updateTimer(); // Initial calculation
+    const interval = setInterval(updateTimer, 1000);
 
     return () => clearInterval(interval);
   }, []);
