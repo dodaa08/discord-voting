@@ -245,7 +245,7 @@ function Trade({
           poolAddress={poolAddress as `0x${string}`}
           tokenAddress={tokenAddress}
           refetchData={handleRefetchAfterTrade}
-          spenderAddress="0x4c4eabd5fb1d1a7234a48692551eaecff8194ca7"
+          spenderAddress="0x07e12EF9b6Af788C84850E85E5CBaaB94b3D3231" // Main trading contract address
           referralAddress={user?.wallet?.address as `0x${string}`}
           isGraduated={isGraduated || false}
         />

@@ -1,15 +1,31 @@
 import { useState } from "react";
 import { parseEther } from "viem";
-import { useContractRead, useWriteContract } from "wagmi";
+import { useWriteContract } from "wagmi";
 import ErrorMsg from "~~/components/common/ErrorMsg";
 import HoverButton from "~~/components/common/HoverButton";
 import { Spinner } from "~~/components/common/Spinner";
 import UniswapAbi from "~~/constants/UniswapRouter.json";
-import { CUSTOM_TOKEN_ABI } from "~~/constants/abis";
 import { useTransactor } from "~~/hooks/scaffold-eth";
 import { TradeOptions } from "~~/types/types";
 import SellWarningDialog from "./SellWarningDialog";
 import { notification } from "~~/utils/scaffold-eth";
+
+// Standard ERC20 ABI - using the exact same format as OpenZeppelin/standard implementations
+// This should be recognized by all wallets as a standard token approval
+const STANDARD_ERC20_ABI = [
+  {
+    constant: false,
+    inputs: [
+      { name: "_spender", type: "address" },
+      { name: "_value", type: "uint256" }
+    ],
+    name: "approve",
+    outputs: [{ name: "", type: "bool" }],
+    payable: false,
+    stateMutability: "nonpayable",
+    type: "function"
+  }
+] as const;
 
 const FEE = 10000; // 1%
 const SQRT_PRICE_LIMIT_X96 = 0n;
@@ -46,7 +62,7 @@ export default function TradeButton({
     try {
       await writeTx(() =>
         writeContractAsync({
-          address: "0x07e12EF9b6Af788C84850E85E5CBaaB94b3D3231",
+          address: spenderAddress,
           abi: UniswapAbi.abi,
           functionName: "buy",
           value: parseEther(amount),
@@ -66,16 +82,15 @@ export default function TradeButton({
 
     try {
       const amountIn = parseEther(amount);
-      const spenderAddress = "0x07e12EF9b6Af788C84850E85E5CBaaB94b3D3231";
 
       // Step 1: Approve (without showing success notification)
       setIsPendingApproval(true);
-      
+
       let notificationId = notification.loading("Awaiting approval confirmation...");
-      
+
       const approvalHash = await writeContractAsync({
         address: tokenAddress as `0x${string}`,
-        abi: CUSTOM_TOKEN_ABI,
+        abi: STANDARD_ERC20_ABI,
         functionName: "approve",
         args: [spenderAddress, amountIn],
       });
@@ -84,12 +99,12 @@ export default function TradeButton({
       if (approvalHash) {
         notification.remove(notificationId);
         notificationId = notification.loading("Approval confirmed. Preparing sale...");
-        
+
         // Small delay to ensure approval is processed
         await new Promise(resolve => setTimeout(resolve, 1500));
         notification.remove(notificationId);
       }
-      
+
       setIsPendingApproval(false);
 
       // Step 2: Call sell (this will show the success notification)
@@ -114,10 +129,10 @@ export default function TradeButton({
   const getButtonConfig = () => {
     if (tradeType === TradeOptions.SELL) {
       if (isPendingApproval) {
-        return { text: "Waiting for Approval", handler: () => {}, disabled: true };
+        return { text: "Waiting for Approval", handler: () => { }, disabled: true };
       }
       if (isPendingSell) {
-        return { text: "Waiting for Confirmation", handler: () => {}, disabled: true };
+        return { text: "Waiting for Confirmation", handler: () => { }, disabled: true };
       }
       return {
         text: isPending ? "Confirm Sale in Wallet" : "Sell Tokens",
@@ -127,7 +142,7 @@ export default function TradeButton({
     }
 
     if (isPendingBuy) {
-      return { text: "Waiting for Confirmation", handler: () => {}, disabled: true };
+      return { text: "Waiting for Confirmation", handler: () => { }, disabled: true };
     }
     return {
       text: isPending ? "Confirm Purchase in Wallet" : "Buy Tokens",
@@ -147,7 +162,7 @@ export default function TradeButton({
         <SellWarningDialog onConfirmSell={buttonConfig.handler} isLoading={isLoading}>
           <HoverButton
             className="w-full"
-            // disabled={buttonConfig.disabled || !amount || Number(amount) <= 0}
+          // disabled={buttonConfig.disabled || !amount || Number(amount) <= 0}
           >
             <div className="flex items-center gap-[0.8rem]">
               {buttonConfig.text}
@@ -159,7 +174,7 @@ export default function TradeButton({
         <HoverButton
           className="w-full"
           handleOnClick={buttonConfig.handler}
-          // disabled={buttonConfig.disabled || !amount || Number(amount) <= 0}
+        // disabled={buttonConfig.disabled || !amount || Number(amount) <= 0}
         >
           <div className="flex items-center gap-[0.8rem]">
             {buttonConfig.text}
