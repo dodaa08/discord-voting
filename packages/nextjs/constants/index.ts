@@ -17,7 +17,7 @@ export const tokens: CultToken[] = [
     poolAddress: "0xAd5aD9AE9a31d4E29329beb641a4e831D2baE57f",
 
     // Token status - used for UI conditionals - SET TO GRADUATED FOR TESTING
-    isGraduated: true,
+    isGraduated: false,
     isWatchlisted: true,
 
     // Only metrics displayed in UI

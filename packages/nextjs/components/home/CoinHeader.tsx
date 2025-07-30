@@ -22,15 +22,15 @@ const CoinHeader: React.FC<CoinHeaderProps> = ({ title, creatorId, tokenId, symb
 
       <div className="text-[0.8rem] md:text-[1.2rem] space-y-[0.4rem] text-white/60 ">
         <div className="md:text-[1.2rem] flex sm:flex-row flex-col-reverse items-start sm:items-center justify-between gap-[0.4rem]">
-          <div className="flex items-center gap-[4px]">
+          {/* <div className="flex items-center gap-[4px]">
             <span className="font-medium text-white/60">Created by:</span>
             <CopyAddressToClipboard address={creatorId} />
-          </div>
+          </div> */}
         </div>
-        <div className="flex items-center gap-[4px]">
+        {/* <div className="flex items-center gap-[4px]">
           <span className="font-medium">Contract:</span>
           <CopyAddressToClipboard address={tokenId} />
-        </div>
+        </div> */}
       </div>
     </div>
   );
