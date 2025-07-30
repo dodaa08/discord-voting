@@ -86,24 +86,39 @@ function Trade({
   });
 
   // Fetch ETH balance for buy
-  const { data: ethBalance } = useBalance({
+  const ethBalanceQuery = useBalance({
     address: user?.wallet?.address,
     query: {
-      enabled: tradeType === "buy" && !!user?.wallet?.address,
+      enabled: !!user?.wallet?.address,
     },
     unit: "wei",
   });
 
-  const { data: tokenBalance } = useBalance({
+  const tokenBalanceQuery = useBalance({
     address: user?.wallet?.address,
     token: tokenAddress as string,
     query: {
-      enabled: tradeType === "sell" && !!user?.wallet?.address && !!tokenAddress,
+      enabled: !!user?.wallet?.address && !!tokenAddress,
     },
     unit: "wei",
   });
 
+  const ethBalance = ethBalanceQuery.data;
+  const tokenBalance = tokenBalanceQuery.data;
+
   const decimals = 18;
+
+  // Refresh balances when switching between buy/sell
+  React.useEffect(() => {
+    if (user?.wallet?.address) {
+      if (ethBalanceQuery.refetch) {
+        ethBalanceQuery.refetch();
+      }
+      if (tokenBalanceQuery.refetch) {
+        tokenBalanceQuery.refetch();
+      }
+    }
+  }, [tradeType, user?.wallet?.address, ethBalanceQuery.refetch, tokenBalanceQuery.refetch]);
 
   const handlePercentageClick = (percentage: string) => {
     if (!user?.wallet?.address) return;
@@ -158,6 +173,35 @@ function Trade({
     }
   };
 
+  // Combined refetch function for balances and metadata
+  const handleRefetchAfterTrade = useCallback(() => {
+    // Clear the amount input for better UX
+    setAmount("");
+    
+    // Refetch token metadata if available
+    if (refetch && typeof refetch === 'function') {
+      refetch();
+    }
+    
+    // Refetch user balances immediately
+    if (ethBalanceQuery.refetch) {
+      ethBalanceQuery.refetch();
+    }
+    if (tokenBalanceQuery.refetch) {
+      tokenBalanceQuery.refetch();
+    }
+    
+    // Also refetch after a short delay to ensure blockchain state is updated
+    setTimeout(() => {
+      if (ethBalanceQuery.refetch) {
+        ethBalanceQuery.refetch();
+      }
+      if (tokenBalanceQuery.refetch) {
+        tokenBalanceQuery.refetch();
+      }
+    }, 2000);
+  }, [refetch, ethBalanceQuery.refetch, tokenBalanceQuery.refetch]);
+
   return (
     <div className="space-y-[1.2rem] sm:space-y-[2rem]">
       <div className="space-y-[0.8rem] sm:space-y-[1.2rem]">
@@ -200,7 +244,7 @@ function Trade({
           userAddress={user?.wallet?.address as `0x${string}`}
           poolAddress={poolAddress as `0x${string}`}
           tokenAddress={tokenAddress}
-          refetchData={refetch}
+          refetchData={handleRefetchAfterTrade}
           spenderAddress="0x4c4eabd5fb1d1a7234a48692551eaecff8194ca7"
           referralAddress={user?.wallet?.address as `0x${string}`}
           isGraduated={isGraduated || false}

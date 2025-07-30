@@ -46,7 +46,7 @@ const useGetTradeData = ({ tokenAddress }: UseTokenPriceProps) => {
   let circulatingSupply: string | undefined = undefined;
   let marketCap: string | undefined = undefined;
 
-  console.log("PRICE DATA", priceData);
+
 
   if (priceData?.[0]?.result && priceData?.[1]?.result) {
     price = formatEther(priceData[0].result); // Convert price from wei to ether
@@ -56,7 +56,7 @@ const useGetTradeData = ({ tokenAddress }: UseTokenPriceProps) => {
     marketCap = (parseFloat(price) * parseFloat(circulatingSupply) * ETH_PRICE_USD).toString();
   }
 
-  //console.log("priceData", price, circulatingSupply, marketCap);
+
 
   return {
     price,

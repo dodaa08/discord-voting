@@ -19,6 +19,8 @@ function AirdropSection() {
   // Hardcoded mapping of token addresses to their airdrop contracts
   const getAirdropAddress = (tokenAddr: string): `0x${string}` => {
     switch (tokenAddr) {
+      case "0xfd64EB341d7811eFEE1E2A7E1D9a40a4E1de9487": // FROST (TESTING)
+        return "0x0fc3FdD1bcC3820F95C75e7Fddbe8513009e6466";
       case "0x0fba475e92cFEf19f7DBAda8eC2CCE4ad7BbC0D9": // CULT
         return "0xddd77e91C222e36d4bd5Ca8E78682a2172314197";
       case "0xfd64EB341d7811eFEE1E2A7E1D9a40a4E1de9487": // FROST

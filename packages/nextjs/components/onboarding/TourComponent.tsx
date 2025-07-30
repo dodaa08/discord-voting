@@ -21,8 +21,7 @@ const TourComponent: React.FC = () => {
   const handleJoyrideCallback = (data: CallBackProps) => {
     const { status, type, index, action } = data;
 
-    // Debug logging to understand what's happening
-    console.log('Tour callback:', { status, type, index, action });
+
 
     if (type === EVENTS.STEP_AFTER) {
       setTourStep(index + 1);

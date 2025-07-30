@@ -8,6 +8,8 @@ import UniswapAbi from "~~/constants/UniswapRouter.json";
 import { CUSTOM_TOKEN_ABI } from "~~/constants/abis";
 import { useTransactor } from "~~/hooks/scaffold-eth";
 import { TradeOptions } from "~~/types/types";
+import SellWarningDialog from "./SellWarningDialog";
+import { notification } from "~~/utils/scaffold-eth";
 
 const FEE = 10000; // 1%
 const SQRT_PRICE_LIMIT_X96 = 0n;
@@ -40,7 +42,6 @@ export default function TradeButton({
   const [isPendingSell, setIsPendingSell] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const writeBuyAsyncWithParams = async () => {
-    console.log([tokenAddress, userAddress, 0, SQRT_PRICE_LIMIT_X96]);
     setIsPendingBuy(true);
     try {
       await writeTx(() =>
@@ -67,16 +68,31 @@ export default function TradeButton({
       const amountIn = parseEther(amount);
       const spenderAddress = "0x07e12EF9b6Af788C84850E85E5CBaaB94b3D3231";
 
-      await writeTx(() =>
-        writeContractAsync({
-          address: tokenAddress as `0x${string}`,
-          abi: CUSTOM_TOKEN_ABI,
-          functionName: "approve",
-          args: [spenderAddress, amountIn],
-        }),
-      );
+      // Step 1: Approve (without showing success notification)
+      setIsPendingApproval(true);
+      
+      let notificationId = notification.loading("Awaiting approval confirmation...");
+      
+      const approvalHash = await writeContractAsync({
+        address: tokenAddress as `0x${string}`,
+        abi: CUSTOM_TOKEN_ABI,
+        functionName: "approve",
+        args: [spenderAddress, amountIn],
+      });
 
-      // Step 2: Call sell
+      // Wait for approval to be mined but don't show success notification
+      if (approvalHash) {
+        notification.remove(notificationId);
+        notificationId = notification.loading("Approval confirmed. Preparing sale...");
+        
+        // Small delay to ensure approval is processed
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        notification.remove(notificationId);
+      }
+      
+      setIsPendingApproval(false);
+
+      // Step 2: Call sell (this will show the success notification)
       await writeTx(() =>
         writeContractAsync({
           address: spenderAddress,
@@ -89,6 +105,7 @@ export default function TradeButton({
       refetchData?.();
     } catch (e: any) {
       setError(e.message || "Sale failed");
+      setIsPendingApproval(false);
     }
 
     setIsPendingSell(false);
@@ -126,16 +143,30 @@ export default function TradeButton({
 
   return (
     <div className="space-y-[1.6rem]">
-      <HoverButton
-        className="w-full"
-        handleOnClick={buttonConfig.handler}
-        // disabled={buttonConfig.disabled || !amount || Number(amount) <= 0}
-      >
-        <div className="flex items-center gap-[0.8rem] ">
-          {buttonConfig.text}
-          {isLoading && <Spinner />}
-        </div>
-      </HoverButton>
+      {tradeType === TradeOptions.SELL ? (
+        <SellWarningDialog onConfirmSell={buttonConfig.handler} isLoading={isLoading}>
+          <HoverButton
+            className="w-full"
+            // disabled={buttonConfig.disabled || !amount || Number(amount) <= 0}
+          >
+            <div className="flex items-center gap-[0.8rem]">
+              {buttonConfig.text}
+              {isLoading && <Spinner />}
+            </div>
+          </HoverButton>
+        </SellWarningDialog>
+      ) : (
+        <HoverButton
+          className="w-full"
+          handleOnClick={buttonConfig.handler}
+          // disabled={buttonConfig.disabled || !amount || Number(amount) <= 0}
+        >
+          <div className="flex items-center gap-[0.8rem]">
+            {buttonConfig.text}
+            {isLoading && <Spinner />}
+          </div>
+        </HoverButton>
+      )}
       {error && <ErrorMsg errorType="Transaction" errorText={error} />}
     </div>
   );

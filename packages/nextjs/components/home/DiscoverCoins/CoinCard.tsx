@@ -25,7 +25,11 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
   const isLivePhase = stage === "Live";
 
   // Dynamic market cap calculation
-  const { marketCap, isLoading: marketCapLoading } = useMarketCap(token.id, isLivePhase);
+  const { marketCap, isLoading: marketCapLoading } = useMarketCap(token.id, token.isGraduated);
+  
+
+  
+
 
   // FIXED LAUNCH TIME - Set to July 30th, 10:00 AM EST (3:00 PM UTC)
   const LAUNCH_TIME = new Date('2025-07-30T05:00:00Z').getTime(); // July 30th, 10:00 AM EST
@@ -200,7 +204,7 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
                     {marketCapLoading ? (
                       <span className="animate-pulse">Loading...</span>
                     ) : marketCap > 0 ? (
-                      `$${formatWeiValues(BigInt(Math.floor(marketCap * 1e18)))}`
+                      `$${marketCap.toLocaleString('en-US', { maximumFractionDigits: 0 })}`
                     ) : (
                       "$0"
                     )}

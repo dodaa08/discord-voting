@@ -2,67 +2,112 @@
 
 import { useEffect, useState } from "react";
 import { formatUnits, parseEther } from "viem";
-import { useReadContract } from "wagmi";
+import { useContractRead } from "wagmi";
 import { QuoterContract, WMON_ADDRESS } from "~~/contracts/deployedContracts";
 
-const TOTAL_SUPPLY = 10_000_000_000; // 10 billion tokens
+// Standard ERC20 ABI for totalSupply
+const ERC20_ABI = [
+  {
+    constant: true,
+    inputs: [],
+    name: "totalSupply",
+    outputs: [{ name: "", type: "uint256" }],
+    type: "function"
+  }
+] as const;
+
 const STANDARD_QUOTE_AMOUNT = "1"; // 1 MON for price discovery
 
 export const useMarketCap = (tokenAddress: string, isLive: boolean) => {
   const [marketCap, setMarketCap] = useState<number>(0);
-  const [isLoading, setIsLoading] = useState(false);
+  
+  // Get token total supply from contract
+  const { data: totalSupplyRaw } = useContractRead({
+    address: tokenAddress as `0x${string}`,
+    abi: ERC20_ABI,
+    functionName: "totalSupply",
+    query: {
+      enabled: isLive && !!tokenAddress,
+    },
+  });
+  
+  // Calculate actual total supply
+  const actualTotalSupply = totalSupplyRaw ? Number(formatUnits(totalSupplyRaw as bigint, 18)) : 10_000_000_000;
 
-  // Get quote for 1 MON worth of tokens to calculate price
-  const { data: buyQuote, isLoading: quoteLoading } = useReadContract({
+  // Get token price quote: 1 MON → X tokens (EXACT same as your buy/sell)
+  const { data: buyQuote, isLoading: quoteLoading, error: quoteError } = useContractRead({
     address: QuoterContract.address,
     abi: QuoterContract.abi,
     functionName: "quoteExactInputSingle",
     args: [
       {
         tokenIn: WMON_ADDRESS,
-        tokenOut: tokenAddress as `0x${string}`,
+        tokenOut: tokenAddress,
         fee: 10000,
-        amountIn: parseEther(STANDARD_QUOTE_AMOUNT),
+        amountIn: parseEther(STANDARD_QUOTE_AMOUNT), // 1 MON
         sqrtPriceLimitX96: 0n,
       },
     ],
     query: {
       enabled: isLive && !!tokenAddress,
-      refetchInterval: 30000, // Refetch every 30 seconds
+      refetchInterval: 30000, // Refresh every 30 seconds
+      retry: 3,
     },
   });
-
+  
   useEffect(() => {
     if (!isLive) {
       setMarketCap(0);
-      setIsLoading(false);
       return;
     }
 
-    setIsLoading(quoteLoading);
+    if (quoteLoading) {
+      return;
+    }
+
+    if (quoteError) {
+      console.error('❌ Quote error:', quoteError.message);
+      setMarketCap(0);
+      return;
+    }
 
     if (buyQuote && typeof buyQuote === "bigint") {
       try {
-        // Calculate price per token
-        const monInput = Number(STANDARD_QUOTE_AMOUNT); // 1 MON
+        // Same calculation as your buy/sell component
+        const monInput = 1; // 1 MON
         const tokensReceived = Number(formatUnits(buyQuote, 18));
         
         if (tokensReceived > 0) {
-          const pricePerToken = monInput / tokensReceived;
-          const calculatedMarketCap = pricePerToken * TOTAL_SUPPLY;
-          setMarketCap(calculatedMarketCap);
+          // Price per token in MON
+          const pricePerTokenInMON = monInput / tokensReceived;
+          
+          // On Monad testnet, treat MON as $1 (like USDT)
+          const pricePerTokenUSD = pricePerTokenInMON * 1; // 1 MON = $1
+          
+          // Market Cap = Price per token × Total Supply
+          const calculatedMarketCapUSD = pricePerTokenUSD * actualTotalSupply;
+          
+          console.log('💰 Market Cap Calculation:', {
+            quote: `1 MON → ${tokensReceived.toLocaleString()} tokens`,
+            pricePerToken: `$${pricePerTokenUSD.toFixed(8)}`,
+            totalSupply: actualTotalSupply.toLocaleString(),
+            marketCap: `$${calculatedMarketCapUSD.toLocaleString()}`
+          });
+          
+          setMarketCap(calculatedMarketCapUSD);
         } else {
           setMarketCap(0);
         }
       } catch (error) {
+        console.error('❌ Market cap calculation error:', error);
         setMarketCap(0);
       }
     }
-  }, [buyQuote, isLive, quoteLoading]);
+  }, [buyQuote, isLive, tokenAddress, quoteLoading, quoteError, actualTotalSupply]);
 
   return {
     marketCap,
-    isLoading,
+    isLoading: quoteLoading,
     isLive,
   };
 };

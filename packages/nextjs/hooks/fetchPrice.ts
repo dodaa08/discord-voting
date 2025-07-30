@@ -55,7 +55,7 @@ const useGetMktCap = ({ tokenAddress }: UseTokenPriceProps) => {
     marketCap = (parseFloat(price) * parseFloat(circulatingSupply) * ETH_PRICE_USD).toString();
   }
 
-  //console.log("priceData", price, circulatingSupply, marketCap);
+
 
   return {
     price,

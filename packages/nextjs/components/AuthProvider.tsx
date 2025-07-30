@@ -33,7 +33,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     // For mobile: Skip network detection to avoid repeated app switching prompts
     // Just validate that we have a connected wallet
     if (isMobile) {
-      console.log('Mobile detected: Skipping network detection, assuming valid network');
+
       
       // Simple validation - if we have a user with wallet address, assume everything is working
       if (user?.wallet?.address) {
@@ -62,7 +62,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           ? parseInt(chainIdHex, 16) 
           : parseInt(chainIdHex, 10);
         
-        console.log('Desktop network check - Chain ID:', chainId, 'Expected:', monadTestnet.id);
+
 
         // Try to switch network if needed (desktop only)
         if (chainId !== monadTestnet.id) {
@@ -119,7 +119,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       
       // For mobile: Don't do network detection on chain changes to avoid app switching prompts
       if (isMobile) {
-        console.log('Mobile: Chain changed, but skipping network validation');
+
         // Keep the current valid state for mobile
         return;
       }
