@@ -31,8 +31,9 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
   
 
 
-  // FIXED LAUNCH TIME - Set to July 30th, 10:00 AM EST (3:00 PM UTC)
-  const LAUNCH_TIME = new Date('2025-07-31T05:00:00Z').getTime(); // July 30th, 10:00 AM EST
+  // FIXED LAUNCH TIME - Set to July 30th, 11:00 AM EST (4:00 PM UTC)
+  const LAUNCH_TIME = new Date('2025-07-31T02:00:00Z').getTime()
+ // July 30th, 11:00 AM EST
 
   // Calculate initial time remaining
   const calculateTimeRemaining = () => {
