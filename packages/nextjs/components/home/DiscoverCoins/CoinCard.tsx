@@ -28,7 +28,7 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
   const { marketCap, isLoading: marketCapLoading } = useMarketCap(token.id, isLivePhase);
 
   // FIXED LAUNCH TIME - Set to July 30th, 11:00 AM EST (4:00 PM UTC)
-  const LAUNCH_TIME = new Date('2025-07-31T23:00:00Z').getTime()
+  const LAUNCH_TIME = new Date('2025-07-30T23:00:00Z').getTime()
  // July 30th, 11:00 AM EST
 
   // Calculate initial time remaining
