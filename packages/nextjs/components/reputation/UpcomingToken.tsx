@@ -20,7 +20,7 @@ const UpcomingToken = ({ className, tokenData, variant = "overview" }: UpcomingT
     <article
       className={cn(
         "bg-primary-400 w-full relative rounded-sm border border-white/10 hover:border-white/40 transition-all duration-200 flex flex-col",
-        variant === "overview" ? "p-[0.8rem] h-[450px]" : "p-[1.2rem] h-[500px]",
+        variant === "overview" ? "p-[0.8rem] pb-[1.8rem] h-[480px] sm:h-[450px]" : "p-[1.2rem] pb-[2rem] h-[520px] sm:h-[500px]",
         className,
       )}
     >
@@ -104,7 +104,7 @@ const UpcomingToken = ({ className, tokenData, variant = "overview" }: UpcomingT
         variant === "overview" ? "mt-[0.5rem] min-h-[60px]" : "mt-[0.8rem] min-h
       )}>
         <p
-          className="text-[0.9rem] text-white/70 leading-relaxed"
+          className="text-[0.9rem] text-white/70 leading-relaxed mb-4"
           style={{
             display: '-webkit-box',
             WebkitLineClamp: 3,

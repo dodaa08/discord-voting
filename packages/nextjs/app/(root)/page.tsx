@@ -80,23 +80,26 @@ const LeaderboardPosition = ({ user, rank }: { user: LeaderboardUser; rank: numb
 
   return (
     <div
-      className={`flex flex-col items-center gap-[1.6rem] group hover:scale-105 transition-transform duration-200 ${getPodiumHeight(rank)}`}
+      className={`flex flex-col items-center gap-[1rem] sm:gap-[1.6rem] group hover:scale-105 transition-transform duration-200 ${getPodiumHeight(rank)} sm:mt-0`}
     >
+      {/* Avatar - responsive size */}
       <div className="relative">
-        <BlockieAvatar size={getAvatarSize(rank)} address={user.id} />
+        <BlockieAvatar size={rank === 1 ? 64 : 56} address={user.id} />
       </div>
+      
+      {/* Address badge */}
       <div className="bg-white/5 hover:bg-white/10 transition-colors px-[0.8rem] sm:px-[1.2rem] lg:px-[1.6rem] py-[0.4rem] sm:py-[0.6rem] lg:py-[0.8rem] rounded-full border border-white/10">
         <p className="text-white font-mono text-xs sm:text-sm">{user.displayAddress}</p>
       </div>
       <div className="flex flex-col gap-[0.8rem] items-center">
         <div className="text-center">
-          <p className={`font-bold text-accent-500 ${rank === 1 ? "text-[1.5rem] sm:text-[2rem] lg:text-[2.4rem]" : "text-[1.3rem] sm:text-[1.8rem] lg:text-[2rem]"}`}>
+          <p className={`font-bold text-accent-500 ${rank === 1 ? "text-[1.3rem] sm:text-[2rem] lg:text-[2.4rem]" : "text-[1.1rem] sm:text-[1.8rem] lg:text-[2rem]"}`}>
             {parseFloat(user.reputation).toLocaleString()}
           </p>
           <p className="text-white/60 text-xs sm:text-sm">Reputation</p>
         </div>
         <div
-          className={`${rank === 1 ? "w-[3rem] h-[3rem] sm:w-[3.5rem] sm:h-[3.5rem] lg:w-[4.5rem] lg:h-[4.5rem]" : "w-[2.5rem] h-[2.5rem] sm:w-[3rem] sm:h-[3rem] lg:w-[4rem] lg:h-[4rem]"} rounded-full grid place-content-center font-bold text-sm sm:text-base lg:text-lg ${getRankBadgeStyle(rank)}`}
+          className={`${rank === 1 ? "w-[2.5rem] h-[2.5rem] sm:w-[3.5rem] sm:h-[3.5rem] lg:w-[4.5rem] lg:h-[4.5rem]" : "w-[2rem] h-[2rem] sm:w-[3rem] sm:h-[3rem] lg:w-[4rem] lg:h-[4rem]"} rounded-full grid place-content-center font-bold text-xs sm:text-base lg:text-lg ${getRankBadgeStyle(rank)}`}
         >
           {rank}
         </div>
@@ -181,30 +184,64 @@ const LeaderboardsPreviewSection = () => {
           <Spinner className="w-8 h-8" />
         </div>
       ) : (
-        <div className="flex items-end gap-[1.6rem] sm:gap-[2.4rem] lg:gap-[3.2rem] justify-center flex-wrap max-w-4xl mx-auto">
-          {/* Olympic podium order: 2nd, 1st, 3rd */}
-          {topUsers.find(user => user.rank === 2) && (
-            <LeaderboardPosition
-              key={topUsers.find(user => user.rank === 2)!.id}
-              user={topUsers.find(user => user.rank === 2)!}
-              rank={2}
-            />
-          )}
-          {topUsers.find(user => user.rank === 1) && (
-            <LeaderboardPosition
-              key={topUsers.find(user => user.rank === 1)!.id}
-              user={topUsers.find(user => user.rank === 1)!}
-              rank={1}
-            />
-          )}
-          {topUsers.find(user => user.rank === 3) && (
-            <LeaderboardPosition
-              key={topUsers.find(user => user.rank === 3)!.id}
-              user={topUsers.find(user => user.rank === 3)!}
-              rank={3}
-            />
-          )}
-        </div>
+        <>
+          {/* Mobile: Podium layout - 1st on top, 2nd and 3rd below */}
+          <div className="block sm:hidden max-w-sm mx-auto">
+            {/* First place - centered on top */}
+            <div className="flex justify-center mb-[2rem]">
+              {topUsers.find(user => user.rank === 1) && (
+                <LeaderboardPosition
+                  key={topUsers.find(user => user.rank === 1)!.id}
+                  user={topUsers.find(user => user.rank === 1)!}
+                  rank={1}
+                />
+              )}
+            </div>
+            
+            {/* Second and third place - side by side */}
+            <div className="flex justify-center gap-[2rem]">
+              {topUsers.find(user => user.rank === 2) && (
+                <LeaderboardPosition
+                  key={topUsers.find(user => user.rank === 2)!.id}
+                  user={topUsers.find(user => user.rank === 2)!}
+                  rank={2}
+                />
+              )}
+              {topUsers.find(user => user.rank === 3) && (
+                <LeaderboardPosition
+                  key={topUsers.find(user => user.rank === 3)!.id}
+                  user={topUsers.find(user => user.rank === 3)!}
+                  rank={3}
+                />
+              )}
+            </div>
+          </div>
+
+          {/* Desktop: Olympic podium order (2nd, 1st, 3rd) */}
+          <div className="hidden sm:flex items-end gap-[1.6rem] sm:gap-[2.4rem] lg:gap-[3.2rem] justify-center flex-wrap max-w-4xl mx-auto">
+            {topUsers.find(user => user.rank === 2) && (
+              <LeaderboardPosition
+                key={topUsers.find(user => user.rank === 2)!.id}
+                user={topUsers.find(user => user.rank === 2)!}
+                rank={2}
+              />
+            )}
+            {topUsers.find(user => user.rank === 1) && (
+              <LeaderboardPosition
+                key={topUsers.find(user => user.rank === 1)!.id}
+                user={topUsers.find(user => user.rank === 1)!}
+                rank={1}
+              />
+            )}
+            {topUsers.find(user => user.rank === 3) && (
+              <LeaderboardPosition
+                key={topUsers.find(user => user.rank === 3)!.id}
+                user={topUsers.find(user => user.rank === 3)!}
+                rank={3}
+              />
+            )}
+          </div>
+        </>
       )}
 
       <ShowAllButton href="/leaderboards" data-tour="leaderboard-link">
