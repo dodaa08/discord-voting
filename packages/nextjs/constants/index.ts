@@ -7,7 +7,7 @@ export const BLOCKCHAIN_URL = "https://testnet.monadexplorer.com";
 export const tokens: CultToken[] = [
   {
     // Basic token info - essential for identification
-    id: "0x17361E1AEdfDFBc8051630fD1dea05cAD6a83004",
+    id: "0x17361e1aedfdfbc8051630fd1dea05cad6a83004",
     name: "CULT",
     symbol: "CULT",
     tokenCreator: "0x71af57dfde2420426440b5cbcd5ab6695195925b",

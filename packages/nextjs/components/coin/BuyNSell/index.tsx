@@ -302,6 +302,7 @@ function Trade({
           referralAddress={user?.wallet?.address as `0x${string}`}
           isGraduated={isGraduated || false}
           validateQuoteFreshness={validateQuoteFreshness}
+          tokenMetadata={metadata}
         />
       ) : (
         <ConnectWalletButton className="bg-accent-500 w-full text-[0.8rem] text-primary-800 hover:bg-accent-600">

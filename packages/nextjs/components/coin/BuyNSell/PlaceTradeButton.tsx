@@ -6,7 +6,7 @@ import HoverButton from "~~/components/common/HoverButton";
 import { Spinner } from "~~/components/common/Spinner";
 import UniswapAbi from "~~/constants/UniswapRouter.json";
 import { useTransactor } from "~~/hooks/scaffold-eth";
-import { TradeOptions } from "~~/types/types";
+import { TokenMetadata, TradeOptions } from "~~/types/types";
 import SellWarningDialog from "./SellWarningDialog";
 import { notification } from "~~/utils/scaffold-eth";
 
@@ -40,6 +40,7 @@ export default function TradeButton({
   referralAddress,
   isGraduated,
   validateQuoteFreshness,
+  tokenMetadata,
 }: {
   tradeType: TradeOptions;
   amount: string;
@@ -51,6 +52,7 @@ export default function TradeButton({
   tokenAddress: `0x${string}` | null;
   isGraduated: boolean;
   validateQuoteFreshness?: () => boolean;
+  tokenMetadata?: TokenMetadata | null;
 }) {
   const { writeContractAsync, isPending } = useWriteContract();
   const writeTx = useTransactor();
@@ -103,7 +105,8 @@ export default function TradeButton({
       } else {
         if (!tokenBalance?.value || tokenBalance.value < requiredAmount) {
           const availableBalance = tokenBalance?.value ? formatUnits(tokenBalance.value, tokenBalance.decimals || 18) : "0";
-          setError(`Insufficient token balance. Available: ${Number(availableBalance).toFixed(4)} tokens, Required: ${amount} tokens`);
+          const tokenName = tokenMetadata?.symbol || tokenMetadata?.name || "tokens";
+          setError(`Insufficient ${tokenName} balance. Available: ${Number(availableBalance).toFixed(4)} ${tokenName}, Required: ${amount} ${tokenName}`);
           return false;
         }
       }

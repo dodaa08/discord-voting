@@ -6,7 +6,7 @@ import { useContractRead } from "wagmi";
 import { CultContractABI } from "~~/constants/abis";
 import { QuoterContract, WMON_ADDRESS } from "~~/contracts/deployedContracts";
 
-// Standard ERC20 ABI for totalSupply
+// Standard ERC20 ABI for totalSupply (used as circulating supply)
 const ERC20_ABI = [
   {
     constant: true,
@@ -20,7 +20,7 @@ const ERC20_ABI = [
 const STANDARD_QUOTE_AMOUNT = "1"; // 1 MON for price discovery
 
 export const useMarketCap = (tokenAddress: string, isGraduated: boolean) => {
-  // Get token total supply from contract
+  // Get token circulating supply from contract (using totalSupply as proxy)
   const { data: totalSupplyRaw } = useContractRead({
     address: tokenAddress as `0x${string}`,
     abi: ERC20_ABI,
@@ -78,8 +78,8 @@ export const useMarketCap = (tokenAddress: string, isGraduated: boolean) => {
       return 0;
     }
 
-    // Calculate total supply
-    const actualTotalSupply = totalSupplyRaw ? Number(formatUnits(totalSupplyRaw as bigint, 18)) : 10_000_000_000;
+    // Calculate circulating supply from contract
+    const circulatingSupply = totalSupplyRaw ? Number(formatUnits(totalSupplyRaw as bigint, 18)) : 0;
 
     // Get the appropriate quote based on token type (EXACT same logic as your BuyNSell)
     const relevantQuote = isGraduated ? buyQuote : ethBuyQuote;
@@ -118,21 +118,28 @@ export const useMarketCap = (tokenAddress: string, isGraduated: boolean) => {
         return 0;
       }
 
-      // Calculate market cap: (1 MON / tokens received) * supply * $1 per MON
+      // Calculate market cap with correct WMON to USDT conversion
+      // Given: 1 USDT = 0.33 WMON, therefore 1 WMON = 1/0.33 = 3.030303 USDT
       const pricePerTokenInMON = monInput / tokensReceived;
-      const MON_PRICE_USD = 1; // WMON ≈ $1 as confirmed by GeckoTerminal
-      const pricePerTokenUSD = pricePerTokenInMON * MON_PRICE_USD;
-      // Use fixed 10 billion supply as specified by user
-      const FIXED_TOTAL_SUPPLY = 10_000_000_000; // 10 billion tokens
-      const calculatedMarketCapUSD = pricePerTokenUSD * FIXED_TOTAL_SUPPLY;
+      const WMON_PRICE_USDT = 1 / 0.33; // 1 WMON = 3.030303 USDT
+      const pricePerTokenUSDT = pricePerTokenInMON * WMON_PRICE_USDT;
+      
+      // Use actual circulating supply from contract for market cap calculation
+      if (circulatingSupply <= 0) {
+        return 0; // Cannot calculate market cap without valid circulating supply
+      }
+      
+      const calculatedMarketCapUSDT = pricePerTokenUSDT * circulatingSupply;
 
-      // Calculate what the supply would need to be to match GeckoTerminal
-      const GECKO_MARKET_CAP = 10610; // $10.61K from your screenshot
-      const impliedSupplyForGecko = GECKO_MARKET_CAP / pricePerTokenUSD;
+      // Optional: Log for debugging (remove in production)
+      // console.log(`Market Cap Calculation:
+      //   - Price per token: ${pricePerTokenUSDT.toFixed(8)} USDT
+      //   - Circulating Supply: ${circulatingSupply.toLocaleString()}
+      //   - Market Cap: $${calculatedMarketCapUSDT.toLocaleString()}`);
       
       
 
-      return calculatedMarketCapUSD;
+      return calculatedMarketCapUSDT;
     } catch (error) {
       return 0;
     }
