@@ -18,11 +18,17 @@ function Trade({
   isGraduated,
   poolAddress,
   referralAddress,
+  onTradeStart,
+  onTradeEnd,
+  onTradeSuccess,
 }: {
   tradeType: TradeOptions;
   isGraduated?: boolean;
   poolAddress?: `0x${string}`;
   referralAddress?: string;
+  onTradeStart?: () => void;
+  onTradeEnd?: () => void;
+  onTradeSuccess?: () => void;
 }) {
   const { metadata, isLoading, error, refetch, tokenAddress } = useTokenStore();
 
@@ -302,6 +308,9 @@ function Trade({
           referralAddress={user?.wallet?.address as `0x${string}`}
           isGraduated={isGraduated || false}
           validateQuoteFreshness={validateQuoteFreshness}
+          onTradeStart={onTradeStart}
+          onTradeEnd={onTradeEnd}
+          onTradeSuccess={onTradeSuccess}
           tokenMetadata={metadata}
         />
       ) : (

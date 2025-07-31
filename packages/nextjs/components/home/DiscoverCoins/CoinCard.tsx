@@ -20,6 +20,9 @@ import { XIcon } from "~~/icons/socials";
 const CoinCard = ({ className, stage, token }: { className?: string; stage: "Prebuy" | "Live"; token: CultToken }) => {
   const containerRef = useRef<HTMLElement>(null);
   const { setTokenAndMetadata } = useTokenStore();
+  const [isTrading, setIsTrading] = useState(false);
+  const [isTradeDialogOpen, setIsTradeDialogOpen] = useState(false);
+  const dialogTriggerRef = useRef<HTMLButtonElement>(null);
 
   const isPreBuyPhase = stage === "Prebuy";
   const isLivePhase = stage === "Live";
@@ -99,17 +102,66 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
     // Could show a modal or tooltip with phase information
   };
 
+  // Handle card click to open trading dialog
+  const handleCardClick = (e: React.MouseEvent) => {
+    // Don't open if dialog is already open
+    if (isLivePhase && !isTradeDialogOpen) {
+      e.preventDefault();
+      e.stopPropagation();
+      
+      // Trigger the hidden button click
+      if (dialogTriggerRef.current) {
+        dialogTriggerRef.current.click();
+      }
+    }
+  };
+
+  // Handle dialog state changes
+  const handleDialogOpenChange = (open: boolean) => {
+    setIsTradeDialogOpen(open);
+    if (open) {
+      handleTradeDialogOpen();
+    }
+  };
+
+  // Prevent card click when clicking on interactive elements
+  const handleInteractiveElementClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+  };
+
   return (
     <article
       className={cn(
-        "bg-primary-400 w-full relative z-0 rounded-sm border-white/10 border-[1px] hover:border-white group",
+        "bg-primary-400 w-full relative z-0 rounded-sm border-white/10 border-[1px] hover:border-white group transition-all duration-200",
+        isLivePhase && "cursor-pointer hover:scale-[1.02] hover:shadow-lg hover:shadow-accent-500/20",
+        isPreBuyPhase && "cursor-default",
         className,
       )}
       ref={containerRef}
       data-tour="token-card"
       data-stage={stage}
+      onClick={handleCardClick}
+      role={isLivePhase ? "button" : undefined}
+      tabIndex={isLivePhase ? 0 : undefined}
+      onKeyDown={(e) => {
+        if (isLivePhase && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          handleCardClick();
+        }
+      }}
+      aria-label={isLivePhase ? `Click to trade ${token.name}` : undefined}
     >
       <div className="absolute h-full w-full bg-primary-radial z-[-1] rounded-sm"></div>
+      
+      {/* Trading Loading Overlay */}
+      {isTrading && (
+        <div className="absolute inset-0 bg-black/50 rounded-sm flex items-center justify-center z-50 backdrop-blur-sm">
+          <div className="flex flex-col items-center gap-2 text-white">
+            <div className="w-8 h-8 border-2 border-accent-500 border-t-transparent rounded-full animate-spin"></div>
+            <span className="text-sm font-medium">Processing Trade...</span>
+          </div>
+        </div>
+      )}
 
       <div className="p-[1.2rem] flex flex-col h-full">
         <div className="flex flex-col items-start gap-[0.8rem]">
@@ -394,7 +446,11 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
           ) : (
             <Dialog>
               <DialogTrigger asChild>
-                <HoverButton size="sm" className="bg-accent-500 hover:bg-accent-600 text-black font-bold">
+                <HoverButton 
+                  size="sm" 
+                  className="bg-accent-500 hover:bg-accent-600 text-black font-bold"
+                  onClick={handleInteractiveElementClick}
+                >
                   Chart
                 </HoverButton>
               </DialogTrigger>
@@ -423,9 +479,23 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
               Trade
             </Button>
           ) : (
-            <Dialog onOpenChange={open => open && handleTradeDialogOpen()}>
+            <Dialog onOpenChange={handleDialogOpenChange}>
+              {/* Hidden trigger for card clicks */}
               <DialogTrigger asChild>
-                <HoverButton size="sm" className="bg-accent-500 hover:bg-accent-600 text-black font-bold">
+                <button 
+                  ref={dialogTriggerRef}
+                  className="hidden"
+                  aria-hidden="true"
+                />
+              </DialogTrigger>
+              
+              {/* Visible trade button */}
+              <DialogTrigger asChild>
+                <HoverButton 
+                  size="sm" 
+                  className="bg-accent-500 hover:bg-accent-600 text-black font-bold"
+                  onClick={handleInteractiveElementClick}
+                >
                   Trade
                 </HoverButton>
               </DialogTrigger>
@@ -441,6 +511,12 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
                       tradeType={TradeOptions.BUY}
                       isGraduated={token.isGraduated}
                       poolAddress={token.poolAddress as `0x${string}`}
+                      onTradeStart={() => setIsTrading(true)}
+                      onTradeEnd={() => setIsTrading(false)}
+                      onTradeSuccess={() => {
+                        setIsTrading(false);
+                        setTimeout(() => setIsTradeDialogOpen(false), 1500);
+                      }}
                     />
                   </TabsContent>
                   <TabsContent value="sell">
@@ -448,6 +524,12 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
                       tradeType={TradeOptions.SELL}
                       isGraduated={token.isGraduated}
                       poolAddress={token.poolAddress as `0x${string}`}
+                      onTradeStart={() => setIsTrading(true)}
+                      onTradeEnd={() => setIsTrading(false)}
+                      onTradeSuccess={() => {
+                        setIsTrading(false);
+                        setTimeout(() => setIsTradeDialogOpen(false), 1500);
+                      }}
                     />
                   </TabsContent>
                 </Tabs>
@@ -457,13 +539,15 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
 
           {/* Pre-buy Button - Always visible, only enabled in pre-buy stage */}
           {isPreBuyPhase ? (
-            <EligibilityDialog
-              tradeType={TradeOptions.BUY}
-              tokenAddress={token.id}
-              className="w-full"
-              isGraduated={token.isGraduated}
-              poolAddress={token.poolAddress}
-            />
+            <div onClick={handleInteractiveElementClick}>
+              <EligibilityDialog
+                tradeType={TradeOptions.BUY}
+                tokenAddress={token.id}
+                className="w-full"
+                isGraduated={token.isGraduated}
+                poolAddress={token.poolAddress}
+              />
+            </div>
           ) : (
             <Button
               variant="outline"

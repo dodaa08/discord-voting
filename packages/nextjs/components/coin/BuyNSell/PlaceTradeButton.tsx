@@ -41,6 +41,9 @@ export default function TradeButton({
   isGraduated,
   validateQuoteFreshness,
   tokenMetadata,
+  onTradeStart,
+  onTradeEnd,
+  onTradeSuccess,
 }: {
   tradeType: TradeOptions;
   amount: string;
@@ -53,6 +56,9 @@ export default function TradeButton({
   isGraduated: boolean;
   validateQuoteFreshness?: () => boolean;
   tokenMetadata?: TokenMetadata | null;
+  onTradeStart?: () => void;
+  onTradeEnd?: () => void;
+  onTradeSuccess?: () => void;
 }) {
   const { writeContractAsync, isPending } = useWriteContract();
   const writeTx = useTransactor();
@@ -120,6 +126,7 @@ export default function TradeButton({
   const writeBuyAsyncWithParams = async () => {
     setIsPendingBuy(true);
     setError("");
+    onTradeStart?.();
     
     try {
       // Validate balance before attempting transaction
@@ -143,6 +150,7 @@ export default function TradeButton({
         }),
       );
       refetchData?.();
+      onTradeSuccess?.();
     } catch (e: any) {
       // Distinguish between user cancellation and actual errors
       const errorMessage = e.message || "Purchase failed";
@@ -154,12 +162,14 @@ export default function TradeButton({
     } finally {
       // Ensure buy state is always reset
       setIsPendingBuy(false);
+      onTradeEnd?.();
     }
   };
 
   const writeSellAsyncWithParams = async () => {
     setIsPendingSell(true);
     setError("");
+    onTradeStart?.();
     let notificationId: string | null = null;
 
     try {
@@ -221,6 +231,7 @@ export default function TradeButton({
       );
 
       refetchData?.();
+      onTradeSuccess?.();
     } catch (e: any) {
       // Clean up any remaining notifications
       if (notificationId) {
@@ -241,6 +252,7 @@ export default function TradeButton({
     } finally {
       // Ensure sell state is always reset
       setIsPendingSell(false);
+      onTradeEnd?.();
       
       // Final cleanup in case any notification was missed
       if (notificationId) {
