@@ -374,7 +374,7 @@ const LeaderboardsTab = () => {
         {/* User's Rank */}
         {accountAddress && (
           <div className="mb-4 sm:mb-[2rem] text-center text-white bg-white/5 border border-white/10 px-3 sm:px-6 py-3 sm:py-4 rounded-md">
-            <p className="text-sm sm:text-[1.6rem] font-bold mb-1">Your Rank</p>
+            <p className="text-sm sm:text-[1.6rem] font-bold mb-3 sm:mb-4">Your Rank</p>
             {loadingUserRank ? (
               <div className="flex justify-center">
                 <Spinner className="size-4 sm:size-[1.6rem]" />

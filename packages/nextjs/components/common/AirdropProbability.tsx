@@ -55,8 +55,7 @@ const AirdropProbability = () => {
                     return score.toLocaleString();
                   })()}
                 </span>
-                {/* Subtle trend indicator */}
-                <div className="w-0.5 h-0.5 sm:w-1 sm:h-1 bg-green-400 rounded-full opacity-60 animate-pulse flex-shrink-0"></div>
+
               </div>
             )}
           </div>

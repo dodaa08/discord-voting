@@ -210,6 +210,12 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
                     )}
                   </span>
                 </div>
+                
+                {/* Prebuy Price Information */}
+                <div className="font-medium text-[1rem] md:text-[1.2rem] flex justify-between text-white/80 mt-[0.4rem]">
+                  <span>Prebuy Access</span>
+                  <span className="text-white/90">1 MON = 553K CULT</span>
+                </div>
               </div>
             ) : (
               <div className="overflow-y-hidden">
@@ -398,7 +404,7 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
                   width="100%"
                   id="geckoterminal-embed"
                   title="GeckoTerminal Embed"
-                  src="https://www.geckoterminal.com/solana/pools/4PoAsh3VoSGDBps6Nxpfs3XNscqf7kLaYQb1dxK4f8SA?embed=1&info=1&swaps=0&grayscale=0&light_chart=0&chart_type=price&resolution=15m"
+                  src="https://www.geckoterminal.com/monad-testnet/pools/0x9d950cebb5118756b13ba635d0d853494ed9c950"
                   allow="clipboard-write"
                 ></iframe>
               </DialogContent>

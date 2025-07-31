@@ -7,14 +7,14 @@ export const BLOCKCHAIN_URL = "https://testnet.monadexplorer.com";
 export const tokens: CultToken[] = [
   {
     // Basic token info - essential for identification
-    id: "0xb38bb873cca844b20a9ee448a87af3626a6e1ef5",
+    id: "0xAbF39775d23c5B6C0782f3e35B51288bdaf946e2",
     name: "CULT",
     symbol: "CULT",
-    tokenCreator: "0x71af57dfde2420426440b5cbcd5ab6695195925b",
+    tokenCreator: "0x3e8B5487Ab1389394d0F19Cdc050Ee1c741e4B30",
 
     // Contract addresses - needed for functionality
     airdropContract: "0xddd77e91C222e36d4bd5Ca8E78682a2172314197",
-    poolAddress: "0x6d1e3ec30eC7adBA739785C619172268F4F12A84",
+    poolAddress: "0x9d950cebb5118756b13ba635d0d853494ed9c950",
 
     // Token status - used for UI conditionals - SET TO GRADUATED FOR TESTING
     isGraduated: true,
