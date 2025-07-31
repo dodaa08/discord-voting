@@ -39,7 +39,7 @@ export const upcomingTokens: UpcomingTokenData[] = [
     name: "BOBR",
     symbol: "BOBR",
     image: "/bobr.jpeg",
-    description: "First only and official BOBR NFT on Monad.",
+    description: "First only and official BOBR on Monad.",
     timeLeft: "TBA",
     launchDate: "TBA",
     status: "upcoming",
@@ -56,17 +56,17 @@ export const upcomingTokens: UpcomingTokenData[] = [
     status: "upcoming",
     twitter: "https://twitter.com/anagocult"
   },
-  {
-    id: "tunez",
-    name: "TUNEZ",
-    symbol: "TUNEZ",
-    image: "/tunez.jpg",
-    description: "Growth @monad, prev. @delphi_digital",
-    timeLeft: "TBA",
-    launchDate: "TBA",
-    status: "upcoming",
-    twitter: "https://twitter.com/cryptunez"
-  }
+  // {
+  //   id: "tunez",
+  //   name: "TUNEZ",
+  //   symbol: "TUNEZ",
+  //   image: "/tunez.jpg",
+  //   description: "Growth @monad, prev. @delphi_digital",
+  //   timeLeft: "TBA",
+  //   launchDate: "TBA",
+  //   status: "upcoming",
+  //   twitter: "https://twitter.com/cryptunez"
+  // }
 ];
 
 // Helper function to get all upcoming tokens

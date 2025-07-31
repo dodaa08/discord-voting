@@ -118,28 +118,24 @@ export const useMarketCap = (tokenAddress: string, isGraduated: boolean) => {
         return 0;
       }
 
-      // Calculate market cap with correct WMON to USDT conversion
-      // Given: 1 USDT = 0.33 WMON, therefore 1 WMON = 1/0.33 = 3.030303 USDT
+      // Calculate market cap in MON (native token)
       const pricePerTokenInMON = monInput / tokensReceived;
-      const WMON_PRICE_USDT = 1 / 0.33; // 1 WMON = 3.030303 USDT
-      const pricePerTokenUSDT = pricePerTokenInMON * WMON_PRICE_USDT;
-      
+      // Keep price in MON (no conversion needed)
+
       // Use actual circulating supply from contract for market cap calculation
       if (circulatingSupply <= 0) {
         return 0; // Cannot calculate market cap without valid circulating supply
       }
-      
-      const calculatedMarketCapUSDT = pricePerTokenUSDT * circulatingSupply;
+
+      const calculatedMarketCapMON = pricePerTokenInMON * circulatingSupply;
 
       // Optional: Log for debugging (remove in production)
       // console.log(`Market Cap Calculation:
-      //   - Price per token: ${pricePerTokenUSDT.toFixed(8)} USDT
+      //   - Price per token: ${pricePerTokenInMON.toFixed(8)} MON
       //   - Circulating Supply: ${circulatingSupply.toLocaleString()}
-      //   - Market Cap: $${calculatedMarketCapUSDT.toLocaleString()}`);
-      
-      
+      //   - Market Cap: ${calculatedMarketCapMON.toLocaleString()} MON`);
 
-      return calculatedMarketCapUSDT;
+      return calculatedMarketCapMON;
     } catch (error) {
       return 0;
     }

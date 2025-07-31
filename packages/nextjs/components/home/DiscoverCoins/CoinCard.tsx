@@ -197,16 +197,16 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
             {/* Market Cap Section - Only show for Live tokens */}
             {isLivePhase ? (
               <div className="overflow-y-hidden">
-                {/* Market Cap - Displayed in USDT (1 USDT = 0.33 WMON) */}
+                {/* Market Cap - Displayed in MON */}
                 <div className="font-bold text-[1.2rem] md:text-[1.4rem] flex justify-between text-white">
                   <span>Market Cap</span>
                   <span className="text-accent-500">
                     {marketCapLoading ? (
                       <span className="animate-pulse">Loading...</span>
                     ) : marketCap > 0 ? (
-                      `$${marketCap.toLocaleString('en-US', { maximumFractionDigits: 0 })}`
+                      `${marketCap.toLocaleString('en-US', { maximumFractionDigits: 2 })} MON`
                     ) : (
-                      "$0"
+                      "0 MON"
                     )}
                   </span>
                 </div>

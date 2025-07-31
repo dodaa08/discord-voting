@@ -22,21 +22,21 @@ const TokensTab = () => {
             value="upcoming"
             className="flex items-center bg-white/5 sm:data-[state=active]:border-white/20 rounded-full sm:rounded-sm sm:bg-transparent border border-transparent gap-[0.4rem] sm:gap-[0.8rem] leading-tight sm:p-[1.2rem] w-fit px-[1.2rem] sm:w-full group justify-start sm:data-[state=active]:bg-transparent"
           >
-            <ZapIcon className="w-[1rem] sm:w-[1.4rem] group-data-[state=active]:text-accent-500" />
+            <ZapIcon className="w-[1rem] sm:w-[1.4rem] text-white/60 group-data-[state=active]:text-accent-500" />
             <span>Upcoming</span>
           </TabsTrigger>
           <TabsTrigger
             value="prebuy"
             className="flex items-center bg-white/5 sm:data-[state=active]:border-white/20 rounded-full sm:rounded-sm sm:bg-transparent border border-transparent gap-[0.4rem] sm:gap-[0.8rem] leading-tight sm:p-[1.2rem] w-fit px-[1.2rem] sm:w-full group justify-start sm:data-[state=active]:bg-transparent"
           >
-            <StarIcon className="w-[1rem] sm:w-[1.4rem] group-data-[state=active]:fill-accent-500" />
+            <StarIcon className="w-[1rem] sm:w-[1.4rem] fill-white/60 group-data-[state=active]:fill-accent-500" />
             <span>Pre-buy</span>
           </TabsTrigger>
           <TabsTrigger
             value="graduated"
             className="flex items-center bg-white/5 sm:data-[state=active]:border-white/20 rounded-full sm:rounded-sm sm:bg-transparent border border-transparent gap-[0.4rem] sm:gap-[0.8rem] leading-tight sm:p-[1.2rem] w-fit px-[1.2rem] sm:w-full group justify-start sm:data-[state=active]:bg-transparent"
           >
-            <TrophyOutlineIcon className="w-[1rem] sm:w-[1.4rem] group-data-[state=active]:text-accent-500" />
+            <TrophyOutlineIcon className="w-[1rem] sm:w-[1.4rem] text-white/60 group-data-[state=active]:text-accent-500" />
             <span>Graduated</span>
           </TabsTrigger>
         </TabsList>
