@@ -15,7 +15,7 @@ const UpcomingMarquee = () => {
           {upcomingTokens.map((token) => (
             <div 
               key={token.id} 
-              className="flex-shrink-0 w-[280px] sm:w-[320px] md:w-[340px] lg:w-[360px] xl:w-[380px]"
+              className="flex-shrink-0 w-[220px] sm:w-[240px] md:w-[260px] lg:w-[280px] xl:w-[300px]"
             >
               <UpcomingToken tokenData={token} />
             </div>

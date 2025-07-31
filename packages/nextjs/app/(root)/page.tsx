@@ -108,7 +108,7 @@ const LeaderboardPosition = ({ user, rank }: { user: LeaderboardUser; rank: numb
 // Featured tokens section
 const FeaturedTokensSection = () => (
   <div className="mb-[4rem] space-y-[2.4rem]">
-    <SectionHeader icon={<StarIcon />}>
+    <SectionHeader icon={<ZapIcon />}>
       <span>Featured</span>
       <span className="text-accent-500">tokens</span>
     </SectionHeader>
