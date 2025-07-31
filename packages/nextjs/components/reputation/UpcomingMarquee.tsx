@@ -12,9 +12,9 @@ const UpcomingMarquee = () => {
       {/* Mobile: Horizontal scroll with better spacing */}
       <div className="block md:hidden">
         <div className="overflow-x-auto scrollbar-hide">
-          <div className="flex gap-[1.2rem] pb-[1rem] pl-[0.4rem] pr-[1.6rem]" style={{ width: `${upcomingTokens.length * 300}px` }}>
+          <div className="flex gap-[1.2rem] pb-[1rem] pl-[0.4rem] pr-[1.6rem]" style={{ width: `${upcomingTokens.length * 320}px` }}>
             {upcomingTokens.map((token) => (
-              <div key={token.id} className="flex-shrink-0 w-[280px]">
+              <div key={token.id} className="flex-shrink-0 w-[300px]">
                 <UpcomingToken tokenData={token} />
               </div>
             ))}
@@ -27,7 +27,7 @@ const UpcomingMarquee = () => {
         <div className="overflow-x-auto scrollbar-custom">
           <div className="flex gap-[1.4rem] pb-[1rem] min-w-max">
             {upcomingTokens.map((token) => (
-              <div key={token.id} className="flex-shrink-0 w-[300px]">
+              <div key={token.id} className="flex-shrink-0 w-[340px]">
                 <UpcomingToken tokenData={token} />
               </div>
             ))}
@@ -35,12 +35,12 @@ const UpcomingMarquee = () => {
         </div>
       </div>
 
-      {/* Desktop: Horizontal scroll with custom scrollbar */}
+      {/* Desktop: Horizontal scroll with custom scrollbar - Match featured token size */}
       <div className="hidden lg:block">
         <div className="overflow-x-auto scrollbar-custom">
           <div className="flex gap-[1.6rem] pb-[1rem] min-w-max">
             {upcomingTokens.map((token) => (
-              <div key={token.id} className="flex-shrink-0 w-[320px]">
+              <div key={token.id} className="flex-shrink-0 w-[380px]">
                 <UpcomingToken tokenData={token} />
               </div>
             ))}

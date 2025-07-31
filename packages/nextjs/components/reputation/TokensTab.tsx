@@ -57,7 +57,7 @@ const TokensTab = () => {
             </p>
           </div>
           
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[1.6rem]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-[1.6rem]">
             {upcomingTokens.map((token) => (
               <UpcomingToken key={token.id} tokenData={token} />
             ))}
