@@ -219,6 +219,31 @@ html {
   animation-duration: 2.5s !important;
 }
 
+/* Custom scrollbar styling for upcoming tokens */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* Internet Explorer 10+ */
+  scrollbar-width: none;  /* Firefox */
+}
+.scrollbar-hide::-webkit-scrollbar { 
+  display: none;  /* Safari and Chrome */
+}
+
+/* Custom scrollbar for desktop */
+.scrollbar-custom::-webkit-scrollbar {
+  height: 6px;
+}
+.scrollbar-custom::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+.scrollbar-custom::-webkit-scrollbar-thumb {
+  background: rgba(194, 255, 44, 0.6);
+  border-radius: 3px;
+}
+.scrollbar-custom::-webkit-scrollbar-thumb:hover {
+  background: rgba(194, 255, 44, 0.8);
+}
+
 @media only screen and (max-width: 768px) {
   :root {
     --container-py: 1.6rem;

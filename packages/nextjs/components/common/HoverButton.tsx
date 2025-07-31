@@ -29,12 +29,12 @@ const HoverButton = React.forwardRef<HTMLButtonElement, HoverButtonProps>(
     );
 
     const handleMouseEnter = contextSafe(() => {
-      gsap.to(".hover-primary", {
+      gsap.to(containerRef.current?.querySelector(".hover-primary"), {
         y: "-100%",
         duration,
         ease,
       });
-      gsap.to(".hover-secondary", {
+      gsap.to(containerRef.current?.querySelector(".hover-secondary"), {
         y: 0,
         duration,
         ease,
@@ -42,12 +42,12 @@ const HoverButton = React.forwardRef<HTMLButtonElement, HoverButtonProps>(
     });
 
     const handleMouseLeave = contextSafe(() => {
-      gsap.to(".hover-primary", {
+      gsap.to(containerRef.current?.querySelector(".hover-primary"), {
         y: 0,
         duration,
         ease,
       });
-      gsap.to(".hover-secondary", {
+      gsap.to(containerRef.current?.querySelector(".hover-secondary"), {
         y: "100%",
         duration,
         ease,

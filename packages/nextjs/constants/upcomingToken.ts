@@ -10,21 +10,71 @@ export interface UpcomingTokenData {
   twitter?: string;
 }
 
-// Single source of truth for upcoming token
-// Update this object to change the upcoming token across the entire app
-export const upcomingToken: UpcomingTokenData = {
-  id: "gmonad",
-  name: "GMONAD",
-  symbol: "GMONAD",
-  image: "/gmonad1.jpeg",
-  description: "The most memeable official gmonad coin on Monad",
-  timeLeft: "TBA",
-  launchDate: "TBA",
-  status: "upcoming",
-  twitter: "https://twitter.com/gmonadofficial"
+// Multiple upcoming tokens - GMONAD + 4 new tokens
+export const upcomingTokens: UpcomingTokenData[] = [
+  {
+    id: "gmonad",
+    name: "GMONAD",
+    symbol: "GMONAD",
+    image: "/gmonad1.jpeg",
+    description: "The most memeable official gmonad coin on Monad",
+    timeLeft: "TBA",
+    launchDate: "TBA",
+    status: "upcoming",
+    twitter: "https://twitter.com/gmonadofficial"
+  },
+  {
+    id: "mongang",
+    name: "MONGANG",
+    symbol: "GANG",
+    image: "/mongang.jpeg",
+    description: "3D NFT Collection on Monad",
+    timeLeft: "TBA",
+    launchDate: "TBA",
+    status: "upcoming",
+    twitter: "https://twitter.com/mongang_xyz"
+  },
+  {
+    id: "boba",
+    name: "BOBR",
+    symbol: "BOBR",
+    image: "/bobr.jpeg",
+    description: "First only and official BOBR NFT on Monad.",
+    timeLeft: "TBA",
+    launchDate: "TBA",
+    status: "upcoming",
+    twitter: "https://twitter.com/bober_xyz"
+  },
+  {
+    id: "anago",
+    name: "ANAGO",
+    symbol: "ANAGO",
+    image: "/anago.jpg",
+    description: "The Biggest Anago Cult.",
+    timeLeft: "TBA",
+    launchDate: "TBA",
+    status: "upcoming",
+    twitter: "https://twitter.com/anagocult"
+  },
+  {
+    id: "tunez",
+    name: "TUNEZ",
+    symbol: "TUNEZ",
+    image: "/tunez.jpg",
+    description: "Growth @monad, prev. @delphi_digital",
+    timeLeft: "TBA",
+    launchDate: "TBA",
+    status: "upcoming",
+    twitter: "https://twitter.com/cryptunez"
+  }
+];
+
+// Helper function to get all upcoming tokens
+export const getUpcomingTokens = (): UpcomingTokenData[] => {
+  return upcomingTokens;
 };
 
-// Helper function to get the current upcoming token
+// Helper function to get the current upcoming token (first one for backward compatibility)
 export const getCurrentUpcomingToken = (): UpcomingTokenData => {
-  return upcomingToken;
+  return upcomingTokens[0];
 };

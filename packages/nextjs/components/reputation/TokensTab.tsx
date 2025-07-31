@@ -2,11 +2,14 @@ import React from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../common/Tabs";
 import CoinCard from "../home/DiscoverCoins/CoinCard";
 import UpcomingToken from "./UpcomingToken";
-import BlurredUpcomingToken from "./BlurredUpcomingToken";
 import { tokens } from "~~/constants";
+import { getUpcomingTokens } from "~~/constants/upcomingToken";
 import { StarIcon, TrophyOutlineIcon, ZapIcon } from "~~/icons/symbols";
 
 const TokensTab = () => {
+  // Get all upcoming tokens
+  const upcomingTokens = getUpcomingTokens();
+  
   // Filter tokens by their status
   const prebuyTokens = tokens.filter(token => !token.isGraduated && token.marketCap > 0); // Pre-buy phase tokens
   const graduatedTokens = tokens.filter(token => token.isGraduated); // Live trading tokens
@@ -43,24 +46,21 @@ const TokensTab = () => {
         <div className="space-y-[2.4rem]">
           <div className="flex items-center justify-between">
             <h2 className="text-[1.8rem] sm:text-[2.4rem] font-bold text-white">Upcoming Tokens</h2>
-            <span className="text-white/60 text-[1rem]">4 tokens</span>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[1.6rem]">
-            {/* Active upcoming token */}
-            <UpcomingToken />
-            
-            {/* Blurred placeholder tokens */}
-            {[...Array(3)].map((_, index) => (
-              <BlurredUpcomingToken key={`blurred-${index}`} />
-            ))}
+            <span className="text-white/60 text-[1rem]">{upcomingTokens.length} tokens</span>
           </div>
           
           {/* Info message about upcoming tokens */}
-          <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-[1.5rem] mt-[2rem]">
-            <p className="text-blue-400 font-medium mb-[0.5rem]">More Tokens Coming</p>
+          <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-[1.5rem]">
+            <p className="text-blue-400 font-medium mb-[0.5rem]">Confirmed Launches</p>
             <p className="text-white/80 text-[0.9rem]">
-              We have more exciting tokens in development. Follow our announcements to be the first to know when they launch!
+              These tokens are confirmed for launch. Get ready to build your reputation and secure diamond hands status for early access!
             </p>
+          </div>
+          
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[1.6rem]">
+            {upcomingTokens.map((token) => (
+              <UpcomingToken key={token.id} tokenData={token} />
+            ))}
           </div>
         </div>
       </TabsContent>
