@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { getAddress, isAddress } from "viem";
 import axiosInstance from "~~/axios-config/axiosInstance";
 
 export function useCreateAccount() {
@@ -9,8 +10,25 @@ export function useCreateAccount() {
   async function createAccount(body: { user_id: string; twitter?: string; discord?: string; referral_code?: string }) {
     setLoading(true);
     setError(null);
+    
+    // Normalize user_id to checksum format
+    let normalizedBody = { ...body };
     try {
-      const res = await axiosInstance.post("/account", body);
+      if (isAddress(body.user_id)) {
+        normalizedBody.user_id = getAddress(body.user_id as `0x${string}`);
+      } else {
+        setError(`Invalid Ethereum address format: ${body.user_id}`);
+        setLoading(false);
+        return;
+      }
+    } catch (addressError) {
+      setError(`Invalid address format: ${body.user_id}`);
+      setLoading(false);
+      return;
+    }
+    
+    try {
+      const res = await axiosInstance.post("/account", normalizedBody);
       setData(res.data);
       return res.data;
     } catch (err: any) {
@@ -32,8 +50,24 @@ export function useGetAccount(userId: string) {
     if (!userId) return;
 
     const fetchData = async () => {
+      // Normalize address to checksum format
+      let normalizedUserId: string;
       try {
-        const res = await axiosInstance.get(`/account/${userId}`);
+        if (isAddress(userId)) {
+          normalizedUserId = getAddress(userId as `0x${string}`);
+        } else {
+          setError(`Invalid Ethereum address format: ${userId}`);
+          setLoading(false);
+          return;
+        }
+      } catch (addressError) {
+        setError(`Invalid address format: ${userId}`);
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const res = await axiosInstance.get(`/account/${normalizedUserId}`);
         setData(res.data);
       } catch (e: any) {
         setError(e.response?.data || e.message);
@@ -58,8 +92,24 @@ export function useGetAccountCommunities(accountId: string) {
     if (!accountId) return;
 
     const fetchData = async () => {
+      // Normalize address to checksum format
+      let normalizedAccountId: string;
       try {
-        const res = await axiosInstance.get(`/account/${accountId}/communities`);
+        if (isAddress(accountId)) {
+          normalizedAccountId = getAddress(accountId as `0x${string}`);
+        } else {
+          setError(`Invalid Ethereum address format: ${accountId}`);
+          setLoading(false);
+          return;
+        }
+      } catch (addressError) {
+        setError(`Invalid address format: ${accountId}`);
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const res = await axiosInstance.get(`/account/${normalizedAccountId}/communities`);
         setData(res.data);
       } catch (e: any) {
         setError(e.response?.data || e.message);
@@ -84,8 +134,24 @@ export function useGetMerkleProof(accountId: string, tokenId: string) {
     if (!accountId || !tokenId) return;
 
     const fetchData = async () => {
+      // Normalize address to checksum format
+      let normalizedAccountId: string;
       try {
-        const res = await axiosInstance.get(`/airdrop/proof/${accountId}/${tokenId}`);
+        if (isAddress(accountId)) {
+          normalizedAccountId = getAddress(accountId as `0x${string}`);
+        } else {
+          setError(`Invalid Ethereum address format: ${accountId}`);
+          setLoading(false);
+          return;
+        }
+      } catch (addressError) {
+        setError(`Invalid address format: ${accountId}`);
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const res = await axiosInstance.get(`/airdrop/proof/${normalizedAccountId}/${tokenId}`);
         setData(res.data);
       } catch (e: any) {
         setError(e.response?.data || e.message);
@@ -202,8 +268,21 @@ export async function getUserRank(userId: string): Promise<AccountRankResponse> 
     throw new Error("User ID is required.");
   }
 
+  // Normalize address to checksum format
+  let normalizedUserId: string;
   try {
-    const res = await axiosInstance.get(`/account/${userId}/rank`);
+    // Check if it's a valid Ethereum address before normalizing
+    if (isAddress(userId)) {
+      normalizedUserId = getAddress(userId as `0x${string}`);
+    } else {
+      throw new Error("Invalid Ethereum address format.");
+    }
+  } catch (addressError) {
+    throw new Error(`Invalid address format: ${userId}`);
+  }
+
+  try {
+    const res = await axiosInstance.get(`/account/${normalizedUserId}/rank`);
     return res.data;
   } catch (error: any) {
     throw new Error(error.response?.data || error.message);

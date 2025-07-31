@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { getAddress, isAddress } from "viem";
 import CopyAddressToClipboard from "../common/CopyAddressToClipboard";
 import Pagination from "../common/Pagination";
 import { Spinner } from "../common/Spinner";
@@ -225,14 +226,28 @@ const LeaderboardsTab = () => {
   useEffect(() => {
     if (!accountAddress) return;
 
+    // Normalize address to checksum format before API call
+    let checksumAddress: string;
+    try {
+      if (isAddress(accountAddress)) {
+        checksumAddress = getAddress(accountAddress as `0x${string}`);
+      } else {
+        console.error('Invalid address format:', accountAddress);
+        return;
+      }
+    } catch (error) {
+      console.error('Error normalizing address:', accountAddress, error);
+      return;
+    }
+
     setLoadingUserRank(true);
-    getUserRank(accountAddress)
+    getUserRank(checksumAddress)
       .then(rankData => {
         if (rankData && rankData.global_rank && rankData.reputation !== undefined && rankData.reputation !== null) {
           const userData = {
-            id: accountAddress,
-            address: accountAddress,
-            name: shortenAddress(accountAddress),
+            id: checksumAddress,
+            address: checksumAddress,
+            name: shortenAddress(checksumAddress),
             reputation: parseFloat(rankData.reputation.toString()).toFixed(2),
             position: rankData.global_rank,
           };
@@ -257,15 +272,31 @@ const LeaderboardsTab = () => {
     const searchTerm = searchAddress.trim();
     setLastSearchTerm(searchTerm);
 
+    // Normalize search address to checksum format before API call
+    let checksumSearchTerm: string;
+    try {
+      if (isAddress(searchTerm)) {
+        checksumSearchTerm = getAddress(searchTerm as `0x${string}`);
+      } else {
+        setSearchError(`Invalid Ethereum address format: ${searchTerm}`);
+        setIsSearching(false);
+        return;
+      }
+    } catch (error) {
+      setSearchError(`Invalid address format: ${searchTerm}`);
+      setIsSearching(false);
+      return;
+    }
+
     try {
       // Always use the new API endpoint for search
-      const rankData = await getUserRank(searchTerm);
+      const rankData = await getUserRank(checksumSearchTerm);
 
       if (rankData && rankData.global_rank && rankData.reputation !== undefined && rankData.reputation !== null) {
         const result = {
-          id: searchTerm,
-          address: searchTerm,
-          name: shortenAddress(searchTerm),
+          id: checksumSearchTerm,
+          address: checksumSearchTerm,
+          name: shortenAddress(checksumSearchTerm),
           reputation: parseFloat(rankData.reputation.toString()).toFixed(2),
           position: rankData.global_rank,
         };
