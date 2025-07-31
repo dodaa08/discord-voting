@@ -19,7 +19,7 @@ import { XIcon } from "~~/icons/socials";
 
 const CoinCard = ({ className, stage, token }: { className?: string; stage: "Prebuy" | "Live"; token: CultToken }) => {
   const containerRef = useRef<HTMLElement>(null);
-  const { setTokenAddress, setMetadata } = useTokenStore();
+  const { setTokenAndMetadata } = useTokenStore();
 
   const isPreBuyPhase = stage === "Prebuy";
   const isLivePhase = stage === "Live";
@@ -80,8 +80,6 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
 
   // Function to set token data when opening trade dialog
   const handleTradeDialogOpen = () => {
-    setTokenAddress(token.id as `0x${string}`);
-
     // Create metadata from our centralized token data
     const metadata: TokenMetadata = {
       name: token.name,
@@ -91,7 +89,8 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
       symbol: token.symbol,
     };
 
-    setMetadata(metadata);
+    // Atomic update to prevent race conditions
+    setTokenAndMetadata(token.id as `0x${string}`, metadata);
   };
 
   // Function to handle phase badge click

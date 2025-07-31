@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { parseEther } from "viem";
-import { useWriteContract } from "wagmi";
+import { formatUnits, parseEther } from "viem";
+import { useBalance, useWriteContract } from "wagmi";
 import ErrorMsg from "~~/components/common/ErrorMsg";
 import HoverButton from "~~/components/common/HoverButton";
 import { Spinner } from "~~/components/common/Spinner";
@@ -39,6 +39,7 @@ export default function TradeButton({
   tokenAddress,
   referralAddress,
   isGraduated,
+  validateQuoteFreshness,
 }: {
   tradeType: TradeOptions;
   amount: string;
@@ -49,6 +50,7 @@ export default function TradeButton({
   referralAddress: `0x${string}` | null;
   tokenAddress: `0x${string}` | null;
   isGraduated: boolean;
+  validateQuoteFreshness?: () => boolean;
 }) {
   const { writeContractAsync, isPending } = useWriteContract();
   const writeTx = useTransactor();
@@ -57,9 +59,77 @@ export default function TradeButton({
   const [isPendingBuy, setIsPendingBuy] = useState(false);
   const [isPendingSell, setIsPendingSell] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Balance queries for validation
+  const { data: ethBalance, refetch: refetchEthBalance } = useBalance({
+    address: userAddress,
+    query: {
+      enabled: !!userAddress,
+    },
+  });
+
+  const { data: tokenBalance, refetch: refetchTokenBalance } = useBalance({
+    address: userAddress,
+    token: tokenAddress as `0x${string}`,
+    query: {
+      enabled: !!userAddress && !!tokenAddress,
+    },
+  });
+
+  // Balance validation functions
+  const validateBalance = async (): Promise<boolean> => {
+    try {
+      // Validate amount is positive and not zero
+      if (!amount || Number(amount) <= 0) {
+        setError("Please enter a valid amount greater than 0");
+        return false;
+      }
+
+      // Refetch latest balances to ensure accuracy
+      if (tradeType === TradeOptions.BUY) {
+        await refetchEthBalance();
+      } else {
+        await refetchTokenBalance();
+      }
+
+      const requiredAmount = parseEther(amount);
+      
+      if (tradeType === TradeOptions.BUY) {
+        if (!ethBalance?.value || ethBalance.value < requiredAmount) {
+          const availableBalance = ethBalance?.value ? formatUnits(ethBalance.value, 18) : "0";
+          setError(`Insufficient MON balance. Available: ${Number(availableBalance).toFixed(4)} MON, Required: ${amount} MON`);
+          return false;
+        }
+      } else {
+        if (!tokenBalance?.value || tokenBalance.value < requiredAmount) {
+          const availableBalance = tokenBalance?.value ? formatUnits(tokenBalance.value, tokenBalance.decimals || 18) : "0";
+          setError(`Insufficient token balance. Available: ${Number(availableBalance).toFixed(4)} tokens, Required: ${amount} tokens`);
+          return false;
+        }
+      }
+      
+      return true;
+    } catch (error) {
+      setError("Failed to validate balance. Please try again.");
+      return false;
+    }
+  };
   const writeBuyAsyncWithParams = async () => {
     setIsPendingBuy(true);
+    setError("");
+    
     try {
+      // Validate balance before attempting transaction
+      const hasValidBalance = await validateBalance();
+      if (!hasValidBalance) {
+        return; // Error already set by validateBalance
+      }
+
+      // Validate quote freshness before attempting transaction
+      if (validateQuoteFreshness && !validateQuoteFreshness()) {
+        return; // Error already set by validateQuoteFreshness
+      }
+
       await writeTx(() =>
         writeContractAsync({
           address: spenderAddress,
@@ -71,22 +141,42 @@ export default function TradeButton({
       );
       refetchData?.();
     } catch (e: any) {
-      setError(e.message || "Purchase failed");
+      // Distinguish between user cancellation and actual errors
+      const errorMessage = e.message || "Purchase failed";
+      if (errorMessage.includes("User rejected") || errorMessage.includes("rejected") || errorMessage.includes("cancelled")) {
+        setError("Transaction cancelled by user");
+      } else {
+        setError(errorMessage);
+      }
+    } finally {
+      // Ensure buy state is always reset
+      setIsPendingBuy(false);
     }
-    setIsPendingBuy(false);
   };
 
   const writeSellAsyncWithParams = async () => {
     setIsPendingSell(true);
     setError("");
+    let notificationId: string | null = null;
 
     try {
+      // Validate balance before attempting transaction
+      const hasValidBalance = await validateBalance();
+      if (!hasValidBalance) {
+        return; // Error already set by validateBalance
+      }
+
+      // Validate quote freshness before attempting transaction
+      if (validateQuoteFreshness && !validateQuoteFreshness()) {
+        return; // Error already set by validateQuoteFreshness
+      }
+
       const amountIn = parseEther(amount);
 
       // Step 1: Approve (without showing success notification)
       setIsPendingApproval(true);
 
-      let notificationId = notification.loading("Awaiting approval confirmation...");
+      notificationId = notification.loading("Awaiting approval confirmation...");
 
       const approvalHash = await writeContractAsync({
         address: tokenAddress as `0x${string}`,
@@ -95,14 +185,24 @@ export default function TradeButton({
         args: [spenderAddress, amountIn],
       });
 
+      // Clean up approval notification
+      if (notificationId) {
+        notification.remove(notificationId);
+        notificationId = null;
+      }
+
       // Wait for approval to be mined but don't show success notification
       if (approvalHash) {
-        notification.remove(notificationId);
         notificationId = notification.loading("Approval confirmed. Preparing sale...");
 
         // Small delay to ensure approval is processed
         await new Promise(resolve => setTimeout(resolve, 1500));
-        notification.remove(notificationId);
+        
+        // Clean up preparation notification
+        if (notificationId) {
+          notification.remove(notificationId);
+          notificationId = null;
+        }
       }
 
       setIsPendingApproval(false);
@@ -119,11 +219,31 @@ export default function TradeButton({
 
       refetchData?.();
     } catch (e: any) {
-      setError(e.message || "Sale failed");
-      setIsPendingApproval(false);
-    }
+      // Clean up any remaining notifications
+      if (notificationId) {
+        notification.remove(notificationId);
+        notificationId = null;
+      }
 
-    setIsPendingSell(false);
+      // Distinguish between user cancellation and actual errors
+      const errorMessage = e.message || "Sale failed";
+      if (errorMessage.includes("User rejected") || errorMessage.includes("rejected") || errorMessage.includes("cancelled")) {
+        setError("Transaction cancelled by user");
+      } else {
+        setError(errorMessage);
+      }
+      
+      // Always reset approval state on any error
+      setIsPendingApproval(false);
+    } finally {
+      // Ensure sell state is always reset
+      setIsPendingSell(false);
+      
+      // Final cleanup in case any notification was missed
+      if (notificationId) {
+        notification.remove(notificationId);
+      }
+    }
   };
 
   const getButtonConfig = () => {

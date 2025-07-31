@@ -28,6 +28,20 @@ function Trade({
 
   const { authenticated, user } = usePrivy();
   const [amount, setAmount] = useState("");
+  
+  // Quote freshness tracking
+  const [lastQuoteTime, setLastQuoteTime] = useState<number>(0);
+  const [quoteWarning, setQuoteWarning] = useState<string | null>(null);
+  
+  // Quote freshness validation
+  const isQuoteStale = () => {
+    return Date.now() - lastQuoteTime > 30000; // 30 seconds
+  };
+  
+  const updateQuoteTime = () => {
+    setLastQuoteTime(Date.now());
+    setQuoteWarning(null);
+  };
 
   const { data: ethBuyQuote } = useContractRead({
     address: tokenAddress,
@@ -36,6 +50,8 @@ function Trade({
     args: [parseEther(amount)],
     query: {
       enabled: !isGraduated && tradeType === "buy" && amount !== "",
+      refetchInterval: 10000, // Refetch every 10 seconds
+      onSuccess: updateQuoteTime,
     },
   }) as { data: bigint | undefined };
 
@@ -45,7 +61,9 @@ function Trade({
     functionName: "getTokenSellQuote",
     args: [parseEther(amount)],
     query: {
-      enabled: true,
+      enabled: !isGraduated && tradeType === "sell" && amount !== "",
+      refetchInterval: 10000, // Refetch every 10 seconds
+      onSuccess: updateQuoteTime,
     },
   }) as { data: bigint | undefined };
 
@@ -64,6 +82,8 @@ function Trade({
     ],
     query: {
       enabled: isGraduated && tradeType === "buy" && amount !== "",
+      refetchInterval: 10000, // Refetch every 10 seconds
+      onSuccess: updateQuoteTime,
     },
   });
 
@@ -82,6 +102,8 @@ function Trade({
     ],
     query: {
       enabled: isGraduated && tradeType === "sell" && amount !== "",
+      refetchInterval: 10000, // Refetch every 10 seconds
+      onSuccess: updateQuoteTime,
     },
   });
 
@@ -128,7 +150,13 @@ function Trade({
 
     if (balance) {
       const maxAmount = formatUnits(balance, tokenDecimals);
-      const calculatedAmount = (Number(maxAmount) * Number(percentage)) / 100;
+      let calculatedAmount = (Number(maxAmount) * Number(percentage)) / 100;
+      
+      // Apply the same 0.02% buffer for 100% sell operations as the MAX button
+      if (percentage === "100" && tradeType === "sell") {
+        calculatedAmount = calculatedAmount * 0.9998; // 99.98% of max amount
+      }
+      
       setAmount(Number(calculatedAmount).toFixed(2).toString());
     }
   };
@@ -202,6 +230,22 @@ function Trade({
     }, 2000);
   }, [refetch, ethBalanceQuery.refetch, tokenBalanceQuery.refetch]);
 
+  // Check for stale quotes and show warning
+  React.useEffect(() => {
+    if (lastQuoteTime > 0 && isQuoteStale()) {
+      setQuoteWarning("Price quote may be outdated. Current market price may differ.");
+    }
+  }, [lastQuoteTime, amount]);
+
+  // Validate quote freshness before trading
+  const validateQuoteFreshness = (): boolean => {
+    if (lastQuoteTime > 0 && isQuoteStale()) {
+      setQuoteWarning("Quote is stale. Please wait for price refresh before trading.");
+      return false;
+    }
+    return true;
+  };
+
   return (
     <div className="space-y-[1.2rem] sm:space-y-[2rem]">
       <div className="space-y-[0.8rem] sm:space-y-[1.2rem]">
@@ -224,6 +268,15 @@ function Trade({
           onAmountChange={handleAmountChange}
           onMaxClick={handleMaxClick}
         />
+        {/* Quote staleness warning */}
+        {quoteWarning && (
+          <div className="bg-orange-500/10 border border-orange-500/20 rounded-md p-3">
+            <div className="flex items-center gap-2">
+              <div className="w-4 h-4 bg-orange-400 rounded-full animate-pulse"></div>
+              <p className="text-orange-300 text-sm font-medium">{quoteWarning}</p>
+            </div>
+          </div>
+        )}
         <div className="flex gap-[0.8rem] text-[0.8rem] sm:text-[1.2rem] font-bold text-white">
           {STEPPER_PERCENTAGES.map((step, idx) => (
             <button
@@ -248,6 +301,7 @@ function Trade({
           spenderAddress="0x07e12EF9b6Af788C84850E85E5CBaaB94b3D3231" // Main trading contract address
           referralAddress={user?.wallet?.address as `0x${string}`}
           isGraduated={isGraduated || false}
+          validateQuoteFreshness={validateQuoteFreshness}
         />
       ) : (
         <ConnectWalletButton className="bg-accent-500 w-full text-[0.8rem] text-primary-800 hover:bg-accent-600">

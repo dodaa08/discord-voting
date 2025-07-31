@@ -15,6 +15,7 @@ interface TokenState {
   setUserAddress: (address: `0x${string}` | undefined) => void;
   setMetadata: (metadata: TokenMetadata | null) => void;
   setSubgraphData: (data: CultTokenPageData | undefined) => void;
+  setTokenAndMetadata: (address: `0x${string}`, metadata: TokenMetadata) => void; // Atomic update
   setStateFromSubgraph: (
     accountAddress: `0x${string}`,
     tokenAddress: `0x${string}`,
@@ -42,6 +43,13 @@ export const useTokenStore = create<TokenState>(set => ({
   setUserAddress: address => set({ userAddress: address ?? zeroAddress }),
 
   setMetadata: metadata => set({ metadata }),
+
+  setTokenAndMetadata: (address, metadata) => 
+    set(state => ({ 
+      ...state, 
+      tokenAddress: address, 
+      metadata 
+    })), // Atomic update to prevent race conditions
 
   setSubgraphData: data => set({ subgraphData: data }),
 
