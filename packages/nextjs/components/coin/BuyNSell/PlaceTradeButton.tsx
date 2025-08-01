@@ -59,7 +59,7 @@ export default function TradeButton({
   tokenMetadata?: TokenMetadata | null;
   onTradeStart?: () => void;
   onTradeEnd?: () => void;
-  onTradeSuccess?: () => void;
+  onTradeSuccess?: (transactionHash?: string) => void;
 }) {
   const { writeContractAsync, isPending } = useWriteContract();
   const writeTx = useTransactor();
@@ -152,7 +152,7 @@ export default function TradeButton({
         return; // Error already set by validateQuoteFreshness
       }
 
-      await writeTx(() =>
+      const txHash = await writeTx(() =>
         writeContractAsync({
           address: spenderAddress,
           abi: UniswapAbi.abi,
@@ -174,7 +174,7 @@ export default function TradeButton({
       });
 
       refetchData?.();
-      onTradeSuccess?.();
+      onTradeSuccess?.(txHash);
     } catch (e: any) {
       // Distinguish between user cancellation and actual errors
       const errorMessage = e.message || "Purchase failed";
@@ -278,7 +278,7 @@ export default function TradeButton({
       setIsPendingApproval(false);
 
       // Step 2: Call sell (this will show the success notification)
-      await writeTx(() =>
+      const txHash = await writeTx(() =>
         writeContractAsync({
           address: spenderAddress,
           abi: UniswapAbi.abi,
@@ -299,7 +299,7 @@ export default function TradeButton({
       });
 
       refetchData?.();
-      onTradeSuccess?.();
+      onTradeSuccess?.(txHash);
     } catch (e: any) {
       // Clean up any remaining notifications
       if (notificationId) {

@@ -3,6 +3,7 @@
 import React, { useCallback, useState } from "react";
 import TradeButton from "./PlaceTradeButton";
 import TradeInfoCard from "./TradeInfoCard";
+import TradeSuccessState from "./TradeSuccessState";
 import { usePrivy } from "@privy-io/react-auth";
 import { formatUnits, parseEther, parseUnits } from "viem";
 import { useBalance, useContractRead } from "wagmi";
@@ -35,6 +36,15 @@ function Trade({
 
   const { authenticated, user } = usePrivy();
   const [amount, setAmount] = useState("");
+  
+  // Success state management
+  const [showSuccessState, setShowSuccessState] = useState(false);
+  const [successData, setSuccessData] = useState<{
+    tradeType: "buy" | "sell";
+    amount: string;
+    tokensReceived?: string;
+    transactionHash?: string;
+  } | null>(null);
   
   // Quote freshness tracking
   const [lastQuoteTime, setLastQuoteTime] = useState<number>(0);
@@ -253,6 +263,59 @@ function Trade({
     }, 2000);
   }, [refetch, ethBalanceQuery.refetch, tokenBalanceQuery.refetch]);
 
+  // Handle successful trade with success state
+  const handleTradeSuccess = useCallback((transactionHash?: string) => {
+    // Calculate tokens received based on current quote
+    let tokensReceived = "";
+    
+    if (tradeType === "buy") {
+      const currentQuote = isGraduated ? buyQuote : ethBuyQuote;
+      if (currentQuote) {
+        // Handle different quote formats
+        let quoteValue: bigint;
+        
+        if (Array.isArray(currentQuote)) {
+          // For graduated tokens using Uniswap quoter, quote is an array
+          quoteValue = currentQuote[0] as bigint;
+        } else {
+          // For non-graduated tokens, quote is direct bigint
+          quoteValue = currentQuote as bigint;
+        }
+        
+        const tokensAmount = formatUnits(quoteValue, 18);
+        const tokensNumber = Number(tokensAmount);
+        
+        // Only set if we have a valid number
+        if (!isNaN(tokensNumber) && tokensNumber > 0) {
+          tokensReceived = tokensNumber.toFixed(2);
+        }
+      }
+    }
+    
+    // Set success state data
+    setSuccessData({
+      tradeType: tradeType,
+      amount: amount,
+      tokensReceived: tokensReceived || "0",
+      transactionHash: transactionHash
+    });
+    
+    // Show success state
+    setShowSuccessState(true);
+    
+    // Call the existing refetch logic
+    handleRefetchAfterTrade();
+    
+    // Call parent success handler if provided
+    onTradeSuccess?.();
+  }, [tradeType, amount, isGraduated, buyQuote, ethBuyQuote, handleRefetchAfterTrade, onTradeSuccess]);
+
+  // Handle closing success state
+  const handleCloseSuccess = useCallback(() => {
+    setShowSuccessState(false);
+    setSuccessData(null);
+  }, []);
+
   // Check for stale quotes and show warning
   React.useEffect(() => {
     if (lastQuoteTime > 0 && isQuoteStale()) {
@@ -268,6 +331,21 @@ function Trade({
     }
     return true;
   };
+
+  // Show success state if trade was successful
+  if (showSuccessState && successData && metadata) {
+    return (
+      <TradeSuccessState
+        tradeType={successData.tradeType}
+        tokenName={metadata.name}
+        tokenSymbol={metadata.symbol}
+        amount={successData.amount}
+        tokensReceived={successData.tokensReceived}
+        transactionHash={successData.transactionHash}
+        onClose={handleCloseSuccess}
+      />
+    );
+  }
 
   return (
     <div className="space-y-[1.2rem] sm:space-y-[2rem]">
@@ -327,7 +405,7 @@ function Trade({
           validateQuoteFreshness={validateQuoteFreshness}
           onTradeStart={onTradeStart}
           onTradeEnd={onTradeEnd}
-          onTradeSuccess={onTradeSuccess}
+          onTradeSuccess={handleTradeSuccess}
           tokenMetadata={metadata}
         />
       ) : (
