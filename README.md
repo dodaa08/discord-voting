@@ -29,7 +29,7 @@ Before you begin, you need to install the following tools:
 
 To get started with Scaffold-ETH 2, follow the steps below:
 
-1. Install dependencies if it was skipped in CLI.
+1. Install dependencies if it was skipped in CLI
 
 ```
 cd my-dapp-example
