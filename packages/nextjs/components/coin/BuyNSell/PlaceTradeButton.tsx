@@ -162,19 +162,34 @@ export default function TradeButton({
         }),
       );
 
-      // Track successful buy trade
-      track('trade_completed', {
-        trade_type: 'buy',
-        token_name: tokenMetadata?.name || 'Unknown',
-        token_symbol: tokenMetadata?.symbol || 'Unknown',
-        token_address: tokenAddress,
-        amount: amount,
-        user_address: userAddress,
-        is_graduated: isGraduated || false
-      });
+      // Only proceed if we have a valid transaction hash
+      if (txHash) {
+        // Track successful buy trade
+        track('trade_completed', {
+          trade_type: 'buy',
+          token_name: tokenMetadata?.name || 'Unknown',
+          token_symbol: tokenMetadata?.symbol || 'Unknown',
+          token_address: tokenAddress,
+          amount: amount,
+          user_address: userAddress,
+          is_graduated: isGraduated || false
+        });
 
-      refetchData?.();
-      onTradeSuccess?.(txHash);
+        refetchData?.();
+        onTradeSuccess?.(txHash);
+      } else {
+        // Transaction was cancelled, handle as cancellation
+        setError("Transaction cancelled by user");
+        track('trade_cancelled', {
+          trade_type: 'buy',
+          token_name: tokenMetadata?.name || 'Unknown',
+          token_symbol: tokenMetadata?.symbol || 'Unknown',
+          token_address: tokenAddress,
+          amount: amount,
+          user_address: userAddress,
+          reason: 'user_cancelled'
+        });
+      }
     } catch (e: any) {
       // Distinguish between user cancellation and actual errors
       const errorMessage = e.message || "Purchase failed";
@@ -287,19 +302,34 @@ export default function TradeButton({
         }),
       );
 
-      // Track successful sell trade
-      track('trade_completed', {
-        trade_type: 'sell',
-        token_name: tokenMetadata?.name || 'Unknown',
-        token_symbol: tokenMetadata?.symbol || 'Unknown',
-        token_address: tokenAddress,
-        amount: amount,
-        user_address: userAddress,
-        is_graduated: isGraduated || false
-      });
+      // Only proceed if we have a valid transaction hash
+      if (txHash) {
+        // Track successful sell trade
+        track('trade_completed', {
+          trade_type: 'sell',
+          token_name: tokenMetadata?.name || 'Unknown',
+          token_symbol: tokenMetadata?.symbol || 'Unknown',
+          token_address: tokenAddress,
+          amount: amount,
+          user_address: userAddress,
+          is_graduated: isGraduated || false
+        });
 
-      refetchData?.();
-      onTradeSuccess?.(txHash);
+        refetchData?.();
+        onTradeSuccess?.(txHash);
+      } else {
+        // Transaction was cancelled, handle as cancellation
+        setError("Transaction cancelled by user");
+        track('trade_cancelled', {
+          trade_type: 'sell',
+          token_name: tokenMetadata?.name || 'Unknown',
+          token_symbol: tokenMetadata?.symbol || 'Unknown',
+          token_address: tokenAddress,
+          amount: amount,
+          user_address: userAddress,
+          reason: 'user_cancelled'
+        });
+      }
     } catch (e: any) {
       // Clean up any remaining notifications
       if (notificationId) {
