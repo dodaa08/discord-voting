@@ -121,7 +121,6 @@ const FeaturedTokensSection = () => (
           stage={token.isGraduated ? "Live" : "Prebuy"}
           key={token.id}
           token={token}
-          className={`z-${tokens.length - i}`}
         />
       ))}
     </div>
