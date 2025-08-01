@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { formatUnits, parseEther } from "viem";
 import { useBalance, useWriteContract } from "wagmi";
+import { track } from "@vercel/analytics";
 import ErrorMsg from "~~/components/common/ErrorMsg";
 import HoverButton from "~~/components/common/HoverButton";
 import { Spinner } from "~~/components/common/Spinner";
@@ -101,7 +102,7 @@ export default function TradeButton({
       }
 
       const requiredAmount = parseEther(amount);
-      
+
       if (tradeType === TradeOptions.BUY) {
         if (!ethBalance?.value || ethBalance.value < requiredAmount) {
           const availableBalance = ethBalance?.value ? formatUnits(ethBalance.value, 18) : "0";
@@ -116,7 +117,7 @@ export default function TradeButton({
           return false;
         }
       }
-      
+
       return true;
     } catch (error) {
       setError("Failed to validate balance. Please try again.");
@@ -127,7 +128,18 @@ export default function TradeButton({
     setIsPendingBuy(true);
     setError("");
     onTradeStart?.();
-    
+
+    // Track trade attempt
+    track('trade_attempted', {
+      trade_type: 'buy',
+      token_name: tokenMetadata?.name || 'Unknown',
+      token_symbol: tokenMetadata?.symbol || 'Unknown',
+      token_address: tokenAddress,
+      amount: amount,
+      user_address: userAddress,
+      is_graduated: isGraduated || false
+    });
+
     try {
       // Validate balance before attempting transaction
       const hasValidBalance = await validateBalance();
@@ -149,15 +161,49 @@ export default function TradeButton({
           args: [tokenAddress, userAddress, 0, SQRT_PRICE_LIMIT_X96],
         }),
       );
+
+      // Track successful buy trade
+      track('trade_completed', {
+        trade_type: 'buy',
+        token_name: tokenMetadata?.name || 'Unknown',
+        token_symbol: tokenMetadata?.symbol || 'Unknown',
+        token_address: tokenAddress,
+        amount: amount,
+        user_address: userAddress,
+        is_graduated: isGraduated || false
+      });
+
       refetchData?.();
       onTradeSuccess?.();
     } catch (e: any) {
       // Distinguish between user cancellation and actual errors
       const errorMessage = e.message || "Purchase failed";
-      if (errorMessage.includes("User rejected") || errorMessage.includes("rejected") || errorMessage.includes("cancelled")) {
+      const isCancelled = errorMessage.includes("User rejected") || errorMessage.includes("rejected") || errorMessage.includes("cancelled");
+
+      if (isCancelled) {
         setError("Transaction cancelled by user");
+        // Track user cancellation
+        track('trade_cancelled', {
+          trade_type: 'buy',
+          token_name: tokenMetadata?.name || 'Unknown',
+          token_symbol: tokenMetadata?.symbol || 'Unknown',
+          token_address: tokenAddress,
+          amount: amount,
+          user_address: userAddress,
+          reason: 'user_cancelled'
+        });
       } else {
         setError(errorMessage);
+        // Track trade failure
+        track('trade_failed', {
+          trade_type: 'buy',
+          token_name: tokenMetadata?.name || 'Unknown',
+          token_symbol: tokenMetadata?.symbol || 'Unknown',
+          token_address: tokenAddress,
+          amount: amount,
+          user_address: userAddress,
+          error_message: errorMessage
+        });
       }
     } finally {
       // Ensure buy state is always reset
@@ -170,6 +216,17 @@ export default function TradeButton({
     setIsPendingSell(true);
     setError("");
     onTradeStart?.();
+
+    // Track trade attempt
+    track('trade_attempted', {
+      trade_type: 'sell',
+      token_name: tokenMetadata?.name || 'Unknown',
+      token_symbol: tokenMetadata?.symbol || 'Unknown',
+      token_address: tokenAddress,
+      amount: amount,
+      user_address: userAddress,
+      is_graduated: isGraduated || false
+    });
     let notificationId: string | null = null;
 
     try {
@@ -210,7 +267,7 @@ export default function TradeButton({
 
         // Small delay to ensure approval is processed
         await new Promise(resolve => setTimeout(resolve, 1500));
-        
+
         // Clean up preparation notification
         if (notificationId) {
           notification.remove(notificationId);
@@ -230,6 +287,17 @@ export default function TradeButton({
         }),
       );
 
+      // Track successful sell trade
+      track('trade_completed', {
+        trade_type: 'sell',
+        token_name: tokenMetadata?.name || 'Unknown',
+        token_symbol: tokenMetadata?.symbol || 'Unknown',
+        token_address: tokenAddress,
+        amount: amount,
+        user_address: userAddress,
+        is_graduated: isGraduated || false
+      });
+
       refetchData?.();
       onTradeSuccess?.();
     } catch (e: any) {
@@ -241,19 +309,41 @@ export default function TradeButton({
 
       // Distinguish between user cancellation and actual errors
       const errorMessage = e.message || "Sale failed";
-      if (errorMessage.includes("User rejected") || errorMessage.includes("rejected") || errorMessage.includes("cancelled")) {
+      const isCancelled = errorMessage.includes("User rejected") || errorMessage.includes("rejected") || errorMessage.includes("cancelled");
+
+      if (isCancelled) {
         setError("Transaction cancelled by user");
+        // Track user cancellation
+        track('trade_cancelled', {
+          trade_type: 'sell',
+          token_name: tokenMetadata?.name || 'Unknown',
+          token_symbol: tokenMetadata?.symbol || 'Unknown',
+          token_address: tokenAddress,
+          amount: amount,
+          user_address: userAddress,
+          reason: 'user_cancelled'
+        });
       } else {
         setError(errorMessage);
+        // Track trade failure
+        track('trade_failed', {
+          trade_type: 'sell',
+          token_name: tokenMetadata?.name || 'Unknown',
+          token_symbol: tokenMetadata?.symbol || 'Unknown',
+          token_address: tokenAddress,
+          amount: amount,
+          user_address: userAddress,
+          error_message: errorMessage
+        });
       }
-      
+
       // Always reset approval state on any error
       setIsPendingApproval(false);
     } finally {
       // Ensure sell state is always reset
       setIsPendingSell(false);
       onTradeEnd?.();
-      
+
       // Final cleanup in case any notification was missed
       if (notificationId) {
         notification.remove(notificationId);

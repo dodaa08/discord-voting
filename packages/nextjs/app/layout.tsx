@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { IBM_Plex_Mono, Manrope } from "next/font/google";
 import localFont from "next/font/local";
+import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ScaffoldEthAppWithProviders } from "~~/components/ScaffoldEthAppWithProviders";
 import { ThemeProvider } from "~~/components/ThemeProvider";
 import "~~/styles/globals.css";
@@ -40,6 +42,8 @@ const ScaffoldEthApp = ({ children }: { children: React.ReactNode }) => {
           <Suspense fallback={null}>
             <ScaffoldEthAppWithProviders>{children}</ScaffoldEthAppWithProviders>
           </Suspense>
+          <Analytics />
+          <SpeedInsights />
         </ThemeProvider>
       </body>
     </html>

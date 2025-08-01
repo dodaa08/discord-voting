@@ -6,6 +6,7 @@ import TradeInfoCard from "./TradeInfoCard";
 import { usePrivy } from "@privy-io/react-auth";
 import { formatUnits, parseEther, parseUnits } from "viem";
 import { useBalance, useContractRead } from "wagmi";
+import { track } from "@vercel/analytics";
 import ConnectWalletButton from "~~/components/common/ConnectWalletButton";
 import { CultContractABI } from "~~/constants/abis";
 import { QuoterContract, WMON_ADDRESS } from "~~/contracts/deployedContracts";
@@ -163,7 +164,18 @@ function Trade({
         calculatedAmount = calculatedAmount * 0.9998; // 99.98% of max amount
       }
       
-      setAmount(Number(calculatedAmount).toFixed(2).toString());
+      // Format with appropriate decimal places: Buy = 4, Sell = 2
+      const decimalPlaces = tradeType === "buy" ? 4 : 2;
+      setAmount(Number(calculatedAmount).toFixed(decimalPlaces).toString());
+
+      // Track percentage button usage
+      track('trade_percentage_used', {
+        trade_type: tradeType,
+        percentage: percentage,
+        token_name: metadata?.name || 'Unknown',
+        token_address: tokenAddress,
+        user_address: user?.wallet?.address
+      });
     }
   };
 
@@ -175,9 +187,11 @@ function Trade({
     const decimalCount = (sanitizedValue.match(/\./g) || []).length;
     if (decimalCount > 1) return;
 
-    // Limit to 2 decimal places
+    // Set decimal precision based on trade type
+    // Buy: 4 decimal places, Sell: 2 decimal places
+    const maxDecimals = tradeType === "buy" ? 4 : 2;
     const parts = sanitizedValue.split(".");
-    if (parts[1] && parts[1].length > 2) return;
+    if (parts[1] && parts[1].length > maxDecimals) return;
 
     setAmount(sanitizedValue);
   };
@@ -198,12 +212,15 @@ function Trade({
   };
 
   const handleMaxClick = (maxAmount: string) => {
+    // Format with appropriate decimal places: Buy = 4, Sell = 2
+    const decimalPlaces = tradeType === "buy" ? 4 : 2;
+    
     // For sell operations, reduce the amount by 0.02% to account for volatility
     if (tradeType === "sell") {
       const reducedAmount = Number(maxAmount) * 0.9998; // 99.98% of max amount
-      setAmount(reducedAmount.toFixed(2));
+      setAmount(reducedAmount.toFixed(decimalPlaces));
     } else {
-      setAmount(Number(maxAmount).toFixed(2));
+      setAmount(Number(maxAmount).toFixed(decimalPlaces));
     }
   };
 

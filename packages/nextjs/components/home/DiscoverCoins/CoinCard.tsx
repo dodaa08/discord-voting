@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { track } from "@vercel/analytics";
 import CoinHeader from "../CoinHeader";
 import TradeInfo from "~~/components/coin/BuyNSell";
 import EligibilityDialog from "~~/components/coin/BuyNSell/EligibilityDialog";
@@ -94,6 +95,16 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
 
     // Atomic update to prevent race conditions
     setTokenAndMetadata(token.id as `0x${string}`, metadata);
+
+    // Track trade dialog opening
+    track('trade_dialog_opened', {
+      token_name: token.name,
+      token_symbol: token.symbol,
+      token_address: token.id,
+      token_stage: stage,
+      is_graduated: token.isGraduated,
+      market_cap: marketCap
+    });
   };
 
   // Function to handle phase badge click

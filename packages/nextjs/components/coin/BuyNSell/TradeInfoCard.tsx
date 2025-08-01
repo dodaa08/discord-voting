@@ -66,14 +66,16 @@ function TradeInfoCard({
     }
   };
 
-  // Display balance based on mode with ETH showing 2 decimal places
+  // Display balance based on mode with appropriate decimal places
+  // Buy: 4 decimal places, Sell: 2 decimal places
+  const decimalPlaces = mode === "buy" ? 4 : 2;
   const displayBalance =
     mode === "buy"
       ? ethBalance
-        ? Number(formatUnits(ethBalance, 18)).toFixed(2)
-        : "0.00"
+        ? Number(formatUnits(ethBalance, 18)).toFixed(decimalPlaces)
+        : "0.0000"
       : tokenBalance
-        ? Number(formatUnits(tokenBalance, 18)).toFixed(2) // Use nullish coalescing
+        ? Number(formatUnits(tokenBalance, 18)).toFixed(decimalPlaces)
         : "0.00";
 
   // Display symbol based on mode
@@ -86,7 +88,7 @@ function TradeInfoCard({
           type="text"
           value={amount}
           onChange={e => onAmountChange(e.target.value)}
-          placeholder="0.0"
+          placeholder={mode === "buy" ? "0.0000" : "0.00"}
           className="bg-transparent border-b border-white/20 text-[1.2rem]  md:text-[2rem] text-white outline-none outline "
         />
         <div className="text-[0.6rem] md:text-[1.2rem] font-bold uppercase flex items-center gap-[0.8rem] rounded-full bg-white/5 py-[4px] px-[1.2rem] leading-tight w-fit justify-self-end">
@@ -108,7 +110,7 @@ function TradeInfoCard({
         <p className="text-[0.8rem] md:text-[1.2rem] text-white/80">
           Receives:{" "}
           <span className="font-bold">
-            {Number(formatUnits(tokenQuote ? tokenQuote[0] : 0, decimals || 18)).toFixed(2)}{" "}
+            {Number(formatUnits(tokenQuote ? tokenQuote[0] : 0, decimals || 18)).toFixed(decimalPlaces)}{" "}
             {mode === "buy" ? metadata.symbol : "MON"}
           </span>
         </p>

@@ -4,6 +4,7 @@ import React from "react";
 import HoverButton from "./HoverButton";
 import { Spinner } from "./Spinner";
 import { usePrivy } from "@privy-io/react-auth";
+import { track } from "@vercel/analytics";
 import { Plug } from "lucide-react";
 import { cn } from "~~/lib/utils";
 
@@ -28,6 +29,12 @@ const ConnectWalletButton: React.FC<ConnectWalletButtonProps> = ({
 
   // Combine Privy login with any user-provided onClick handler
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    // Track wallet connection attempt
+    track('wallet_connection_attempted', {
+      context: 'trade_dialog',
+      button_text: children?.toString() || 'Connect Wallet'
+    });
+    
     login();
     if (onClick) onClick(e);
   };
