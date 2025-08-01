@@ -102,15 +102,25 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
     // Could show a modal or tooltip with phase information
   };
 
+  // Function to handle card click - open trade dialog for live tokens
+  const handleCardClick = () => {
+    if (isLivePhase) {
+      handleTradeDialogOpen();
+      setIsTradeDialogOpen(true);
+    }
+  };
+
   return (
     <article
       className={cn(
         "bg-primary-400 w-full relative z-0 rounded-sm border-white/10 border-[1px] hover:border-white group",
+        isLivePhase && "cursor-pointer",
         className,
       )}
       ref={containerRef}
       data-tour="token-card"
       data-stage={stage}
+      onClick={handleCardClick}
     >
       <div className="absolute h-full w-full bg-primary-radial z-[-1] rounded-sm"></div>
 
@@ -250,6 +260,7 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
                       rel="noopener noreferrer"
                       className="flex items-center justify-center w-7 h-7 bg-white/5 hover:bg-blue-500/20 border border-white/10 hover:border-blue-500/30 rounded-lg transition-all duration-200 group"
                       title="Twitter"
+                      onClick={(e) => e.stopPropagation()}
                     >
                       <XIcon className="w-3.5 h-3.5 text-white/60 group-hover:text-blue-400 transition-colors" />
                     </Link>
@@ -261,6 +272,7 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
                       rel="noopener noreferrer"
                       className="flex items-center justify-center w-7 h-7 bg-white/5 hover:bg-green-500/20 border border-white/10 hover:border-green-500/30 rounded-lg transition-all duration-200 group"
                       title="Website"
+                      onClick={(e) => e.stopPropagation()}
                     >
                       <Globe className="w-3.5 h-3.5 text-white/60 group-hover:text-green-400 transition-colors" />
                     </Link>
@@ -382,7 +394,11 @@ const CoinCard = ({ className, stage, token }: { className?: string; stage: "Pre
         </div>
 
         {/* Action Buttons - Always at bottom */}
-        <div className="gap-[0.8rem] grid grid-cols-[repeat(3,auto)] justify-end mt-[0.8rem]" data-tour="card-buttons">
+        <div
+          className="gap-[0.8rem] grid grid-cols-[repeat(3,auto)] justify-end mt-[0.8rem]"
+          data-tour="card-buttons"
+          onClick={(e) => e.stopPropagation()}
+        >
           {/* Chart Button - Always visible, disabled in pre-buy stage */}
           {isPreBuyPhase ? (
             <Button
