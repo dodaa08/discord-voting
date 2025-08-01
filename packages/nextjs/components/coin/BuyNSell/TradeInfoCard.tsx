@@ -51,10 +51,6 @@ function TradeInfoCard({
     );
   }
 
-  const formattedUsdValue = (Number(amount || 0) * Number(0)).toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD",
-  }); //tokenData.price
 
   const handleMaxClick = () => {
     if (onMaxClick) {
@@ -79,7 +75,7 @@ function TradeInfoCard({
         : "0.00";
 
   // Display symbol based on mode
-  const displaySymbol = mode === "buy" ? "CULT" : metadata.symbol;
+  const displaySymbol = mode === "buy" ? "MON" : metadata.symbol;
 
   return (
     <div className="border border-white/5 bg-white/5 rounded-md p-[0.8rem] md:py-[1.2rem] md:px-[1.6rem] grid grid-rows-[repeat(2,auto)] gap-y-[1rem] md:gap-y-[1.6rem]">
@@ -95,8 +91,7 @@ function TradeInfoCard({
           <span>{displaySymbol}</span>
         </div>
       </div>
-      <div className="flex justify-between text-white/60 uppercase text-[0.8rem] md:text-[1.4rem]">
-        <p>{formattedUsdValue}</p>
+      <div className="flex justify-end text-white/60 uppercase text-[0.8rem] md:text-[1.4rem]">
         <div className="flex items-center gap-[0.8rem]">
           <p>
             {displayBalance} {displaySymbol}
