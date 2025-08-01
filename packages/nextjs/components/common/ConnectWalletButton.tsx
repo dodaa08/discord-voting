@@ -39,7 +39,9 @@ const ConnectWalletButton: React.FC<ConnectWalletButtonProps> = ({
       disabled={disabled}
       onClick={handleClick}
       className={cn(
-        "flex items-center gap-[0.6rem] sm:gap-[0.8rem] bg-white/[0.02] hover:bg-white/[0.04] border border-white/[0.08] hover:border-white/[0.12] text-white hover:text-white/90 rounded-xl px-[1rem] sm:px-[1.4rem] py-[0.6rem] sm:py-[0.8rem] font-medium text-[0.8rem] sm:text-[1rem] transition-all duration-200 backdrop-blur-sm shadow-lg disabled:opacity-70 disabled:cursor-not-allowed",
+        "flex items-center gap-[0.6rem] sm:gap-[0.8rem] rounded-xl px-[1rem] sm:px-[1.4rem] py-[0.6rem] sm:py-[0.8rem] font-medium text-[0.8rem] sm:text-[1rem] transition-all duration-200 backdrop-blur-sm shadow-lg disabled:opacity-70 disabled:cursor-not-allowed",
+        "bg-white/[0.02] hover:bg-white/[0.04] border border-white/[0.08] hover:border-white/[0.12] text-white hover:text-white/90",
+        "dark:bg-white/[0.02] dark:hover:bg-white/[0.04] dark:border-white/[0.08] dark:hover:border-white/[0.12] dark:text-white dark:hover:text-white/90",
         className,
       )}
     >

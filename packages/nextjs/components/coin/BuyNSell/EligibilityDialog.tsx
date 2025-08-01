@@ -164,23 +164,33 @@ const EligibilityDialog = ({
             )}
 
             {!isLoading && !authenticated && (
-              <div className="py-8">
-                <p className="text-[1.4rem] text-white/80 mb-4">Please connect your wallet to check eligibility</p>
+              <div className="flex flex-col items-center justify-center py-12 px-4 space-y-6">
+                <div className="w-20 h-20 mx-auto bg-gradient-to-br from-accent-500/20 to-accent-600/20 rounded-2xl flex items-center justify-center border border-accent-500/30">
+                  <div className="w-10 h-10 text-accent-500 text-2xl font-bold">🔗</div>
+                </div>
+                <div className="text-center space-y-2">
+                  <h3 className="text-xl font-semibold text-foreground">Connect Your Wallet</h3>
+                  <p className="text-sm text-foreground/60 max-w-sm">
+                    Please connect your wallet to check your diamond hands eligibility status
+                  </p>
+                </div>
               </div>
             )}
 
             {!isLoading && authenticated && eligibilityState === "not-eligible" && (
               <div className="text-center space-y-6 sm:space-y-8">
                 {/* Not Eligible Icon */}
-                <div className="w-20 h-20 sm:w-24 sm:h-24 mx-auto bg-gradient-to-br from-white/10 to-white/5 rounded-2xl flex items-center justify-center border border-white/20">
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 text-white/60 text-2xl font-bold">✕</div>
+                <div className="w-20 h-20 sm:w-24 sm:h-24 mx-auto rounded-2xl flex items-center justify-center border"
+                     style={{ background: 'linear-gradient(135deg, var(--card-background), rgba(255,255,255,0.05))', borderColor: 'var(--border-color)' }}>
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 text-foreground/60 text-2xl font-bold">✕</div>
                 </div>
 
                 {/* Content */}
                 <div className="space-y-3 sm:space-y-4">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/5 border border-white/20 rounded-full">
-                    <div className="w-2 h-2 bg-white/40 rounded-full"></div>
-                    <span className="text-white/60 text-xs sm:text-sm font-medium uppercase tracking-wider">Not Eligible</span>
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border"
+                       style={{ backgroundColor: 'var(--card-background)', borderColor: 'var(--border-color)' }}>
+                    <div className="w-2 h-2 bg-foreground/40 rounded-full"></div>
+                    <span className="text-foreground/60 text-xs sm:text-sm font-medium uppercase tracking-wider">Not Eligible</span>
                   </div>
 
                   <h2 className="text-xl sm:text-2xl font-semibold text-white">Not a Diamond Hands Holder</h2>

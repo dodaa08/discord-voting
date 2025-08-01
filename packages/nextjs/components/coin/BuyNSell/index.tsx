@@ -314,9 +314,17 @@ function Trade({
           tokenMetadata={metadata}
         />
       ) : (
-        <ConnectWalletButton className="bg-accent-500 w-full text-[0.8rem] text-primary-800 hover:bg-accent-600">
-          Connect wallet to buy
-        </ConnectWalletButton>
+        <div className="flex flex-col items-center justify-center py-8 px-4 space-y-4">
+          <div className="text-center space-y-2">
+            <h3 className="text-lg font-semibold text-foreground">Connect Your Wallet</h3>
+            <p className="text-sm text-foreground/60 max-w-sm">
+              Connect your wallet to start trading and access all platform features
+            </p>
+          </div>
+          <ConnectWalletButton className="bg-accent-500 text-primary-800 hover:bg-accent-600 font-semibold px-8 py-3 text-base rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 min-w-[200px] justify-center">
+            Connect Wallet
+          </ConnectWalletButton>
+        </div>
       )}
     </div>
   );
