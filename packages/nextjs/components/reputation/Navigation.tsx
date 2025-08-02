@@ -10,6 +10,7 @@ const navItems = [
   { href: "/leaderboards", label: "Leaderboard" },
   { href: "/guide", label: "Guide" },
   { href: "/coming-soon", label: "Coming Soon" },
+  { href: "/voting", label: "Vote for tokens" },
 ];
 
 const Navigation = () => {

@@ -3,6 +3,7 @@ import { NavigationItem } from "~~/types/types";
 export const enum APP_ROUTES {
   HOME = "/",
   RANKINGS = "/leaderboards",
+  VOTING = "/voting",
   LAUNCH = "https://tally.so/r/3x5Zlv",
   HIRING = "https://tally.so/r/wQlOdA",
   SUPPORT = "/support",

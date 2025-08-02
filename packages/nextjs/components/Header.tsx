@@ -116,6 +116,7 @@ export const Header = () => {
         <PrivyLoginButton />
         {isLocalNetwork && <FaucetButton />}
       </div>
+
     </div>
   );
 };
