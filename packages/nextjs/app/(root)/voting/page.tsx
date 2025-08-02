@@ -148,12 +148,12 @@ const VotingPage = () => {
           <div className="flex items-center justify-between mb-[1.6rem]">
             <h2 className="text-[1.8rem] font-bold text-white">Token Proposals</h2>
             <div className="flex items-center gap-4">
-              <button
+              {/* <button
                 onClick={clearAllVotes}
                 className="text-sm border border-red-500/20 text-red-400 hover:text-red-300 hover:border-red-400/40 px-3 py-1 rounded-lg transition-all duration-200"
               >
                 Clear Votes
-              </button>
+              </button> */}
               <DiscordAuthButton onAuthSuccess={handleDiscordAuthSuccess} />
             </div>
           </div>
