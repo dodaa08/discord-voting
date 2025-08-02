@@ -155,15 +155,36 @@ const LeaderboardsPreviewSection = () => {
     async function fetchTopUsers() {
       try {
         const data = await getLeaderboardData();
-        const topThree: LeaderboardUser[] = data.slice(0, 3).map((item: any, index: number) => ({
-          id: item.id,
-          reputation: parseFloat(item.reputation).toFixed(2),
-          displayAddress: shortenAddress(item.id),
-          rank: index + 1,
-        }));
+        
+        // Ensure data is an array
+        if (!Array.isArray(data)) {
+          console.warn('Leaderboard data is not an array:', data);
+          setTopUsers([]);
+          return;
+        }
+        
+        const topThree: LeaderboardUser[] = data.slice(0, 3).map((item: any, index: number) => {
+          // Handle both old format (id) and new format (user_id)
+          const userId = item.user_id || item.id;
+          
+          // Skip items without valid user ID
+          if (!userId) {
+            console.warn('Missing user_id/id in leaderboard item:', item);
+            return null;
+          }
+          
+          return {
+            id: userId,
+            reputation: parseFloat(item.reputation || 0).toFixed(2),
+            displayAddress: shortenAddress(userId),
+            rank: index + 1,
+          };
+        }).filter(Boolean) as LeaderboardUser[]; // Remove null entries
+        
         setTopUsers(topThree);
       } catch (error) {
-        // Failed to fetch leaderboard data - handle silently
+        console.error('Failed to fetch leaderboard data:', error);
+        setTopUsers([]);
       } finally {
         setLoading(false);
       }
