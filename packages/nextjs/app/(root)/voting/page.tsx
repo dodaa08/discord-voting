@@ -16,19 +16,46 @@ const VotingPage = () => {
   const [loading, setLoading] = useState(true);
   const [hasDiscordRole, setHasDiscordRole] = useState(false);
 
+  // Load votes from localStorage on mount
   useEffect(() => {
+    const loadVotesFromStorage = () => {
+      try {
+        const savedVotes = localStorage.getItem('voting_tokens');
+        if (savedVotes) {
+          return JSON.parse(savedVotes);
+        }
+      } catch (error) {
+        console.error('Failed to load votes from localStorage:', error);
+      }
+      return null;
+    };
+
     // Fetch upcoming tokens and add voting data
     const upcomingTokens = getUpcomingTokens();
-    const votingTokens: VotingToken[] = upcomingTokens.map(token => ({
-      ...token,
-      upvotes: 0, // Random initial votes for demo
-      downvotes :0,
-      userVote: null
-    }));
+    const savedVotes = loadVotesFromStorage();
+    
+    const votingTokens: VotingToken[] = upcomingTokens.map(token => {
+      const savedToken = savedVotes?.find((saved: any) => saved.id === token.id);
+      return {
+        ...token,
+        upvotes: savedToken?.upvotes || 0,
+        downvotes: savedToken?.downvotes || 0,
+        userVote: savedToken?.userVote || null
+      };
+    });
     
     setTokens(votingTokens);
     setLoading(false);
   }, []);
+
+  // Save votes to localStorage whenever they change
+  const saveVotesToStorage = (updatedTokens: VotingToken[]) => {
+    try {
+      localStorage.setItem('voting_tokens', JSON.stringify(updatedTokens));
+    } catch (error) {
+      console.error('Failed to save votes to localStorage:', error);
+    }
+  };
 
   const handleVote = (tokenId: string, voteType: 'up' | 'down') => {
     if (!hasDiscordRole) {
@@ -36,8 +63,8 @@ const VotingPage = () => {
       return;
     }
 
-    setTokens(prevTokens => 
-      prevTokens.map(token => {
+    setTokens(prevTokens => {
+      const updatedTokens = prevTokens.map(token => {
         if (token.id === tokenId) {
           const currentVote = token.userVote;
           let newUpvotes = token.upvotes;
@@ -76,12 +103,28 @@ const VotingPage = () => {
           };
         }
         return token;
-      })
-    );
+      });
+
+      // Save to localStorage
+      saveVotesToStorage(updatedTokens);
+      return updatedTokens;
+    });
   };
 
   const handleDiscordAuthSuccess = (hasRole: boolean) => {
     setHasDiscordRole(hasRole);
+  };
+
+  const clearAllVotes = () => {
+    const resetTokens = tokens.map(token => ({
+      ...token,
+      upvotes: 0,
+      downvotes: 0,
+      userVote: null
+    }));
+    setTokens(resetTokens);
+    saveVotesToStorage(resetTokens);
+    localStorage.removeItem('voting_tokens');
   };
 
   if (loading) {
@@ -105,6 +148,12 @@ const VotingPage = () => {
           <div className="flex items-center justify-between mb-[1.6rem]">
             <h2 className="text-[1.8rem] font-bold text-white">Token Proposals</h2>
             <div className="flex items-center gap-4">
+              <button
+                onClick={clearAllVotes}
+                className="text-sm border border-red-500/20 text-red-400 hover:text-red-300 hover:border-red-400/40 px-3 py-1 rounded-lg transition-all duration-200"
+              >
+                Clear Votes
+              </button>
               <DiscordAuthButton onAuthSuccess={handleDiscordAuthSuccess} />
             </div>
           </div>
