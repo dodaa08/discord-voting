@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { getUpcomingTokens, UpcomingTokenData } from "~~/constants/upcomingToken";
+import DiscordAuthButton from "~~/components/DiscordAuthButton";
 
 interface VotingToken extends UpcomingTokenData {
   upvotes: number;
@@ -13,6 +14,7 @@ interface VotingToken extends UpcomingTokenData {
 const VotingPage = () => {
   const [tokens, setTokens] = useState<VotingToken[]>([]);
   const [loading, setLoading] = useState(true);
+  const [hasDiscordRole, setHasDiscordRole] = useState(false);
 
   useEffect(() => {
     // Fetch upcoming tokens and add voting data
@@ -29,6 +31,11 @@ const VotingPage = () => {
   }, []);
 
   const handleVote = (tokenId: string, voteType: 'up' | 'down') => {
+    if (!hasDiscordRole) {
+      alert('You need to connect Discord and have the required role to vote!');
+      return;
+    }
+
     setTokens(prevTokens => 
       prevTokens.map(token => {
         if (token.id === tokenId) {
@@ -73,6 +80,10 @@ const VotingPage = () => {
     );
   };
 
+  const handleDiscordAuthSuccess = (hasRole: boolean) => {
+    setHasDiscordRole(hasRole);
+  };
+
   if (loading) {
     return (
       <div className="px-[var(--container-px)] py-[1.6rem] sm:py-[3.2rem]">
@@ -94,8 +105,7 @@ const VotingPage = () => {
           <div className="flex items-center justify-between mb-[1.6rem]">
             <h2 className="text-[1.8rem] font-bold text-white">Token Proposals</h2>
             <div className="flex items-center gap-4">
-             
-            <button className="text-xl border-2 py-2 px-5 rounded-xl bg-gradient-to-br from-green-400/20 to-green-200/20 border-green-400 text-green-400 shadow-lg shadow-green-500/20 ">Connect Discord</button>
+              <DiscordAuthButton onAuthSuccess={handleDiscordAuthSuccess} />
             </div>
           </div>
 
@@ -142,8 +152,11 @@ const VotingPage = () => {
                   <div className="flex flex-col items-center gap-[0.4rem]">
                     <button
                       onClick={() => handleVote(token.id, 'up')}
-                      className={`w-10 h-10 flex items-center justify-center rounded-xl border-2 transition-all duration-300  ${
-                        token.userVote === 'up'
+                      disabled={!hasDiscordRole}
+                      className={`w-10 h-10 flex items-center justify-center rounded-xl border-2 transition-all duration-300 ${
+                        !hasDiscordRole 
+                          ? 'opacity-50 cursor-not-allowed bg-white/5 border-white/10 text-white/40'
+                          : token.userVote === 'up'
                           ? 'bg-gradient-to-br from-green-500/20 to-green-400/20 border-green-400 text-green-400 shadow-lg shadow-green-500/20'
                           : 'bg-gradient-to-br from-white/5 to-white/10 border-white/20 text-white/60 hover:bg-gradient-to-br hover:from-green-500/10 hover:to-green-400/10 hover:border-green-400/50 hover:text-green-400'
                       }`}
@@ -159,8 +172,11 @@ const VotingPage = () => {
                   <div className="flex flex-col items-center gap-[0.4rem]">
                     <button
                       onClick={() => handleVote(token.id, 'down')}
-                      className={`w-10 h-10 flex items-center justify-center rounded-xl border-2 transition-all duration-300  ${
-                        token.userVote === 'down'
+                      disabled={!hasDiscordRole}
+                      className={`w-10 h-10 flex items-center justify-center rounded-xl border-2 transition-all duration-300 ${
+                        !hasDiscordRole 
+                          ? 'opacity-50 cursor-not-allowed bg-white/5 border-white/10 text-white/40'
+                          : token.userVote === 'down'
                           ? 'bg-gradient-to-br from-red-500/20 to-red-400/20 border-red-400 text-red-400 shadow-lg shadow-red-500/20'
                           : 'bg-gradient-to-br from-white/5 to-white/10 border-white/20 text-white/60 hover:bg-gradient-to-br hover:from-red-500/10 hover:to-red-400/10 hover:border-red-400/50 hover:text-red-400'
                       }`}
