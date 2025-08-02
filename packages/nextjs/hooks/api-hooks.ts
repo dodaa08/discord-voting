@@ -229,6 +229,12 @@ export async function getLeaderboardData() {
     try {
       const response = await attempts[i]();
       
+      // Ensure response.data is an array
+      if (!Array.isArray(response.data)) {
+        console.warn('API response is not an array:', response.data);
+        return [];
+      }
+      
       // Always limit to top 200 addresses
       const limitedData = response.data.slice(0, 200);
       
@@ -236,7 +242,9 @@ export async function getLeaderboardData() {
     } catch (error: any) {
       // Continue to next attempt
       if (i === attempts.length - 1) {
-        throw new Error(error.response?.data || error.message);
+        console.error('All leaderboard API attempts failed:', error);
+        // Return empty array instead of throwing to prevent app crash
+        return [];
       }
     }
   }

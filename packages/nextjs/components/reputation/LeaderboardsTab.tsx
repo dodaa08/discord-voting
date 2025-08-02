@@ -192,16 +192,38 @@ const LeaderboardsTab = () => {
       try {
         const data = await getLeaderboardData();
 
-        const mappedData: LeaderboardEntry[] = data.map((item: any, index: number) => ({
-          name: shortenAddress(item.user_id) || `Holder ${index + 1}`,
-          address: item.user_id,
-          reputation: parseFloat(item.reputation).toFixed(2),
-          id: item.user_id, // retain full user_id for comparison
-          position: item.global_rank, // Use global_rank from API
-        }));
+        // Ensure data is an array
+        if (!Array.isArray(data)) {
+          console.warn('Leaderboard data is not an array:', data);
+          setLeaderboardData([]);
+          return;
+        }
+
+        const mappedData: LeaderboardEntry[] = data.map((item: any, index: number) => {
+          // Handle both old format (id) and new format (user_id)
+          const userId = item.user_id || item.id;
+          const rank = item.global_rank || (index + 1);
+          const reputation = item.reputation || 0;
+          
+          // Ensure userId exists
+          if (!userId) {
+            console.warn('Missing user_id/id in leaderboard item:', item);
+            return null;
+          }
+          
+          return {
+            name: shortenAddress(userId) || `Holder ${index + 1}`,
+            address: userId,
+            reputation: parseFloat(reputation.toString()).toFixed(2),
+            id: userId, // retain full user_id for comparison
+            position: rank, // Use global_rank from API or fallback to index
+          };
+        }).filter(Boolean) as LeaderboardEntry[]; // Remove null entries
+        
         setLeaderboardData(mappedData);
       } catch (err) {
-        // Error handled silently
+        console.error('Error fetching leaderboard data:', err);
+        setLeaderboardData([]);
       } finally {
         setLoadingLeaderboard(false);
       }
@@ -244,7 +266,7 @@ const LeaderboardsTab = () => {
     setLoadingUserRank(true);
     getUserRank(checksumAddress)
       .then(rankData => {
-        if (rankData && rankData.global_rank && rankData.reputation !== undefined) {
+        if (rankData && (rankData.global_rank || rankData.global_rank === 0) && rankData.reputation !== undefined) {
           const userData = {
             id: checksumAddress,
             address: checksumAddress,
@@ -294,7 +316,7 @@ const LeaderboardsTab = () => {
       // Always use the new API endpoint for search
       const rankData = await getUserRank(checksumSearchTerm);
 
-      if (rankData && rankData.global_rank && rankData.reputation !== undefined) {
+      if (rankData && (rankData.global_rank || rankData.global_rank === 0) && rankData.reputation !== undefined) {
         const result = {
           id: checksumSearchTerm,
           address: checksumSearchTerm,
