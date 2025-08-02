@@ -28,6 +28,11 @@ const DiscordAuthButton: React.FC<DiscordAuthButtonProps> = ({ onAuthSuccess }) 
     }
   }, [searchParams]);
 
+  // Check auth status on component mount
+  useEffect(() => {
+    checkAuthStatus();
+  }, []);
+
   const checkAuthStatus = async () => {
     try {
       const response = await fetch('/api/auth/discord/status');
@@ -54,10 +59,16 @@ const DiscordAuthButton: React.FC<DiscordAuthButtonProps> = ({ onAuthSuccess }) 
 
   const handleDisconnect = async () => {
     try {
-      await fetch('/api/auth/discord/logout', { method: 'POST' });
-      setIsAuthenticated(false);
-      setHasRole(false);
-      onAuthSuccess?.(false);
+      const response = await fetch('/api/auth/discord/logout', { method: 'POST' });
+      if (response.ok) {
+        setIsAuthenticated(false);
+        setHasRole(false);
+        onAuthSuccess?.(false);
+        // Force a page refresh to clear any cached state
+        window.location.reload();
+      } else {
+        console.error('Logout failed:', await response.text());
+      }
     } catch (error) {
       console.error('Logout failed:', error);
     }

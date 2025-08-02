@@ -74,8 +74,10 @@ export async function GET(req: NextRequest) {
     }
 
     const guilds = await guildRes.json();
+    console.log('User guilds:', guilds.map((g: any) => ({ id: g.id, name: g.name })));
+    console.log('Looking for guild ID:', process.env.DISCORD_GUILD_ID);
     const isInGuild = guilds.some((g: any) => g.id === process.env.DISCORD_GUILD_ID);
-    console.log('Guild membership check:', { isInGuild, guildCount: guilds.length });
+    console.log('Guild membership check:', { isInGuild, guildCount: guilds.length, targetGuildId: process.env.DISCORD_GUILD_ID });
 
     let hasRole = false;
     if (isInGuild && process.env.DISCORD_BOT_TOKEN) {
