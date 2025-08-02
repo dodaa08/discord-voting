@@ -106,6 +106,7 @@ const LeaderboardsTab = () => {
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [searchNotFound, setSearchNotFound] = useState(false);
   const [lastSearchTerm, setLastSearchTerm] = useState("");
+  const [searchError, setSearchError] = useState<string | null>(null);
 
   // Countdown timer state - using same logic as trading cards
   const [timeUntilRefresh, setTimeUntilRefresh] = useState({ hours: 0, minutes: 0, seconds: 0, totalSeconds: 0 });
@@ -192,11 +193,11 @@ const LeaderboardsTab = () => {
         const data = await getLeaderboardData();
 
         const mappedData: LeaderboardEntry[] = data.map((item: any, index: number) => ({
-          name: shortenAddress(item?.id) || `Holder ${index + 1}`,
-          address: item?.id,
+          name: shortenAddress(item.user_id) || `Holder ${index + 1}`,
+          address: item.user_id,
           reputation: parseFloat(item.reputation).toFixed(2),
-          id: item.id, // retain full id for comparison
-          position: index + 1, // Add position directly to the data
+          id: item.user_id, // retain full user_id for comparison
+          position: item.global_rank, // Use global_rank from API
         }));
         setLeaderboardData(mappedData);
       } catch (err) {
@@ -243,7 +244,7 @@ const LeaderboardsTab = () => {
     setLoadingUserRank(true);
     getUserRank(checksumAddress)
       .then(rankData => {
-        if (rankData && rankData.global_rank && rankData.reputation !== undefined && rankData.reputation !== null) {
+        if (rankData && rankData.global_rank && rankData.reputation !== undefined) {
           const userData = {
             id: checksumAddress,
             address: checksumAddress,
@@ -269,6 +270,7 @@ const LeaderboardsTab = () => {
     if (!searchAddress.trim()) return;
 
     setIsSearching(true);
+    setSearchError(null);
     const searchTerm = searchAddress.trim();
     setLastSearchTerm(searchTerm);
 
@@ -292,7 +294,7 @@ const LeaderboardsTab = () => {
       // Always use the new API endpoint for search
       const rankData = await getUserRank(checksumSearchTerm);
 
-      if (rankData && rankData.global_rank && rankData.reputation !== undefined && rankData.reputation !== null) {
+      if (rankData && rankData.global_rank && rankData.reputation !== undefined) {
         const result = {
           id: checksumSearchTerm,
           address: checksumSearchTerm,
@@ -304,8 +306,8 @@ const LeaderboardsTab = () => {
         setSearchNotFound(false);
         setShowSearchModal(true);
 
-        // If user is in top 100, navigate to their page in the leaderboard
-        if (rankData.global_rank <= 100) {
+        // If user is in top 200, navigate to their page in the leaderboard
+        if (rankData.global_rank <= 200) {
           const resultPage = Math.ceil(rankData.global_rank / ITEMS_PER_PAGE);
           setCurrentPage(resultPage);
         }
@@ -328,6 +330,7 @@ const LeaderboardsTab = () => {
     setSearchResult(null);
     setSearchNotFound(false);
     setLastSearchTerm("");
+    setSearchError(null);
   };
 
   const closeSearchModal = () => {
@@ -339,7 +342,7 @@ const LeaderboardsTab = () => {
     address: searchResult.address,
     rank: searchResult.position,
     score: searchResult.reputation,
-    isOutsideTop100: searchResult.position > 100,
+    isOutsideTop100: searchResult.position > 200,
   } : null;
 
   return (

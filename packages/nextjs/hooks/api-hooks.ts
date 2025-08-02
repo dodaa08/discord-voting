@@ -215,13 +215,13 @@ export function useGetDiamondHands() {
 }
 
 export async function getLeaderboardData() {
-  // Fetch only top 100 addresses for better performance
+  // Fetch top 200 addresses for leaderboard
   const attempts = [
-    // Try with limit of 100
-    () => axiosInstance.get("/accounts/ranking?limit=100"),
+    // Try with limit of 200
+    () => axiosInstance.get("/accounts/ranking?limit=200"),
     // Try with size parameter (some APIs use 'size' instead of 'limit')
-    () => axiosInstance.get("/accounts/ranking?size=100"),
-    // Fallback to original call and slice to 100
+    () => axiosInstance.get("/accounts/ranking?size=200"),
+    // Fallback to original call and slice to 200
     () => axiosInstance.get("/accounts/ranking"),
   ];
 
@@ -229,8 +229,8 @@ export async function getLeaderboardData() {
     try {
       const response = await attempts[i]();
       
-      // Always limit to top 100 addresses
-      const limitedData = response.data.slice(0, 100);
+      // Always limit to top 200 addresses
+      const limitedData = response.data.slice(0, 200);
       
       return limitedData;
     } catch (error: any) {
@@ -259,7 +259,7 @@ export async function getMerkleProof(userAddress: string, tokenAddress: string) 
 interface AccountRankResponse {
   user_id: string;
   global_rank: number;
-  reputation: number | null;
+  reputation: number;
 }
 
 // Get user rank and reputation score by user ID
