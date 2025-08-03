@@ -15,116 +15,143 @@ const VotingPage = () => {
   const [tokens, setTokens] = useState<VotingToken[]>([]);
   const [loading, setLoading] = useState(true);
   const [hasDiscordRole, setHasDiscordRole] = useState(false);
+  const [discordUserId, setDiscordUserId] = useState<string | null>(null);
 
-  // Load votes from localStorage on mount
+  // Load votes from MongoDB on mount
   useEffect(() => {
-    const loadVotesFromStorage = () => {
+    const loadVotesFromDatabase = async () => {
       try {
-        const savedVotes = localStorage.getItem('voting_tokens');
-        if (savedVotes) {
-          return JSON.parse(savedVotes);
+        // Fetch upcoming tokens
+        const upcomingTokens = getUpcomingTokens();
+        
+        // Get vote counts for all tokens
+        const votePromises = upcomingTokens.map(async (token) => {
+          const response = await fetch(`/api/vote?tokenId=${token.id}`);
+          if (response.ok) {
+            const { upvotes, downvotes } = await response.json();
+            return { id: token.id, upvotes, downvotes };
+          }
+          return { id: token.id, upvotes: 0, downvotes: 0 };
+        });
+
+        const voteCounts = await Promise.all(votePromises);
+        
+        // Get user's votes if they're authenticated
+        let userVotes: Record<string, number> = {};
+        if (discordUserId) {
+          const userResponse = await fetch(`/api/votes/user?discordUserId=${discordUserId}`);
+          if (userResponse.ok) {
+            const { votes } = await userResponse.json();
+            userVotes = votes;
+          }
         }
+
+        const votingTokens: VotingToken[] = upcomingTokens.map(token => {
+          const voteCount = voteCounts.find(v => v.id === token.id);
+          const userVote = userVotes[token.id];
+          
+          return {
+            ...token,
+            upvotes: voteCount?.upvotes || 0,
+            downvotes: voteCount?.downvotes || 0,
+            userVote: userVote === 1 ? 'up' : userVote === -1 ? 'down' : null
+          };
+        });
+        
+        setTokens(votingTokens);
+        setLoading(false);
       } catch (error) {
-        console.error('Failed to load votes from localStorage:', error);
+        console.error('Failed to load votes:', error);
+        setLoading(false);
       }
-      return null;
     };
 
-    // Fetch upcoming tokens and add voting data
-    const upcomingTokens = getUpcomingTokens();
-    const savedVotes = loadVotesFromStorage();
-    
-    const votingTokens: VotingToken[] = upcomingTokens.map(token => {
-      const savedToken = savedVotes?.find((saved: any) => saved.id === token.id);
-      return {
-        ...token,
-        upvotes: savedToken?.upvotes || 0,
-        downvotes: savedToken?.downvotes || 0,
-        userVote: savedToken?.userVote || null
-      };
-    });
-    
-    setTokens(votingTokens);
-    setLoading(false);
-  }, []);
+    loadVotesFromDatabase();
+  }, [discordUserId]);
 
-  // Save votes to localStorage whenever they change
-  const saveVotesToStorage = (updatedTokens: VotingToken[]) => {
-    try {
-      localStorage.setItem('voting_tokens', JSON.stringify(updatedTokens));
-    } catch (error) {
-      console.error('Failed to save votes to localStorage:', error);
-    }
-  };
-
-  const handleVote = (tokenId: string, voteType: 'up' | 'down') => {
-    if (!hasDiscordRole) {
+  const handleVote = async (tokenId: string, voteType: 'up' | 'down') => {
+    if (!hasDiscordRole || !discordUserId) {
       alert('You need to connect Discord and have the required role to vote!');
       return;
     }
 
-    setTokens(prevTokens => {
-      const updatedTokens = prevTokens.map(token => {
-        if (token.id === tokenId) {
-          const currentVote = token.userVote;
-          let newUpvotes = token.upvotes;
-          let newDownvotes = token.downvotes;
-          let newUserVote: 'up' | 'down' | null = voteType;
-
-          // Handle vote logic
-          if (currentVote === voteType) {
-            // Remove vote
-            if (voteType === 'up') {
-              newUpvotes -= 1;
-            } else {
-              newDownvotes -= 1;
-            }
-            newUserVote = null;
-          } else {
-            // Add or change vote
-            if (voteType === 'up') {
-              newUpvotes += 1;
-              if (currentVote === 'down') {
-                newDownvotes -= 1;
-              }
-            } else {
-              newDownvotes += 1;
-              if (currentVote === 'up') {
-                newUpvotes -= 1;
-              }
-            }
-          }
-
-          return {
-            ...token,
-            upvotes: newUpvotes,
-            downvotes: newDownvotes,
-            userVote: newUserVote
-          };
-        }
-        return token;
+    try {
+      const voteValue = voteType === 'up' ? 1 : -1;
+      
+      const response = await fetch('/api/vote', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          discordUserId,
+          tokenId,
+          voteType: voteValue
+        }),
       });
 
-      // Save to localStorage
-      saveVotesToStorage(updatedTokens);
-      return updatedTokens;
-    });
+      if (response.ok) {
+        // Reload votes from database
+        const upcomingTokens = getUpcomingTokens();
+        
+        // Get updated vote counts
+        const votePromises = upcomingTokens.map(async (token) => {
+          const response = await fetch(`/api/vote?tokenId=${token.id}`);
+          if (response.ok) {
+            const { upvotes, downvotes } = await response.json();
+            return { id: token.id, upvotes, downvotes };
+          }
+          return { id: token.id, upvotes: 0, downvotes: 0 };
+        });
+
+        const voteCounts = await Promise.all(votePromises);
+        
+        // Get updated user votes
+        const userResponse = await fetch(`/api/votes/user?discordUserId=${discordUserId}`);
+        let userVotes: Record<string, number> = {};
+        if (userResponse.ok) {
+          const { votes } = await userResponse.json();
+          userVotes = votes;
+        }
+
+        const updatedTokens: VotingToken[] = upcomingTokens.map(token => {
+          const voteCount = voteCounts.find(v => v.id === token.id);
+          const userVote = userVotes[token.id];
+          
+          return {
+            ...token,
+            upvotes: voteCount?.upvotes || 0,
+            downvotes: voteCount?.downvotes || 0,
+            userVote: userVote === 1 ? 'up' : userVote === -1 ? 'down' : null
+          };
+        });
+
+        setTokens(updatedTokens);
+      } else {
+        console.error('Failed to save vote');
+      }
+    } catch (error) {
+      console.error('Error saving vote:', error);
+    }
   };
 
   const handleDiscordAuthSuccess = (hasRole: boolean) => {
     setHasDiscordRole(hasRole);
-  };
-
-  const clearAllVotes = () => {
-    const resetTokens = tokens.map(token => ({
-      ...token,
-      upvotes: 0,
-      downvotes: 0,
-      userVote: null
-    }));
-    setTokens(resetTokens);
-    saveVotesToStorage(resetTokens);
-    localStorage.removeItem('voting_tokens');
+    // Get Discord user ID from the auth cookie
+    const checkAuthStatus = async () => {
+      try {
+        const response = await fetch('/api/auth/discord/status');
+        if (response.ok) {
+          const data = await response.json();
+          if (data.authenticated && data.user) {
+            setDiscordUserId(data.user.id);
+          }
+        }
+      } catch (error) {
+        console.error('Failed to get Discord user ID:', error);
+      }
+    };
+    checkAuthStatus();
   };
 
   if (loading) {
