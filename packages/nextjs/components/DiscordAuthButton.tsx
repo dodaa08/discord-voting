@@ -18,9 +18,17 @@ const DiscordAuthButton: React.FC<DiscordAuthButtonProps> = ({ onAuthSuccess }) 
     const success = searchParams.get('success');
     const error = searchParams.get('error');
 
+    console.log('DiscordAuthButton: URL params:', { success, error });
+
     if (success === 'discord_connected') {
+      console.log('DiscordAuthButton: Success detected, checking auth status...');
       // Check cookie for auth status
       checkAuthStatus();
+      // Force a small delay then check again to ensure cookie is set
+      setTimeout(() => {
+        console.log('DiscordAuthButton: Re-checking auth status after delay...');
+        checkAuthStatus();
+      }, 500);
     }
 
     if (error) {
@@ -30,20 +38,25 @@ const DiscordAuthButton: React.FC<DiscordAuthButtonProps> = ({ onAuthSuccess }) 
 
   // Check auth status on component mount
   useEffect(() => {
+    console.log('DiscordAuthButton: Component mounted, checking auth status...');
     checkAuthStatus();
   }, []);
 
   const checkAuthStatus = async () => {
     try {
+      console.log('DiscordAuthButton: Checking auth status...');
       const response = await fetch('/api/auth/discord/status');
       if (response.ok) {
         const data = await response.json();
+        console.log('DiscordAuthButton: Auth status response:', data);
         setIsAuthenticated(data.authenticated);
         setHasRole(data.hasRole);
         onAuthSuccess?.(data.hasRole);
+      } else {
+        console.error('DiscordAuthButton: Auth status check failed:', response.status);
       }
     } catch (error) {
-      console.error('Failed to check auth status:', error);
+      console.error('DiscordAuthButton: Failed to check auth status:', error);
     }
   };
 
