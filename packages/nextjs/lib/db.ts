@@ -18,6 +18,7 @@ async function dbConnect() {
   if (!cached.promise) {
     cached.promise = mongoose.connect(MONGODB_URI, {
       bufferCommands: false,
+      dbName: 'cult-voting-db' // Specify database name
     });
   }
 

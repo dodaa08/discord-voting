@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { getUpcomingTokens, UpcomingTokenData } from "~~/constants/upcomingToken";
 import DiscordAuthButton from "~~/components/DiscordAuthButton";
+import Addproposal from "~~/components/Addproposal";
 
 interface VotingToken extends UpcomingTokenData {
   upvotes: number;
@@ -181,6 +182,7 @@ const VotingPage = () => {
               >
                 Clear Votes
               </button> */}
+              <Addproposal />
               <DiscordAuthButton onAuthSuccess={handleDiscordAuthSuccess} />
             </div>
           </div>
