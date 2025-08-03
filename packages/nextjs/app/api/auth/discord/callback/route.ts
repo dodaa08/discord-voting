@@ -7,14 +7,21 @@ export async function GET(req: NextRequest) {
 
   console.log('Discord callback received:', { code: !!code, error });
 
+  // Get the base URL for redirects
+  const baseUrl = process.env.VERCEL_URL 
+    ? `https://${process.env.VERCEL_URL}` 
+    : process.env.NODE_ENV === 'production'
+    ? 'https://cult-tarde-discord-voting-nextjs.vercel.app'
+    : 'http://localhost:3000';
+
   if (error) {
     console.error('Discord OAuth error:', error);
-    return NextResponse.redirect('http://localhost:3000/voting?error=oauth_failed');
+    return NextResponse.redirect(`${baseUrl}/voting?error=oauth_failed`);
   }
 
   if (!code) {
     console.error('No code received in callback');
-    return NextResponse.redirect('http://localhost:3000/voting?error=no_code');
+    return NextResponse.redirect(`${baseUrl}/voting?error=no_code`);
   }
 
   try {
@@ -38,7 +45,7 @@ export async function GET(req: NextRequest) {
     if (!tokenRes.ok) {
       const errorText = await tokenRes.text();
       console.error('Token exchange failed:', errorText);
-      return NextResponse.redirect('http://localhost:3000/voting?error=token_exchange');
+      return NextResponse.redirect(`${baseUrl}/voting?error=token_exchange`);
     }
 
     const tokenData = await tokenRes.json();
@@ -55,7 +62,7 @@ export async function GET(req: NextRequest) {
     if (!userRes.ok) {
       const errorText = await userRes.text();
       console.error('User fetch failed:', errorText);
-      return NextResponse.redirect('http://localhost:3000/voting?error=user_fetch');
+      return NextResponse.redirect(`${baseUrl}/voting?error=user_fetch`);
     }
 
     const user = await userRes.json();
@@ -70,7 +77,7 @@ export async function GET(req: NextRequest) {
     if (!guildRes.ok) {
       const errorText = await guildRes.text();
       console.error('Guild fetch failed:', errorText);
-      return NextResponse.redirect('http://localhost:3000/voting?error=guild_fetch');
+      return NextResponse.redirect(`${baseUrl}/voting?error=guild_fetch`);
     }
 
     const guilds = await guildRes.json();
@@ -124,10 +131,10 @@ export async function GET(req: NextRequest) {
       maxAge: 60 * 60 * 24 * 7 // 7 days
     });
 
-    return NextResponse.redirect('http://localhost:3000/voting?success=discord_connected');
+    return NextResponse.redirect(`${baseUrl}/voting?success=discord_connected`);
 
   } catch (error) {
     console.error('Discord OAuth callback error:', error);
-    return NextResponse.redirect('http://localhost:3000/voting?error=callback_failed');
+    return NextResponse.redirect(`${baseUrl}/voting?error=callback_failed`);
   }
 }
