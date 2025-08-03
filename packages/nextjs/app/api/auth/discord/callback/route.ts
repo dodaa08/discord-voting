@@ -8,9 +8,7 @@ export async function GET(req: NextRequest) {
   console.log('Discord callback received:', { code: !!code, error });
 
   // Get the base URL for redirects
-  const baseUrl = process.env.VERCEL_URL 
-    ? `https://${process.env.VERCEL_URL}` 
-    : process.env.NODE_ENV === 'production'
+  const baseUrl = process.env.NODE_ENV === 'production'
     ? 'https://cult-tarde-discord-voting-nextjs.vercel.app'
     : 'http://localhost:3000';
 
