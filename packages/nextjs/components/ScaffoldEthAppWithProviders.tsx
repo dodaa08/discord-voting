@@ -19,13 +19,13 @@ import scaffoldConfig from "~~/scaffold.config";
 import { wagmiConfig } from "~~/services/web3/wagmiConfig";
 import { getQueryClient } from "~~/utils/getQueryClient";
 import { monadTestnet } from "viem/chains";
+
 const queryClient = getQueryClient();
 
 export const ScaffoldEthAppWithProviders = ({ children }: { children: React.ReactNode }) => {
   return (
     <PrivyProvider
       appId={scaffoldConfig.privy.appId}
-      
       config={{
         appearance: {
           theme: "dark",
@@ -33,13 +33,14 @@ export const ScaffoldEthAppWithProviders = ({ children }: { children: React.Reac
           logo: "/cultLogo.jpg",
         },
         defaultChain: monadTestnet,
-        supportedChains:[monadTestnet],
+        supportedChains: [monadTestnet],
         embeddedWallets: {
           createOnLogin: "users-without-wallets",
           requireUserPasswordOnCreate: true,
           showWalletUIs: true,
         },
-        
+        // Add better error handling for production
+        loginMethods: ["email", "wallet"],
       }}
     >
       <QueryClientProvider client={queryClient}>
@@ -67,7 +68,6 @@ export const ScaffoldEthAppWithProviders = ({ children }: { children: React.Reac
                     }}
                   />
                   <Noise />
-       
                 </TooltipProvider>
               </TourProvider>
             </AuthProvider>
