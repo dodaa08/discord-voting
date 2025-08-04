@@ -161,10 +161,15 @@ const VotingPage = () => {
 
   if (loading) {
     return (
-      <div className="px-[var(--container-px)] py-[1.6rem] sm:py-[3.2rem]">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-center h-64">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent-500"></div>
+      <div className="min-h-screen">
+        <div className="px-[var(--container-px)] py-[1.6rem] sm:py-[3.2rem]">
+          <div className="max-w-7xl mx-auto">
+            <div className="flex items-center justify-center h-64">
+              <div className="flex flex-col items-center gap-4">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent-500"></div>
+                <p className="text-white/60 text-lg">Loading token proposals...</p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -172,119 +177,178 @@ const VotingPage = () => {
   }
 
   return (
-    <div className="px-[var(--container-px)] py-[1.6rem] sm:py-[3.2rem]">
-      <div className="max-w-4xl mx-auto">
-        {/* Voting Container */}
-        <div className="bg-white/5 border border-white/10 rounded-[1.6rem] p-[2rem]">
-          {/* Header with Apply Button */}
-          <div className="flex items-center justify-between mb-[1.6rem]">
-            <h2 className="text-[1.8rem] font-bold text-white">Token Proposals</h2>
-            <div className="flex items-center gap-4">
-              <Addproposal />
-              <DiscordAuthButton onAuthSuccess={handleDiscordAuthSuccess} />
+    <div className="">
+      <div className="px-[var(--container-px)] py-[1.6rem] sm:py-[3.2rem]">
+        <div className="max-w-6xl mx-auto">
+          {/* Header Section */}
+          <div className="mb-8">
+
+            {/* Action Buttons */}
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
+              <div className="flex items-center gap-3 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-4">
+                <Addproposal />
+                <div className="h-6 w-px bg-white/20"></div>
+                <DiscordAuthButton onAuthSuccess={handleDiscordAuthSuccess} />
+              </div>
             </div>
           </div>
 
-          {/* Tokens List */}
-          <div className="space-y-[0.8rem]">
-            {tokens.length === 0 ? (
-              <div className="text-center py-12">
-                <p className="text-white/60 text-lg">No token proposals yet</p>
-                <p className="text-white/40 text-sm mt-2">Be the first to submit a proposal!</p>
+          {/* Voting Container */}
+          <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl">
+            {/* Section Header */}
+            <div className="flex items-center justify-between mb-8">
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2">Active Proposals</h2>
+                <p className="text-white/60 text-sm">
+                  {tokens.length} proposal{tokens.length !== 1 ? 's' : ''} available for voting
+                </p>
               </div>
-            ) : (
-              tokens.map((token, index) => (
-                <div
-                  key={token.id}
-                  className="flex items-center gap-[1.6rem] p-[1.6rem] hover:bg-gradient-to-r hover:from-white/5 hover:to-transparent transition-all duration-300 border-b border-white/10 last:border-b-0 group"
-                >
-                  {/* Position Number */}
-                  <div className={`size-6 sm:size-[3rem] rounded-full grid place-content-center text-xs sm:text-base font-bold flex-shrink-0 transition-all duration-300 ${
-                    index === 0 
-                      ? 'bg-gradient-to-br from-yellow-400 to-yellow-500 text-black shadow-lg shadow-yellow-500/30' 
-                      : index === 1 
-                      ? 'bg-gradient-to-br from-gray-300 to-gray-400 text-black shadow-lg shadow-gray-400/30'
-                      : index === 2
-                      ? 'bg-gradient-to-br from-amber-600 to-amber-700 text-white shadow-lg shadow-amber-600/30'
-                      : 'bg-gradient-to-br from-white/10 to-white/5 text-white border border-white/20'
-                  }`}>
-                    {index + 1}
-                  </div>
+              <div className="flex items-center gap-2 text-sm text-white/40">
+                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                <span>Connected</span>
+              </div>
+            </div>
 
-                  {/* Token Image */}
-                  <div className="relative w-12 h-12 sm:w-16 sm:h-16 rounded-xl overflow-hidden border-2 border-white/20 flex-shrink-0 group-hover:border-accent-500/50 transition-all duration-300 shadow-lg">
-                    <IPFSImage
-                      src={token.imageUrl}
-                      alt={`${token.name} Token`}
-                      fill
-                      sizes="64px"
-                      className="object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
+            {/* Tokens List */}
+            <div className="space-y-4">
+              {tokens.length === 0 ? (
+                <div className="text-center py-16">
+                  <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg className="w-8 h-8 text-white/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                    </svg>
                   </div>
-
-                  {/* Token Info */}
-                  <div className="flex-1 min-w-0">
-                    <h3 className="text-[1.2rem] font-bold text-white truncate group-hover:text-accent-500 transition-colors duration-300">{token.name}</h3>
-                    <p className="text-white/60 text-sm truncate group-hover:text-white/80 transition-colors duration-300">{token.description}</p>
-                    <p className="text-white/40 text-xs mt-1">by {token.submittedByUsername}</p>
-                  </div>
-
-                  {/* Voting Interface */}
-                  <div className="flex items-center gap-[1.2rem] flex-shrink-0">
-                    {/* Upvote */}
-                    <div className="flex flex-col items-center gap-[0.4rem]">
-                      <button
-                        onClick={() => handleVote(token.id, 'up')}
-                        disabled={!hasDiscordRole}
-                        className={`w-10 h-10 flex items-center justify-center rounded-xl border-2 transition-all duration-300 ${
-                          !hasDiscordRole 
-                            ? 'opacity-50 cursor-not-allowed bg-white/5 border-white/10 text-white/40'
-                            : token.userVote === 'up'
-                            ? 'bg-gradient-to-br from-green-500/20 to-green-400/20 border-green-400 text-green-400 shadow-lg shadow-green-500/20'
-                            : 'bg-gradient-to-br from-white/5 to-white/10 border-white/20 text-white/60 hover:bg-gradient-to-br hover:from-green-500/10 hover:to-green-400/10 hover:border-green-400/50 hover:text-green-400'
-                        }`}
-                      >
-                        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M7 14l5-5 5 5z"/>
-                        </svg>
-                      </button>
-                      <span className="text-white/80 text-xs font-bold">{token.upvotes.toString().padStart(2, '0')}</span>
-                    </div>
-
-                    {/* Downvote */}
-                    <div className="flex flex-col items-center gap-[0.4rem]">
-                      <button
-                        onClick={() => handleVote(token.id, 'down')}
-                        disabled={!hasDiscordRole}
-                        className={`w-10 h-10 flex items-center justify-center rounded-xl border-2 transition-all duration-300 ${
-                          !hasDiscordRole 
-                            ? 'opacity-50 cursor-not-allowed bg-white/5 border-white/10 text-white/40'
-                            : token.userVote === 'down'
-                            ? 'bg-gradient-to-br from-red-500/20 to-red-400/20 border-red-400 text-red-400 shadow-lg shadow-red-500/20'
-                            : 'bg-gradient-to-br from-white/5 to-white/10 border-white/20 text-white/60 hover:bg-gradient-to-br hover:from-red-500/10 hover:to-red-400/10 hover:border-red-400/50 hover:text-red-400'
-                        }`}
-                      >
-                        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M7 10l5 5 5-5z"/>
-                        </svg>
-                      </button>
-                      <span className="text-white/80 text-xs font-bold">{token.downvotes.toString().padStart(2, '0')}</span>
-                    </div>
-                  </div>
+                  <h3 className="text-xl font-semibold text-white mb-2">No proposals yet</h3>
+                  <p className="text-white/60 text-sm mb-6">Be the first to submit a token proposal!</p>
+                  <Addproposal />
                 </div>
-              ))
-            )}
-          </div>
-        </div>
+              ) : (
+                tokens.map((token, index) => (
+                  <div
+                    key={token.id}
+                    className="group relative bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 hover:bg-white/10 hover:border-white/20 transition-all duration-300"
+                  >
+                    {/* Position Badge */}
+                    <div className="absolute -top-3 -left-3">
+                      <div className={`w-8 h-8 rounded-full grid place-content-center text-sm font-bold shadow-lg ${
+                        index === 0 
+                          ? 'bg-gradient-to-br from-yellow-400 to-yellow-500 text-black shadow-yellow-500/30' 
+                          : index === 1 
+                          ? 'bg-gradient-to-br from-gray-300 to-gray-400 text-black shadow-gray-400/30'
+                          : index === 2
+                          ? 'bg-gradient-to-br from-amber-600 to-amber-700 text-white shadow-amber-600/30'
+                          : 'bg-gradient-to-br from-white/20 to-white/10 text-white border border-white/20'
+                      }`}>
+                        #{index + 1}
+                      </div>
+                    </div>
 
-        {/* Info Message */}
-        <div className="mt-[2.4rem] bg-white/5 border border-white/10 rounded-[1.2rem] p-[1.6rem]">
-          <h3 className="text-accent-500 font-medium mb-[0.8rem]">How Voting Works</h3>
-          <p className="text-white/80 text-sm leading-relaxed">
-            Vote for tokens you believe should be prioritized for launch. Tokens with higher approval rates 
-            and more votes will be considered for earlier launch dates. You can change your vote at any time.
-            <span className="text-accent-500 font-medium"> To vote, you need to have a role in our Discord server.</span>
-          </p>
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
+                      {/* Token Image */}
+                      <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 border-white/20 flex-shrink-0 group-hover:border-accent-500/50 transition-all duration-300 shadow-lg">
+                        <IPFSImage
+                          src={token.imageUrl}
+                          alt={`${token.name} Token`}
+                          fill
+                          sizes="80px"
+                          className="object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      </div>
+
+                      {/* Token Info */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-3 mb-2">
+                          <h3 className="text-xl font-bold text-white group-hover:text-accent-500 transition-colors duration-300">
+                            {token.name}
+                          </h3>
+                          <span className="text-sm font-mono text-white/60 bg-white/10 px-2 py-1 rounded-lg">
+                            {token.symbol}
+                          </span>
+                        </div>
+                        <p className="text-white/70 text-sm leading-relaxed mb-3 line-clamp-2">
+                          {token.description}
+                        </p>
+                        <div className="flex items-center gap-4 text-xs text-white/50">
+                          <span>by {token.submittedByUsername}</span>
+                          <span>•</span>
+                          <span>{new Date(token.createdAt).toLocaleDateString()}</span>
+                        </div>
+                      </div>
+
+                      {/* Voting Interface */}
+                      <div className="flex items-center gap-4 flex-shrink-0">
+                        {/* Upvote */}
+                        <div className="flex flex-col items-center gap-2">
+                          <button
+                            onClick={() => handleVote(token.id, 'up')}
+                            disabled={!hasDiscordRole}
+                            className={`w-12 h-12 flex items-center justify-center rounded-xl border-2 transition-all duration-300 ${
+                              !hasDiscordRole 
+                                ? 'opacity-50 cursor-not-allowed bg-white/5 border-white/10 text-white/40'
+                                : token.userVote === 'up'
+                                ? 'bg-gradient-to-br from-green-500/20 to-green-400/20 border-green-400 text-green-400 shadow-lg shadow-green-500/20'
+                                : 'bg-gradient-to-br from-white/5 to-white/10 border-white/20 text-white/60 hover:bg-gradient-to-br hover:from-green-500/10 hover:to-green-400/10 hover:border-green-400/50 hover:text-green-400'
+                            }`}
+                          >
+                            <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                              <path d="M7 14l5-5 5 5z"/>
+                            </svg>
+                          </button>
+                          <span className="text-white/80 text-sm font-bold">{token.upvotes.toString().padStart(2, '0')}</span>
+                        </div>
+
+                        {/* Downvote */}
+                        <div className="flex flex-col items-center gap-2">
+                          <button
+                            onClick={() => handleVote(token.id, 'down')}
+                            disabled={!hasDiscordRole}
+                            className={`w-12 h-12 flex items-center justify-center rounded-xl border-2 transition-all duration-300 ${
+                              !hasDiscordRole 
+                                ? 'opacity-50 cursor-not-allowed bg-white/5 border-white/10 text-white/40'
+                                : token.userVote === 'down'
+                                ? 'bg-gradient-to-br from-red-500/20 to-red-400/20 border-red-400 text-red-400 shadow-lg shadow-red-500/20'
+                                : 'bg-gradient-to-br from-white/5 to-white/10 border-white/20 text-white/60 hover:bg-gradient-to-br hover:from-red-500/10 hover:to-red-400/10 hover:border-red-400/50 hover:text-red-400'
+                            }`}
+                          >
+                            <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                              <path d="M7 10l5 5 5-5z"/>
+                            </svg>
+                          </button>
+                          <span className="text-white/80 text-sm font-bold">{token.downvotes.toString().padStart(2, '0')}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+
+          {/* Info Section */}
+          <div className="mt-8 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6">
+            <div className="flex items-start gap-4">
+              <div className="w-8 h-8 bg-accent-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                <svg className="w-5 h-5 text-accent-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold text-white mb-3">How Voting Works</h3>
+                <div className="space-y-2 text-sm text-white/70 leading-relaxed">
+                  <p>
+                    Vote for tokens you believe should be prioritized for launch. Tokens with higher approval rates 
+                    and more votes will be considered for earlier launch dates.
+                  </p>
+                  <p>
+                    <span className="text-accent-500 font-medium">Requirements:</span> You need to connect your wallet and have a role in our Discord server to vote.
+                  </p>
+                  <p>
+                    You can change your vote at any time, and the community's collective voice determines which tokens get launched first.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

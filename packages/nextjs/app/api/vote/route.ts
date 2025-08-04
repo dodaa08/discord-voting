@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '../../../lib/db';
 import Vote from "../../../models/Vote";
+import TokenProposal from "../../../models/TokenProposal";
 
 export async function POST(req: NextRequest) {
   await dbConnect();
@@ -18,8 +19,29 @@ export async function POST(req: NextRequest) {
     if (existingVote) {
       // Update vote if changed
       if (existingVote.voteType !== voteType) {
+        const oldVoteType = existingVote.voteType;
         existingVote.voteType = voteType;
         await existingVote.save();
+
+        // Update TokenProposal counts
+        const tokenProposal = await TokenProposal.findById(tokenId);
+        if (tokenProposal) {
+          // Decrease old vote count
+          if (oldVoteType === 1) {
+            tokenProposal.upvotes = Math.max(0, tokenProposal.upvotes - 1);
+          } else if (oldVoteType === -1) {
+            tokenProposal.downvotes = Math.max(0, tokenProposal.downvotes - 1);
+          }
+          
+          // Increase new vote count
+          if (voteType === 1) {
+            tokenProposal.upvotes += 1;
+          } else if (voteType === -1) {
+            tokenProposal.downvotes += 1;
+          }
+          
+          await tokenProposal.save();
+        }
       }
 
       return NextResponse.json({ message: 'Vote updated', vote: existingVote });
@@ -27,6 +49,18 @@ export async function POST(req: NextRequest) {
 
     // New vote
     const vote = await Vote.create({ discordUserId, tokenId, voteType });
+    
+    // Update TokenProposal counts
+    const tokenProposal = await TokenProposal.findById(tokenId);
+    if (tokenProposal) {
+      if (voteType === 1) {
+        tokenProposal.upvotes += 1;
+      } else if (voteType === -1) {
+        tokenProposal.downvotes += 1;
+      }
+      await tokenProposal.save();
+    }
+    
     return NextResponse.json({ message: 'Vote recorded', vote }, { status: 201 });
   } catch (error) {
     return NextResponse.json({ error: 'Server error', details: error }, { status: 500 });
